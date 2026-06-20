@@ -1,3 +1,4 @@
+import getAppUrl from '@/lib/app-url';
 import { getI18n } from '@/locales/server';
 import { Button } from '@repo/ui/components/button';
 import { H2, H3 } from '@repo/ui/components/typography';
@@ -304,7 +305,7 @@ const Features = async () => {
       <div className='flex flex-col md:flex-row justify-between items-center gap-6'>
         <H2 className='max-w-xs'>{t('features.title')}</H2>
         <p className='max-w-xs'>{t('features.description')}</p>
-        <a href='https://app.medic.pub/login'>
+        <a href={getAppUrl('/login')}>
           <Button size='lg'>{t('features.loginButton')}</Button>
         </a>
       </div>

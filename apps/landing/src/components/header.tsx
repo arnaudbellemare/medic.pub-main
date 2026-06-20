@@ -1,6 +1,7 @@
 'use client';
 
 import { ChangeLocale } from './change-locale';
+import { getAppUrl } from '@/lib/app-url';
 import { useI18n } from '@/locales/client';
 import { Button } from '@repo/ui/components/button';
 import { Logo } from '@repo/ui/components/logo';
@@ -36,7 +37,7 @@ const Header = ({ links }: { links: { href: string; label: string }[] }) => {
 
         {/* Desktop actions */}
         <div className='hidden items-center gap-4 md:flex'>
-          <a href='https://app.medic.pub/register' target='_blank' rel='noopener noreferrer'>
+          <a href={getAppUrl('/register')} target='_blank' rel='noopener noreferrer'>
             <Button className='font-semibold' variant='secondary'>
               {t('header.signup')}
             </Button>
@@ -66,7 +67,7 @@ const Header = ({ links }: { links: { href: string; label: string }[] }) => {
               </Link>
             ))}
             <div className='mt-4 flex flex-col gap-3'>
-              <a href='https://app.medic.pub/register' target='_blank' rel='noopener noreferrer'>
+              <a href={getAppUrl('/register')} target='_blank' rel='noopener noreferrer'>
                 <Button variant='secondary' onClick={() => setOpen(false)}>
                   {t('header.signup')}
                 </Button>

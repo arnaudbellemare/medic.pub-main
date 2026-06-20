@@ -1,3 +1,4 @@
+import { getAppUrl } from '@/lib/app-url';
 import { getI18n } from '@/locales/server';
 import { Button } from '@repo/ui/components/button';
 import { H2, Small } from '@repo/ui/components/typography';
@@ -12,12 +13,12 @@ const CTA = async () => {
         <Small className='mt-5 text-muted-foreground'>{t('cta.description')}</Small>
       </div>
       <div className='flex-1 flex items-center gap-4 justify-center'>
-        <a href='https://app.medic.pub/register' target='_blank' rel='noopener noreferrer'>
+        <a href={getAppUrl('/register')} target='_blank' rel='noopener noreferrer'>
           <Button size='lg' variant='secondary'>
             {t('cta.signUp')}
           </Button>
         </a>
-        <a href='https://app.medic.pub/login' target='_blank' rel='noopener noreferrer'>
+        <a href={getAppUrl('/login')} target='_blank' rel='noopener noreferrer'>
           <Button size='lg' variant='outline'>
             {t('cta.login')}
           </Button>

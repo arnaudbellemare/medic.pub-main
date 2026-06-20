@@ -1,4 +1,5 @@
 import { Container } from './container';
+import getAppUrl from '@/lib/app-url';
 import { Button } from '@repo/ui/components/button';
 import { H1 } from '@repo/ui/components/typography';
 import Image from 'next/image';
@@ -26,7 +27,7 @@ const Hero = ({ title, description, buttonText }: { title: string; description: 
           <p className='text-lg text-gray-500 mt-4'>{description}</p>
 
           <div className='flex items-center gap-4'>
-            <a href='https://app.medic.pub' target='_blank' rel='noopener noreferrer'>
+            <a href={getAppUrl()} target='_blank' rel='noopener noreferrer'>
               <Button size={'lg'} variant='secondary'>
                 {buttonText}
               </Button>

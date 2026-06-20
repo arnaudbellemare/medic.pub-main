@@ -11,12 +11,15 @@ For development testing of the real clinical product, deploy `apps/web`.
 
 - Framework preset: `Next.js`
 - Node.js version: `22.x`
+- Root directory: repo root, or `apps/web` if you use the `apps/web/vercel.json` fallback
 - Install command: `pnpm install --frozen-lockfile`
 - Build command: `pnpm --filter web build`
 - Development command: `pnpm --filter web dev`
 - Output directory: `apps/web/.next`
 
 The root `vercel.json` is configured for the clinical web app. If you create a separate landing-site project later, configure that Vercel project explicitly for `apps/landing`.
+
+Do not point the clinical app project at `apps/landing`. That folder is the marketing site and does not contain the new clinic/patient workspace routes.
 
 ## Quick Sanity Check
 
