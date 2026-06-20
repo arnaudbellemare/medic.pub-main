@@ -1,0 +1,335 @@
+'use client';
+
+import { ProfileAvatar } from './profile-avatar';
+import { useCurrentProfile } from '@/features/profile/use-current-profile';
+import { useProfiles } from '@/features/profile/use-profiles';
+import { useSelectProfile } from '@/features/profile/use-select-profile';
+import {
+  MedicClinicalDetail,
+  MedicDisclosure,
+  MedicExpandableToolbar,
+  MedicPanel,
+  MedicSidePanel,
+  MedicStatusBadge,
+  MedicWorklistRow
+} from '@/components/medic-design-system';
+import { useI18n } from '@/locales/client';
+import { Badge } from '@repo/ui/components/badge';
+import { Button } from '@repo/ui/components/button';
+import { Input } from '@repo/ui/components/input';
+import { LoadingSpinner } from '@repo/ui/components/loading-spinner';
+import { cn } from '@repo/ui/lib/utils';
+import type { Profile } from '@repo/database/schema';
+import { format } from 'date-fns';
+import { CalendarClock, FileText, FolderOpen, PlusIcon, Search, ShieldCheck, UsersRound } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+
+const formatDate = (date?: string | null) => {
+  if (!date) return 'Not recorded';
+
+  const parsed = new Date(date);
+
+  return Number.isNaN(parsed.getTime()) ? 'Not recorded' : format(parsed, 'dd/MM/yyyy');
+};
+
+const getProfileName = (profile: Profile) => `${profile.firstName} ${profile.lastName}`.trim() || 'Unnamed patient';
+
+export const ProfilesPage = () => {
+  const t = useI18n();
+  const profilesQuery = useProfiles();
+  const selectProfileMutation = useSelectProfile();
+  const currentProfileQuery = useCurrentProfile();
+  const router = useRouter();
+  const [search, setSearch] = useState('');
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const profiles = useMemo(
+    () => [...(profilesQuery.data ?? [])].sort((a, b) => getProfileName(a).localeCompare(getProfileName(b))),
+    [profilesQuery.data]
+  );
+
+  const filteredProfiles = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+
+    if (!normalizedSearch) return profiles;
+
+    return profiles.filter((profile) => {
+      const searchable = [getProfileName(profile), profile.email, profile.phoneNumber, profile.notes]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+
+      return searchable.includes(normalizedSearch);
+    });
+  }, [profiles, search]);
+
+  const selectedProfile =
+    profiles.find((profile) => profile.id === selectedProfileId) ?? currentProfileQuery.data ?? filteredProfiles[0] ?? null;
+
+  const openProfileWorkspace = async (profile: Profile) => {
+    await selectProfileMutation.mutateAsync({ id: profile.id });
+    router.push('/dashboard');
+  };
+
+  if (profilesQuery.isFetching || currentProfileQuery.isFetching) {
+    return (
+      <div className='flex h-full items-center justify-center'>
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  return (
+    <div className='mx-auto flex w-full max-w-[1760px] flex-col gap-5 pb-10'>
+      <section className='rounded-lg border border-border bg-card shadow-sm'>
+        <div className='flex flex-col gap-5 border-b border-border px-6 py-5 lg:flex-row lg:items-center lg:justify-between'>
+          <div className='min-w-0'>
+            <div className='mb-1 flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground'>
+              <UsersRound aria-hidden='true' className='size-3.5' />
+              Clinic patient roster
+            </div>
+            <h1 className='text-2xl font-semibold text-balance'>{t('profile.title')}</h1>
+            <p className='mt-1 max-w-3xl text-sm text-pretty text-muted-foreground'>
+              Professionals start here: find a patient, open their active workspace, then review documents, timeline,
+              appointments, imports, and portal visibility inside that selected profile.
+            </p>
+          </div>
+          <Button asChild className='w-fit self-start lg:self-auto'>
+            <Link href='/onboarding'>
+              <PlusIcon aria-hidden='true' className='size-4' />
+              {t('profile.addNewProfile')}
+            </Link>
+          </Button>
+        </div>
+
+        <div className='grid divide-y divide-border text-sm md:grid-cols-3 md:divide-x md:divide-y-0'>
+          <div className='flex items-center justify-between gap-4 p-4'>
+            <span className='text-muted-foreground'>Patients visible</span>
+            <span className='font-semibold tabular-nums'>{profiles.length}</span>
+          </div>
+          <div className='flex items-center justify-between gap-4 p-4'>
+            <span className='text-muted-foreground'>Current workspace</span>
+            <span className='truncate font-semibold'>{currentProfileQuery.data ? getProfileName(currentProfileQuery.data) : '-'}</span>
+          </div>
+          <div className='flex items-center justify-between gap-4 p-4'>
+            <span className='text-muted-foreground'>Roster flow</span>
+            <span className='font-semibold'>Select, then open</span>
+          </div>
+        </div>
+      </section>
+
+      <MedicPanel className='overflow-hidden'>
+        <div className='border-b border-border bg-muted/15 p-4'>
+          <MedicExpandableToolbar
+            title='Roster controls'
+            summary={<span>{filteredProfiles.length} visible patients</span>}
+            actions={
+              <div className='relative w-full min-w-64 sm:w-80'>
+                <Search aria-hidden='true' className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+                <Input
+                  id='patient-roster-search'
+                  aria-label='Search patient roster'
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder='Name, email, phone'
+                  className='pl-9'
+                />
+              </div>
+            }
+          >
+            <div className='grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start'>
+              <div>
+                <div className='text-xs font-semibold uppercase text-muted-foreground'>Queues</div>
+                <div className='mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4'>
+                  {[
+                    { label: 'All patients', count: profiles.length, active: true },
+                    { label: 'Needs review', count: Math.min(2, profiles.length), active: false },
+                    { label: 'Upcoming visits', count: Math.min(1, profiles.length), active: false },
+                    { label: 'Recently updated', count: profiles.length, active: false }
+                  ].map((queue) => (
+                    <button
+                      key={queue.label}
+                      type='button'
+                      aria-pressed={queue.active}
+                      className={cn(
+                        'flex items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-background',
+                        queue.active && 'border border-border bg-background shadow-sm'
+                      )}
+                    >
+                      <span className='truncate'>{queue.label}</span>
+                      <span className='tabular-nums text-muted-foreground'>{queue.count}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <MedicDisclosure title='How clinic profile selection works'>
+                Login as professional, choose the patient profile, then every workspace route uses that patient as the
+                current clinical context.
+              </MedicDisclosure>
+            </div>
+          </MedicExpandableToolbar>
+        </div>
+
+        <div>
+          <section className='min-w-0'>
+            <div className='flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-start sm:justify-between'>
+              <div className='min-w-0'>
+                <h2 className='text-lg font-semibold text-balance'>Patients</h2>
+                <p className='mt-1 text-sm text-pretty text-muted-foreground'>
+                  Select a patient before opening clinical records, documents, imports, or appointments.
+                </p>
+              </div>
+              <MedicStatusBadge className='shrink-0 self-start'>
+                <span className='tabular-nums'>{filteredProfiles.length}</span> visible
+              </MedicStatusBadge>
+            </div>
+
+            {filteredProfiles.length > 0 ? (
+              <div>
+                {filteredProfiles.map((profile) => {
+                  const selected = selectedProfile?.id === profile.id;
+                  const current = currentProfileQuery.data?.id === profile.id;
+
+                  return (
+                    <MedicWorklistRow
+                      key={profile.id}
+                      selected={selected}
+                      className='grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'
+                    >
+                      <div className='flex min-w-0 items-center gap-3'>
+                        <ProfileAvatar profile={profile} />
+                        <div className='min-w-0'>
+                          <div className='flex min-w-0 flex-wrap items-center gap-2'>
+                            <span className='truncate font-semibold'>{getProfileName(profile)}</span>
+                            {current && <Badge variant='outline'>current</Badge>}
+                          </div>
+                          <p className='mt-1 truncate text-sm text-muted-foreground'>
+                            {profile.email ?? 'No email'} · DOB {formatDate(profile.dateOfBirth)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className='flex flex-wrap gap-2 sm:justify-self-end'>
+                        <Button
+                          type='button'
+                          variant={selected ? 'secondary' : 'outline'}
+                          size='sm'
+                          className='h-8 w-fit px-3'
+                          onClick={() => {
+                            setSelectedProfileId(profile.id);
+                            setPreviewOpen(true);
+                          }}
+                        >
+                          Preview
+                        </Button>
+                        <Button
+                          type='button'
+                          variant={current ? 'secondary' : 'outline'}
+                          size='sm'
+                          className='h-8 w-fit px-3'
+                          disabled={selectProfileMutation.isPending}
+                          onClick={() => void openProfileWorkspace(profile)}
+                        >
+                          <FolderOpen aria-hidden='true' className='size-4' />
+                          Open
+                        </Button>
+                      </div>
+                    </MedicWorklistRow>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className='p-8 text-center'>
+                <p className='text-sm font-medium'>No patients match this search.</p>
+                <p className='mt-1 text-sm text-muted-foreground'>Clear the search or create a new patient profile.</p>
+                <Button asChild className='mt-4' size='sm'>
+                  <Link href='/onboarding'>Create patient profile</Link>
+                </Button>
+              </div>
+            )}
+          </section>
+        </div>
+      </MedicPanel>
+
+      <MedicSidePanel
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        title='Patient preview'
+        description='Confirm the right patient before opening the clinical workspace.'
+        footer={
+          selectedProfile ? (
+            <div className='grid gap-2'>
+              <Button
+                type='button'
+                className='w-full justify-start'
+                disabled={selectProfileMutation.isPending}
+                onClick={() => void openProfileWorkspace(selectedProfile)}
+              >
+                <FolderOpen aria-hidden='true' className='size-4' />
+                Open patient workspace
+              </Button>
+              <Button asChild variant='outline' className='w-full justify-start'>
+                <Link href={`/profiles/${selectedProfile.id}`}>Edit patient identity</Link>
+              </Button>
+            </div>
+          ) : null
+        }
+      >
+        {selectedProfile ? (
+          <PatientPreviewBody
+            profile={selectedProfile}
+            currentProfileId={currentProfileQuery.data?.id}
+          />
+        ) : (
+          <p className='text-sm text-muted-foreground'>Select a patient to preview their workspace.</p>
+        )}
+      </MedicSidePanel>
+    </div>
+  );
+};
+
+const PatientPreviewBody = ({
+  profile,
+  currentProfileId
+}: {
+  profile: Profile;
+  currentProfileId?: string;
+}) => (
+  <div className='space-y-4'>
+    <div className='flex items-center gap-3'>
+      <ProfileAvatar size='lg' profile={profile} />
+      <div className='min-w-0'>
+        <div className='text-lg font-semibold text-balance'>{getProfileName(profile)}</div>
+        <div className='mt-1 flex flex-wrap gap-2'>
+          <MedicStatusBadge variant={profile.id === currentProfileId ? 'green' : 'outline'}>
+            {profile.id === currentProfileId ? 'current workspace' : 'ready to open'}
+          </MedicStatusBadge>
+        </div>
+      </div>
+    </div>
+
+    <MedicClinicalDetail label='Contact' value={profile.email ?? profile.phoneNumber ?? 'Not recorded'} />
+    <MedicClinicalDetail label='Date of birth' value={formatDate(profile.dateOfBirth)} />
+    <MedicClinicalDetail label='Clinical note' value={profile.notes} />
+
+    <div className='rounded-lg border border-border bg-muted/20 p-3'>
+      <div className='text-xs font-semibold uppercase text-muted-foreground'>Opens into</div>
+      <div className='mt-2 space-y-2 text-sm'>
+        <div className='flex items-center gap-2'>
+          <FileText aria-hidden='true' className='size-4 text-primary' />
+          Documents and device imports
+        </div>
+        <div className='flex items-center gap-2'>
+          <CalendarClock aria-hidden='true' className='size-4 text-primary' />
+          Appointments and consultations
+        </div>
+        <div className='flex items-center gap-2'>
+          <ShieldCheck aria-hidden='true' className='size-4 text-primary' />
+          Timeline, audit, portal visibility
+        </div>
+      </div>
+    </div>
+  </div>
+);

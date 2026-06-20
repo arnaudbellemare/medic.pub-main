@@ -1,0 +1,516 @@
+import { ProfileAvatar } from '../features/profile/profile-avatar';
+import { ProfileNavigation } from '../features/profile/profile-navigation';
+import { useCurrentProfile } from '../features/profile/use-current-profile';
+import { GlobalSearch } from './global-search';
+import { useCurrentUser } from '@/features/auth/use-current-user';
+import { useCurrentMember } from '@/features/member/use-current-member';
+import { getActiveDemoMember, isDemoSessionActive } from '@/lib/demo-auth';
+import { useI18n } from '@/locales/client';
+import {
+  Bars3Icon,
+  Cog6ToothIcon as Cog6ToothIconOutline,
+  ComputerDesktopIcon as ComputerDesktopIconOutline,
+  DocumentTextIcon as DocumentTextIconOutline,
+  HomeIcon as HomeIconOutline,
+  InboxStackIcon as InboxStackIconOutline,
+  PresentationChartLineIcon as PresentationChartLineIconOutline,
+  ShieldCheckIcon as ShieldCheckIconOutline,
+  ShoppingBagIcon as ShoppingBagIconOutline,
+  UserGroupIcon as UserGroupIconOutline,
+  UserIcon as UserIconOutline,
+  XMarkIcon
+} from '@heroicons/react/24/outline';
+import {
+  Cog6ToothIcon as Cog6ToothIconSolid,
+  ComputerDesktopIcon as ComputerDesktopIconSolid,
+  DocumentTextIcon as DocumentTextIconSolid,
+  HomeIcon as HomeIconSolid,
+  InboxStackIcon as InboxStackIconSolid,
+  PresentationChartLineIcon as PresentationChartLineIconSolid,
+  ShieldCheckIcon as ShieldCheckIconSolid,
+  ShoppingBagIcon as ShoppingBagIconSolid,
+  UserGroupIcon as UserGroupIconSolid,
+  UserIcon as UserIconSolid
+} from '@heroicons/react/24/solid';
+import { Logo } from '@repo/ui/components/logo';
+import { H4 } from '@repo/ui/components/typography';
+import { useIsMobile } from '@repo/ui/hooks/use-is-mobile';
+import { cn } from '@repo/ui/lib/utils';
+import { PanelLeftClose, PanelLeftOpen, ShieldCheck, Watch } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
+import type { Member } from '@repo/database/schema';
+
+type MenuItem = {
+  name: string;
+  href: string;
+  icon: ReactNode | ((isActive: boolean) => ReactNode);
+  hidden?: boolean;
+};
+
+type MenuSection = {
+  title: string;
+  items: MenuItem[];
+};
+
+export const Sidebar = () => {
+  const t = useI18n();
+  const pathname = usePathname();
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const isMobile = useIsMobile();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const [demoMember, setDemoMember] = useState<Member | null>(null);
+  const currentProfileQuery = useCurrentProfile();
+  const userQuery = useCurrentUser();
+  const currentMemberQuery = useCurrentMember();
+  const currentMember = isMounted ? demoMember ?? currentMemberQuery.data : undefined;
+  const isPatientRole = currentMember?.clinicRole === 'PATIENT';
+  const isMemberReady = Boolean(currentMember);
+  const homeHref = isPatientRole ? '/portal' : '/dashboard';
+
+  useEffect(() => {
+    setIsMounted(true);
+
+    const savedState = window.localStorage.getItem('medicpub-sidebar-collapsed');
+
+    if (savedState) {
+      setIsDesktopCollapsed(savedState === 'true');
+    }
+
+    if (isDemoSessionActive()) {
+      setDemoMember(getActiveDemoMember());
+    }
+  }, []);
+
+  const toggleDesktopSidebar = () => {
+    setIsDesktopCollapsed((current) => {
+      const next = !current;
+
+      window.localStorage.setItem('medicpub-sidebar-collapsed', String(next));
+      return next;
+    });
+  };
+
+  const menuSections: MenuSection[] = useMemo(() => {
+    const sections: MenuSection[] = [
+      {
+        title: t('sidebar.sections.general'),
+        items: [
+          {
+            name: t('sidebar.items.dashboard'),
+            href: homeHref,
+            hidden: !isMemberReady,
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <HomeIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <HomeIconOutline className='text-primary h-5 w-5' />
+              )
+          },
+          {
+            name: 'Clinical inbox',
+            href: '/clinical-inbox',
+            hidden:
+              !isMemberReady ||
+              isPatientRole ||
+              currentMember?.documentAccessLevel === 'NONE' &&
+              currentMember?.diagnosisAccessLevel === 'NONE' &&
+              currentMember?.appointmentAccessLevel === 'NONE' &&
+              currentMember?.profileAccessLevel === 'NONE',
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <InboxStackIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <InboxStackIconOutline className='text-primary h-5 w-5' />
+              )
+          }
+        ]
+      },
+      {
+        title: t('sidebar.sections.healthData'),
+        items: [
+          {
+            name: t('sidebar.items.documents'),
+            hidden: !isMemberReady || currentMember?.documentAccessLevel === 'NONE',
+            href: '/documents',
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <DocumentTextIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <DocumentTextIconOutline className='text-primary h-5 w-5' />
+              )
+          },
+          {
+            name: t('sidebar.items.medicalData'),
+            href: '/medical-data',
+            hidden:
+              !isMemberReady ||
+              isPatientRole ||
+              currentMember?.diagnosisAccessLevel === 'NONE' &&
+              currentMember?.doctorAccessLevel === 'NONE' &&
+              currentMember?.appointmentAccessLevel === 'NONE',
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <ComputerDesktopIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <ComputerDesktopIconOutline className='text-primary h-5 w-5' />
+              )
+          },
+          {
+            name: 'Patient portal',
+            href: '/portal',
+            hidden: !isMemberReady || currentMember?.profileAccessLevel === 'NONE',
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <InboxStackIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <InboxStackIconOutline className='text-primary h-5 w-5' />
+              )
+          },
+          {
+            name: 'Wearables',
+            href: '/portal/wearables',
+            hidden: !isPatientRole || currentMember?.profileAccessLevel === 'NONE',
+            icon: () => <Watch className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Security & privacy',
+            href: '/portal/security',
+            hidden: !isPatientRole || currentMember?.profileAccessLevel === 'NONE',
+            icon: () => <ShieldCheck className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Stock / pharmacy',
+            href: '/stock-pharmacy',
+            hidden:
+              !currentMember?.clinicRole ||
+              !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(
+                currentMember.clinicRole
+              ),
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <ShoppingBagIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <ShoppingBagIconOutline className='text-primary h-5 w-5' />
+              )
+          },
+          {
+            name: 'Billing / Odoo',
+            href: '/billing-odoo',
+            hidden:
+              !currentMember?.clinicRole || !['ADMIN', 'FINANCE'].includes(currentMember.clinicRole),
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <PresentationChartLineIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <PresentationChartLineIconOutline className='text-primary h-5 w-5' />
+              )
+          }
+        ]
+      },
+      {
+        title: t('sidebar.sections.profile'),
+        items: [
+          {
+            name: t('sidebar.items.members'),
+            href: '/members',
+            hidden: !isMemberReady || currentMember?.memberAccessLevel === 'NONE',
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <UserGroupIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <UserGroupIconOutline className='text-primary h-5 w-5' />
+              )
+          },
+          {
+            name: t('sidebar.items.history'),
+            href: '/history',
+            hidden: !isMemberReady || currentMember?.historyAccessLevel === 'NONE',
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <ShieldCheckIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <ShieldCheckIconOutline className='text-primary h-5 w-5' />
+              )
+          },
+          {
+            name: t('sidebar.items.settings'),
+            href: '/settings',
+            hidden: !isMemberReady || currentMember?.profileAccessLevel === 'NONE',
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <Cog6ToothIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <Cog6ToothIconOutline className='text-primary h-5 w-5' />
+              )
+          }
+        ]
+      }
+    ];
+
+    if (!isPatientRole && userQuery.data?.role === 'ADMIN') {
+      sections.push({
+        title: t('sidebar.sections.admin'),
+        items: [
+          {
+            name: t('sidebar.items.users'),
+            href: '/admin/users',
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <UserIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <UserIconOutline className='text-primary h-5 w-5' />
+              )
+          },
+          {
+            name: t('sidebar.items.diagnosis'),
+            href: '/admin/diagnosis',
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <ShieldCheckIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <ShieldCheckIconOutline className='text-primary h-5 w-5' />
+              )
+          }
+        ]
+      });
+    }
+    return sections;
+  }, [homeHref, isPatientRole, isMemberReady, userQuery.data?.role, currentMember, t]);
+
+  // Logique pour déterminer l'élément actuel avec la même approche que dans tabs.tsx
+  const currentMenuItem = useMemo(() => {
+    const allItems = menuSections.flatMap((section) => section.items);
+    const fullPathName = pathname.includes('/fr/') ? pathname.replace('/fr/', '/') : pathname;
+    const matchingItems = allItems.filter(({ href }) => fullPathName.startsWith(href));
+
+    if (matchingItems.length === 1) {
+      return matchingItems[0];
+    }
+
+    if (matchingItems.length > 1) {
+      return matchingItems.sort((a, b) => b.href.length - a.href.length)[0];
+    }
+
+    return allItems[0]; // Par défaut, retourne le premier élément
+  }, [menuSections, pathname]);
+
+  const renderSidebarContent = () => (
+    <div className='flex w-full flex-col gap-6'>
+      {!isMobile && (
+        <Link href={homeHref} className='flex w-full items-center gap-3 rounded-md px-1 py-1 transition-colors hover:bg-sidebar-accent'>
+          <div className='flex size-10 items-center justify-center rounded-lg bg-foreground text-background shadow-sm'>
+            <Logo size={26} />
+          </div>
+          <div className='min-w-0'>
+            <H4 className='truncate text-sm font-semibold leading-5'>Medic.pub</H4>
+            <div className='truncate text-xs text-muted-foreground'>Clinical workspace</div>
+          </div>
+        </Link>
+      )}
+
+      <GlobalSearch />
+
+      <div className='flex flex-col gap-5'>
+        {menuSections.map((section, sectionIndex) => (
+          <div key={sectionIndex} className='flex flex-col gap-2'>
+            <span className='px-2 text-xs font-semibold text-muted-foreground/85'>
+              {section.title}
+            </span>
+            <div className='flex flex-col gap-1'>
+              {section.items.map((item, itemIndex) => {
+                const isActive = currentMenuItem?.href === item.href;
+                const isHovered = hoveredItem === item.href;
+
+                if (item.hidden) {
+                  return null;
+                }
+
+                return (
+                  <Link
+                    key={itemIndex}
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'flex items-center gap-3 rounded-md border border-transparent px-3 py-2 text-sm transition-[background,border-color,color] hover:bg-sidebar-accent',
+                      isActive && 'bg-sidebar-accent text-foreground'
+                    )}
+                    onMouseEnter={() => setHoveredItem(item.href)}
+                    onMouseLeave={() => setHoveredItem(null)}
+                    onClick={() => isMobile && setIsMobileMenuOpen(false)}
+                  >
+                    {typeof item.icon === 'function' ? item.icon(isActive || isHovered) : item.icon}
+                    <span className='font-medium text-foreground'>{item.name}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  // Mobile header
+  if (isMobile) {
+    return (
+      <>
+        <div className='fixed left-0 right-0 top-0 z-30 flex items-center justify-between border-b border-border bg-card p-4 shadow-sm'>
+          <Link href={homeHref} className='flex items-center gap-2'>
+            <Logo size={28} />
+            <H4 className='font-semibold'>Medic.pub</H4>
+          </Link>
+
+          <div className='flex items-center gap-4'>
+            {currentProfileQuery.data && <ProfileAvatar profile={currentProfileQuery.data} />}
+            <button
+              type='button'
+              aria-label='Open navigation menu'
+              aria-controls='mobile-sidebar-menu'
+              aria-expanded={isMobileMenuOpen}
+              onClick={() => setIsMobileMenuOpen(true)}
+              className='cursor-pointer rounded-lg p-1.5 text-muted-foreground hover:bg-muted'
+            >
+              <Bars3Icon aria-hidden='true' className='h-6 w-6' />
+            </button>
+          </div>
+        </div>
+        {isMobileMenuOpen && (
+          <div
+            id='mobile-sidebar-menu'
+            role='dialog'
+            aria-modal='true'
+            aria-label='Navigation menu'
+            className='fixed inset-0 z-40 flex flex-col bg-background p-4'
+          >
+            <div className='mb-6 flex items-center justify-between'>
+              <Link href={homeHref} className='flex items-center gap-2'>
+                <Logo size={28} />
+                <H4 className='font-semibold'>Medic.pub</H4>
+              </Link>
+
+              <div className='flex items-center gap-4'>
+                {currentProfileQuery.data && <ProfileAvatar profile={currentProfileQuery.data} />}
+                <button
+                  type='button'
+                  aria-label='Close navigation menu'
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className='cursor-pointer rounded-lg p-1.5 text-muted-foreground hover:bg-muted'
+                >
+                  <XMarkIcon aria-hidden='true' className='h-6 w-6' />
+                </button>
+              </div>
+            </div>
+
+            <div className='flex flex-grow flex-col justify-between'>
+              {renderSidebarContent()}
+              <div className='mt-auto w-full'>
+                <ProfileNavigation />
+              </div>
+            </div>
+          </div>
+        )}
+        <div className='block h-16 w-full md:hidden'></div> {/* Spacer to prevent content from going under header */}
+      </>
+    );
+  }
+
+  // Desktop sidebar
+  return (
+    <div
+      className={cn(
+        'hidden shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar transition-[width,padding] duration-200 ease-out md:flex',
+        isDesktopCollapsed ? 'w-[72px] p-3' : 'w-[300px] p-3'
+      )}
+      data-sidebar-collapsed={isDesktopCollapsed}
+    >
+      <div className={cn('flex flex-col', isDesktopCollapsed ? 'gap-4' : 'gap-6')}>
+        <div
+          className={cn(
+            'flex w-full items-center gap-3 px-1',
+            isDesktopCollapsed ? 'justify-center px-0' : 'justify-between'
+          )}
+        >
+          {!isDesktopCollapsed ? (
+            <div className='flex min-w-0 items-center gap-3'>
+              <div className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-foreground text-background shadow-sm'>
+                <Logo size={26} />
+              </div>
+              <div className='min-w-0'>
+                <H4 className='truncate text-sm font-semibold leading-5'>Medic.pub</H4>
+                <div className='truncate text-xs text-muted-foreground'>Organization</div>
+              </div>
+            </div>
+          ) : null}
+          <button
+            type='button'
+            aria-label={isDesktopCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isDesktopCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-pressed={isDesktopCollapsed}
+            onClick={toggleDesktopSidebar}
+            className={cn(
+              'flex size-8 shrink-0 items-center justify-center rounded-md border border-transparent bg-sidebar text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+              isDesktopCollapsed && 'bg-card shadow-sm'
+            )}
+          >
+            {isDesktopCollapsed ? <PanelLeftOpen className='size-4' /> : <PanelLeftClose className='size-4' />}
+          </button>
+        </div>
+
+        {!isDesktopCollapsed ? <GlobalSearch /> : null}
+
+        <div className={cn('flex flex-col', isDesktopCollapsed ? 'gap-3' : 'gap-5')}>
+          {menuSections.map((section, sectionIndex) => (
+            <div key={sectionIndex} className={cn('flex flex-col', isDesktopCollapsed ? 'gap-1' : 'gap-2')}>
+              <span
+                className={cn(
+                  'px-2 text-xs font-semibold text-muted-foreground/85',
+                  isDesktopCollapsed && 'sr-only'
+                )}
+              >
+                {section.title}
+              </span>
+              <div className='flex flex-col gap-1'>
+                {section.items.map((item, itemIndex) => {
+                  const isActive = currentMenuItem?.href === item.href;
+                  const isHovered = hoveredItem === item.href;
+
+                  if (item.hidden) {
+                    return null;
+                  }
+
+                  return (
+                    <Link
+                      key={itemIndex}
+                      href={item.href}
+                      aria-current={isActive ? 'page' : undefined}
+                      aria-label={isDesktopCollapsed ? item.name : undefined}
+                      title={isDesktopCollapsed ? item.name : undefined}
+                      className={cn(
+                        'flex items-center gap-3 rounded-md border border-transparent text-sm transition-[background,border-color,color] hover:bg-sidebar-accent',
+                        isDesktopCollapsed ? 'justify-center px-0 py-2.5' : 'px-3 py-2',
+                        isActive && 'bg-sidebar-accent text-foreground'
+                      )}
+                      onMouseEnter={() => setHoveredItem(item.href)}
+                      onMouseLeave={() => setHoveredItem(null)}
+                    >
+                      {typeof item.icon === 'function' ? item.icon(isActive || isHovered) : item.icon}
+                      {!isDesktopCollapsed ? <span className='font-medium text-foreground'>{item.name}</span> : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className={cn(isDesktopCollapsed && 'flex justify-center')}>
+        <ProfileNavigation collapsed={isDesktopCollapsed} />
+      </div>
+    </div>
+  );
+};

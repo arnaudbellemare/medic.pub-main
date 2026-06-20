@@ -1,0 +1,19 @@
+ALTER TYPE "public"."document_type" ADD VALUE 'DISCHARGE_SUMMARY' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'CONSENT_FORMS' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'MEDICAL_HISTORY' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'PROGRESS_NOTES' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'DIAGNOSES' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'OPERATIVE_REPORTS' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'ADMISSION_NOTES' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'ADVANCE_DIRECTIVES' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'CLINICAL_NOTES' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'FINANCIAL_INFORMATION' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'IDENTIFICATION_INFORMATION' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'PATIENT_EOBS' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'REFERRALS' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'ADMINISTRATIVE_RECORDS' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'ALLERGIES' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'FAMILY_HISTORY' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'MEDICATION_RECORDS' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'PATIENT_INFORMATION_FORM' BEFORE 'OTHER';--> statement-breakpoint
+ALTER TYPE "public"."document_type" ADD VALUE 'TREATMENT_HISTORY' BEFORE 'OTHER';

@@ -1,0 +1,60 @@
+{
+  "name": "medicpub",
+  "private": true,
+  "scripts": {
+    "build": "dotenv -- turbo run build",
+    "dev": "dotenv -- turbo run dev",
+    "lint": "dotenv -- turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "dotenv -- turbo run check-types",
+    "verify:staging": "sh scripts/staging-preflight.sh",
+    "db:generate": "dotenv -- pnpm --filter @repo/database db:generate",
+    "db:migrate": "dotenv -- pnpm --filter @repo/database db:migrate",
+    "db:studio": "dotenv -- pnpm --filter @repo/database db:studio",
+    "db:push": "dotenv -- pnpm --filter @repo/database db:push",
+    "db:reset": "dotenv -- pnpm --filter @repo/database db:reset",
+    "seed:demo": "dotenv -- pnpm --filter server seed:demo",
+    "auth:generate": "dotenv -- pnpm --filter server auth:generate",
+    "email:dev": "dotenv -- pnpm --filter server email:dev"
+  },
+  "devDependencies": {
+    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "prettier": "^3.5.3",
+    "prettier-plugin-organize-imports": "^4.1.0",
+    "prettier-plugin-tailwindcss": "^0.6.11",
+    "turbo": "^2.9.16",
+    "typescript": "5.8.2"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "pnpm": {
+    "overrides": {
+      "@eslint/plugin-kit": "^0.3.4",
+      "ajv": "^6.15.0",
+      "basic-ftp": "^6.0.1",
+      "brace-expansion": "^5.0.6",
+      "defu": "^6.1.7",
+      "diff": "^8.0.2",
+      "esbuild": "^0.28.1",
+      "flatted": "^3.4.2",
+      "handlebars": "^4.7.9",
+      "js-yaml": "^4.2.0",
+      "picomatch": "^4.0.4",
+      "postcss": "^8.5.15",
+      "rollup": "^4.61.1",
+      "shell-quote": "^1.8.4",
+      "socket.io-parser": "^4.2.6",
+      "tmp": "^0.2.5",
+      "vite": "^7.2.7",
+      "vitest": "^4.1.8",
+      "ws": "^8.21.0",
+      "yaml": "^2.9.0"
+    }
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=9"
+  },
+  "dependencies": {
+    "dotenv-cli": "^8.0.0"
+  }
+}
