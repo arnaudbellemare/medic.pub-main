@@ -343,7 +343,7 @@ export const DocumentListPage = () => {
                 type='button'
                 aria-pressed={active}
                 className={`flex min-h-9 items-center gap-2 rounded-md px-3 text-sm transition-colors ${
-                  active ? 'bg-muted text-foreground shadow-sm' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                  active ? 'bg-card text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-card/70 hover:text-foreground'
                 }`}
                 onClick={() => {
                   setSourceView(view.key);
@@ -361,6 +361,30 @@ export const DocumentListPage = () => {
         </div>
       </MedicExpandableToolbar>
 
+      <div className='mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground shadow-sm'>
+        <span className='mr-1 font-medium text-foreground'>File type legend</span>
+        <span className='inline-flex items-center gap-1.5'>
+          <span className='size-2 rounded-full bg-sky-500' />
+          Clinical record
+        </span>
+        <span className='inline-flex items-center gap-1.5'>
+          <span className='size-2 rounded-full bg-violet-500' />
+          Lab / diagnosis
+        </span>
+        <span className='inline-flex items-center gap-1.5'>
+          <span className='size-2 rounded-full bg-emerald-500' />
+          Medication
+        </span>
+        <span className='inline-flex items-center gap-1.5'>
+          <span className='size-2 rounded-full bg-amber-500' />
+          Admin / insurance
+        </span>
+        <span className='inline-flex items-center gap-1.5'>
+          <span className='size-2 rounded-full bg-slate-400' />
+          Other
+        </span>
+      </div>
+
       <FileSystemBlock
         items={items}
         title={t('document.title')}
@@ -373,7 +397,7 @@ export const DocumentListPage = () => {
         }}
         getFileUrl={getFileUrl}
         renderFilePreview={(file) => (
-          <div className='flex h-full min-h-28 flex-col items-center justify-center rounded-md border border-dashed bg-muted/30 p-4 text-center text-xs text-muted-foreground'>
+          <div className='flex h-full min-h-28 flex-col items-center justify-center rounded-md border border-dashed border-border bg-card p-4 text-center text-xs text-muted-foreground'>
             <FileText className='mb-2 size-6' />
             {file.metadata?.format ?? file.metadata?.type ?? file.contentType ?? file.name}
           </div>
@@ -411,7 +435,7 @@ export const DocumentListPage = () => {
       >
         {selectedDocument ? (
           <div className='space-y-4'>
-            <div className='rounded-lg border border-dashed border-border bg-muted/30 p-5 text-center'>
+            <div className='rounded-lg border border-dashed border-border bg-card p-5 text-center'>
               <FileText className='mx-auto size-8 text-muted-foreground' />
               <div className='mt-3 text-sm font-medium'>{getFileName(selectedDocument.path) ?? selectedDocument.title}</div>
               <div className='mt-1 text-xs text-muted-foreground'>
