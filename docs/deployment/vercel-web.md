@@ -17,9 +17,9 @@ For development testing of the real clinical product, deploy `apps/web`.
 - Development command: `pnpm --filter web dev`
 - Output directory: `apps/web/.next`
 
-The root `vercel.json` is configured for the clinical web app. If you create a separate landing-site project later, configure that Vercel project explicitly for `apps/landing`.
+The root `vercel.json` is configured for the clinical web app. `apps/web/vercel.json` and `apps/landing/vercel.json` both call the same web build wrapper so accidental root-directory settings still build the clinical app.
 
-Do not point the clinical app project at `apps/landing`. That folder is the marketing site and does not contain the new clinic/patient workspace routes.
+Do not point the clinical app project at `apps/landing` long term. That folder is the marketing site. The fallback config exists only to prevent broken preview/development deployments while the Vercel project settings are being corrected.
 
 ## Quick Sanity Check
 

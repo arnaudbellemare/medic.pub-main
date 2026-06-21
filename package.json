@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "dotenv -- turbo run build",
+    "vercel-build-web": "node scripts/vercel-build-web.mjs",
     "dev": "dotenv -- turbo run dev",
     "lint": "dotenv -- turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",

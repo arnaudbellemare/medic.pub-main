@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack --port 3001",
     "build": "next build",
+    "vercel-build-web": "node ../../scripts/vercel-build-web.mjs",
     "start": "next start",
     "lint": "next lint"
   },
