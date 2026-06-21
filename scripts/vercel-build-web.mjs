@@ -47,11 +47,14 @@ const webDir = join(repoRoot, 'apps', 'web');
 const landingDir = join(repoRoot, 'apps', 'landing');
 const relativeInvocationCwd = relative(repoRoot, invocationCwd);
 
+if (relativeInvocationCwd === 'apps/landing') {
+  cleanNextOutput(landingDir);
+  rmSync(join(landingDir, 'apps', 'web', '.next'), { force: true, recursive: true });
+  copyDirectory(join(webDir, 'public'), join(landingDir, 'public'));
+  run('pnpm', ['exec', 'next', 'build'], landingDir);
+  copyDirectory(join(landingDir, '.next'), join(landingDir, 'apps', 'web', '.next'));
+  process.exit(0);
+}
+
 cleanNextOutput(webDir);
 run('pnpm', ['--dir', repoRoot, '--filter', 'web', 'build'], repoRoot);
-
-if (relativeInvocationCwd === 'apps/landing') {
-  copyDirectory(join(webDir, '.next'), join(landingDir, '.next'));
-  copyDirectory(join(webDir, 'public'), join(landingDir, 'public'));
-  copyDirectory(join(webDir, '.next'), join(landingDir, 'apps', 'web', '.next'));
-}
