@@ -1,56 +1,64 @@
 'use client';
 
 import { ChangeLocale } from '@/components/change-locale';
-import { useI18n } from '@/locales/client';
 import { Logo } from '@repo/ui/components/logo';
-import { H1, P, Small } from '@repo/ui/components/typography';
-import { PropsWithChildren } from 'react';
+import Link from 'next/link';
+import { type PropsWithChildren } from 'react';
+
+const valueCards = [
+  ['Clinic', 'Professional workflows'],
+  ['Patient', 'Family and assistant access'],
+  ['Evidence', 'Files, devices, audit']
+];
 
 export const AuthLayout = ({ children }: PropsWithChildren) => {
-  const t = useI18n();
-
   return (
-    <div className='grid min-h-dvh w-full bg-background md:grid-cols-[minmax(0,1fr)_minmax(440px,0.82fr)]'>
-      <div className='relative hidden min-h-dvh overflow-hidden border-r border-border bg-muted/30 p-10 md:flex'>
-        <div className='relative flex w-full flex-col justify-between'>
-          <div className='flex items-center gap-3'>
-            <div className='flex size-11 items-center justify-center rounded-lg border border-border bg-card shadow-sm'>
-              <Logo size={28} />
+    <main className='min-h-screen bg-[#fbfaf7] text-[#1f2420]'>
+      <div className='mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-6 sm:px-6 lg:px-8'>
+        <header className='flex items-center justify-between'>
+          <Link href='/' className='flex items-center gap-3' aria-label='Medic.pub home'>
+            <Logo size={118} className='h-8 w-auto' />
+          </Link>
+          <Link
+            href='/'
+            className='rounded-md border border-[#e0dbd2] bg-white px-3 py-2 text-sm font-medium text-[#454a45] hover:bg-[#f4f1eb]'
+          >
+            Back to home
+          </Link>
+        </header>
+
+        <section className='grid flex-1 items-center gap-10 py-10 lg:grid-cols-[0.95fr_1.05fr] lg:py-14'>
+          <div className='max-w-xl'>
+            <p className='text-sm font-medium text-[#6f756f]'>Secure clinical workspace</p>
+            <h1 className='mt-4 text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-[#1f2420] sm:text-5xl'>
+              Welcome to Medic.pub.
+            </h1>
+            <p className='mt-5 max-w-lg text-base leading-7 text-[#676d67]'>
+              Access patient profiles, documents, appointments, timelines, and portal tools from a
+              private workspace built for care teams and the people helping patients.
+            </p>
+
+            <div className='mt-8 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3'>
+              {valueCards.map(([label, detail]) => (
+                <div key={label} className='rounded-xl border border-[#e7e3db] bg-white/75 p-4'>
+                  <p className='text-sm text-[#7a807a]'>{label}</p>
+                  <p className='mt-2 text-sm font-semibold leading-5 text-[#1f2420]'>{detail}</p>
+                </div>
+              ))}
             </div>
-            <Small className='font-semibold text-foreground'>Medic.pub</Small>
           </div>
 
-          <div className='max-w-xl space-y-5'>
-            <div className='inline-flex rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-sm'>
-              Clinical workspace
+          <div className='flex justify-center lg:justify-end'>
+            <div className='w-full max-w-[460px] rounded-2xl border border-[#e0dbd2] bg-white p-5 shadow-[0_24px_80px_rgba(31,36,32,0.07)] sm:p-7'>
+              {children}
             </div>
-            <H1 className='max-w-lg text-5xl font-semibold leading-tight'>{t('auth.layout.title')}</H1>
-            <P className='max-w-md text-base leading-7 text-muted-foreground'>{t('auth.layout.subtitle')}</P>
           </div>
+        </section>
 
-          <div className='grid max-w-xl grid-cols-3 gap-3'>
-            {[
-              ['Clinic', 'Professional workflows'],
-              ['Patient', 'Family and assistant access'],
-              ['Evidence', 'Files, devices, audit']
-            ].map(([label, detail]) => (
-              <div key={label} className='rounded-lg border border-border bg-card p-4 shadow-sm'>
-                <Small className='font-medium text-muted-foreground'>{label}</Small>
-                <div className='mt-2 text-sm font-medium leading-5 text-foreground'>{detail}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <footer className='flex justify-center pb-2'>
+          <ChangeLocale />
+        </footer>
       </div>
-      <div className='flex min-h-dvh w-full items-start justify-center p-5 pt-10 md:items-center md:p-10'>
-        <div className='w-full max-w-xl'>
-          {children as React.ReactNode}
-
-          <div className='mt-10 flex w-full justify-center'>
-            <ChangeLocale />
-          </div>
-        </div>
-      </div>
-    </div>
+    </main>
   );
 };

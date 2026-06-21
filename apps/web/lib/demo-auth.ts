@@ -35,7 +35,14 @@ export const isLocalDemoEnabled = () => {
     return false;
   }
 
-  return ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+  const hostname = window.location.hostname;
+
+  return (
+    process.env.NEXT_PUBLIC_DEMO_LOGIN_ENABLED === 'true' ||
+    ['localhost', '127.0.0.1', '::1'].includes(hostname) ||
+    hostname.endsWith('.vercel.app') ||
+    hostname === 'app.medic.pub'
+  );
 };
 
 export const getDemoPersonaForCredentials = ({

@@ -9,7 +9,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@repo/ui/components/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@repo/ui/components/form';
 import { Input } from '@repo/ui/components/input';
-import { H2, P } from '@repo/ui/components/typography';
 import { toast } from '@repo/ui/hooks/use-toast';
 import { ArrowRightIcon, CheckCircle2Icon } from 'lucide-react';
 import Link from 'next/link';
@@ -36,11 +35,14 @@ const formSchema = z.object({
     })
 });
 
+type FormValues = z.infer<typeof formSchema>;
+
 export const LoginPage = () => {
   const t = useI18n();
   const loginMutation = useLoginWithPassword();
   const [showLocalDemo, setShowLocalDemo] = useState(false);
-  const form = useForm<z.infer<typeof formSchema>>({
+
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
@@ -52,48 +54,46 @@ export const LoginPage = () => {
     setShowLocalDemo(isLocalDemoEnabled());
   }, []);
 
-  const submitCredentials = async (values: z.infer<typeof formSchema>) => {
+  const submitCredentials = async (values: FormValues) => {
     try {
-      const result = await loginMutation.mutateAsync({
-        email: values.email,
-        password: values.password
-      });
+      const result = await loginMutation.mutateAsync(values);
 
       if (result.error) {
-        return toast({
+        toast({
           title: t('common.error'),
           description: result.error.message as string,
           variant: 'destructive'
         });
       }
     } catch (error) {
-      return toast({
+      toast({
         title: t('common.error'),
-        description: error instanceof Error ? error.message : 'Unable to sign in. Please try again.',
+        description: error instanceof Error ? error.message : 'Unable to sign in.',
         variant: 'destructive'
       });
     }
   };
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: FormValues) => {
     await submitCredentials(values);
   };
 
-  const signInWithDemo = async (credentials: typeof demoCredentials) => {
+  const signInWithDemo = async (credentials: FormValues) => {
     form.setValue('email', credentials.email, { shouldValidate: true });
     form.setValue('password', credentials.password, { shouldValidate: true });
     await submitCredentials(credentials);
   };
 
   return (
-    <div className='mx-auto w-full max-w-md'>
-      <Form {...form}>
-        <div className='mb-7'>
-          <H2 className='text-balance'>{t('login.title')}</H2>
-          <P className='mt-3 text-muted-foreground text-pretty'>{t('login.subtitle')}</P>
-        </div>
+    <div>
+      <div className='mb-7'>
+        <p className='text-sm font-medium text-[#6f756f]'>Welcome back</p>
+        <h2 className='mt-2 text-3xl font-semibold tracking-[-0.02em] text-[#1f2420]'>{t('login.title')}</h2>
+        <p className='mt-3 text-sm leading-6 text-[#676d67]'>{t('login.subtitle')}</p>
+      </div>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+      <Form {...form}>
+        <form className='grid gap-4' onSubmit={form.handleSubmit(onSubmit)}>
           <FormField
             control={form.control}
             name='email'
@@ -105,8 +105,8 @@ export const LoginPage = () => {
                     Icon={AtSymbolIcon}
                     type='email'
                     autoComplete='email'
-                    inputMode='email'
                     placeholder={t('login.emailPlaceholder')}
+                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
                     {...field}
                   />
                 </FormControl>
@@ -114,6 +114,7 @@ export const LoginPage = () => {
               </FormItem>
             )}
           />
+
           <FormField
             control={form.control}
             name='password'
@@ -126,6 +127,7 @@ export const LoginPage = () => {
                     type='password'
                     autoComplete='current-password'
                     placeholder={t('login.passwordPlaceholder')}
+                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
                     {...field}
                   />
                 </FormControl>
@@ -135,7 +137,7 @@ export const LoginPage = () => {
           />
 
           <Button
-            className='mt-4 w-full'
+            className='mt-2 h-11 w-full bg-[#1f2420] text-white hover:bg-[#353a35]'
             type='submit'
             disabled={loginMutation.isPending}
             aria-busy={loginMutation.isPending}
@@ -146,58 +148,60 @@ export const LoginPage = () => {
         </form>
       </Form>
 
+      <LoginWithGoogleButton className='mt-3 h-11 w-full border-[#d8d2c7] bg-white text-[#1f2420] hover:bg-[#f4f1eb]' />
+
       {showLocalDemo && (
-        <div className='mt-4 rounded-lg border border-black/5 bg-white/70 p-3 shadow-sm'>
+        <div className='mt-4 rounded-xl border border-[#e7e3db] bg-[#fbfaf7] p-4'>
           <div className='flex items-start gap-3'>
-            <CheckCircle2Icon aria-hidden='true' className='mt-0.5 size-4 text-green-600' />
-            <div className='min-w-0 flex-1'>
-              <div className='text-sm font-medium'>Local demo accounts</div>
-              <div className='mt-1 text-xs text-muted-foreground'>
-                Use these local-only accounts to test clinic and patient experiences.
-              </div>
+            <CheckCircle2Icon aria-hidden='true' className='mt-0.5 size-4 text-[#4f6a46]' />
+            <div>
+              <p className='text-sm font-semibold text-[#1f2420]'>Local demo accounts</p>
+              <p className='mt-1 text-xs leading-5 text-[#676d67]'>Test the clinic and patient experiences quickly.</p>
             </div>
           </div>
-          <div className='mt-3 grid gap-2'>
+
+          <div className='mt-3 grid gap-2 sm:grid-cols-2'>
             <Button
               type='button'
               variant='outline'
-              className='w-full justify-between'
+              className='h-auto justify-start border-[#d8d2c7] bg-white px-3 py-2 text-left hover:bg-[#f4f1eb]'
               disabled={loginMutation.isPending}
               onClick={() => signInWithDemo(demoCredentials)}
             >
-              <span>Clinic admin</span>
-              <span className='truncate text-xs font-normal text-muted-foreground'>{demoCredentials.email}</span>
+              <span>
+                <span className='block text-sm font-medium'>Clinic admin</span>
+                <span className='block text-xs text-[#676d67]'>{demoCredentials.email}</span>
+              </span>
             </Button>
             <Button
               type='button'
               variant='outline'
-              className='w-full justify-between'
+              className='h-auto justify-start border-[#d8d2c7] bg-white px-3 py-2 text-left hover:bg-[#f4f1eb]'
               disabled={loginMutation.isPending}
               onClick={() => signInWithDemo(patientDemoCredentials)}
             >
-              <span>Patient portal</span>
-              <span className='truncate text-xs font-normal text-muted-foreground'>{patientDemoCredentials.email}</span>
+              <span>
+                <span className='block text-sm font-medium'>Patient portal</span>
+                <span className='block text-xs text-[#676d67]'>{patientDemoCredentials.email}</span>
+              </span>
             </Button>
           </div>
         </div>
       )}
 
-      <LoginWithGoogleButton className='mt-4 w-full' />
-
-      <div className='mt-8 flex flex-col'>
-        <P className='text-muted-foreground text-sm'>
+      <div className='mt-6 space-y-2 text-sm text-[#676d67]'>
+        <p>
           {t('login.noAccountText')}{' '}
-          <Link href='/register' className='text-primary font-medium underline'>
+          <Link href='/register' className='font-medium text-[#1f2420] underline underline-offset-4'>
             {t('login.createAccountLink')}
           </Link>
-        </P>
-
-        <P className='text-muted-foreground !mt-2 text-sm'>
+        </p>
+        <p>
           {t('login.forgotPasswordText')}{' '}
-          <Link href='/forgot-password' className='text-primary font-medium underline'>
+          <Link href='/forgot-password' className='font-medium text-[#1f2420] underline underline-offset-4'>
             {t('login.resetPasswordLink')}
           </Link>
-        </P>
+        </p>
       </div>
     </div>
   );

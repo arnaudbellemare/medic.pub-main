@@ -8,7 +8,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@repo/ui/components/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@repo/ui/components/form';
 import { Input } from '@repo/ui/components/input';
-import { H2, P } from '@repo/ui/components/typography';
 import { toast } from '@repo/ui/hooks/use-toast';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
@@ -54,11 +53,13 @@ const formSchema = z
     path: ['confirmPassword']
   });
 
+type FormValues = z.infer<typeof formSchema>;
+
 export const RegisterPage = () => {
   const t = useI18n();
   const registerMutation = useRegister();
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
@@ -68,27 +69,28 @@ export const RegisterPage = () => {
     }
   });
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const { confirmPassword, ...userData } = values;
-
-    const data = await registerMutation.mutateAsync(userData);
-
-    if (data.error) {
-      return toast({
+  const onSubmit = async (values: FormValues) => {
+    try {
+      await registerMutation.mutateAsync(values);
+    } catch (error) {
+      toast({
         title: t('common.error'),
-        description: data.error.message as string,
+        description: error instanceof Error ? error.message : 'Unable to create your account.',
         variant: 'destructive'
       });
     }
   };
 
   return (
-    <div className='mx-auto w-full max-w-md'>
-      <Form {...form}>
-        <H2 className='mb-4'>{t('register.title')}</H2>
-        <P className='text-muted-foreground mb-8'>{t('register.subtitle')}</P>
+    <div>
+      <div className='mb-7'>
+        <p className='text-sm font-medium text-[#6f756f]'>Create your workspace</p>
+        <h2 className='mt-2 text-3xl font-semibold tracking-[-0.02em] text-[#1f2420]'>{t('register.title')}</h2>
+        <p className='mt-3 text-sm leading-6 text-[#676d67]'>{t('register.subtitle')}</p>
+      </div>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+      <Form {...form}>
+        <form className='grid gap-4' onSubmit={form.handleSubmit(onSubmit)}>
           <FormField
             control={form.control}
             name='name'
@@ -96,7 +98,13 @@ export const RegisterPage = () => {
               <FormItem>
                 <FormLabel>{t('register.nameLabel')}</FormLabel>
                 <FormControl>
-                  <Input Icon={UserIcon} placeholder={t('register.namePlaceholder')} {...field} />
+                  <Input
+                    Icon={UserIcon}
+                    autoComplete='name'
+                    placeholder={t('register.namePlaceholder')}
+                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -110,7 +118,14 @@ export const RegisterPage = () => {
               <FormItem>
                 <FormLabel>{t('common.email')}</FormLabel>
                 <FormControl>
-                  <Input Icon={AtSymbolIcon} type='email' placeholder={t('register.emailPlaceholder')} {...field} />
+                  <Input
+                    Icon={AtSymbolIcon}
+                    type='email'
+                    autoComplete='email'
+                    placeholder={t('register.emailPlaceholder')}
+                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -127,7 +142,9 @@ export const RegisterPage = () => {
                   <Input
                     Icon={LockClosedIcon}
                     type='password'
+                    autoComplete='new-password'
                     placeholder={t('register.passwordPlaceholder')}
+                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
                     {...field}
                   />
                 </FormControl>
@@ -146,7 +163,9 @@ export const RegisterPage = () => {
                   <Input
                     Icon={LockClosedIcon}
                     type='password'
+                    autoComplete='new-password'
                     placeholder={t('register.confirmPasswordPlaceholder')}
+                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
                     {...field}
                   />
                 </FormControl>
@@ -155,20 +174,25 @@ export const RegisterPage = () => {
             )}
           />
 
-          <Button variant='secondary' className='mt-4 w-full' type='submit' disabled={registerMutation.isPending}>
+          <Button
+            className='mt-2 h-11 w-full bg-[#1f2420] text-white hover:bg-[#353a35]'
+            type='submit'
+            disabled={registerMutation.isPending}
+            aria-busy={registerMutation.isPending}
+          >
             {registerMutation.isPending ? t('register.submittingButton') : t('register.submitButton')}
           </Button>
         </form>
       </Form>
 
-      <LoginWithGoogleButton className='mt-4 w-full' />
+      <LoginWithGoogleButton className='mt-3 h-11 w-full border-[#d8d2c7] bg-white text-[#1f2420] hover:bg-[#f4f1eb]' />
 
-      <P className='text-muted-foreground mx-auto text-sm'>
+      <p className='mt-6 text-sm text-[#676d67]'>
         {t('register.hasAccountText')}{' '}
-        <Link href='/login' className='text-primary font-medium underline'>
+        <Link href='/login' className='font-medium text-[#1f2420] underline underline-offset-4'>
           {t('register.signInLink')}
         </Link>
-      </P>
+      </p>
     </div>
   );
 };
