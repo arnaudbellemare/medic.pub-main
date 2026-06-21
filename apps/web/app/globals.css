@@ -145,3 +145,657 @@
     cursor: pointer;
   }
 }
+
+/* Dashboard layout guardrails. Keep the operational workspace from stretching into full-width strips. */
+.medic-dashboard {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.medic-dashboard-lane-layout {
+  align-items: start;
+}
+
+.medic-dashboard-record-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.medic-dashboard-record-card {
+  min-height: 144px;
+  align-content: space-between;
+}
+
+.medic-dashboard-demo-card {
+  width: 100%;
+}
+
+@media (min-width: 1280px) {
+  .medic-dashboard-lane-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+/* Medic.pub entry experience: public homepage, login, and register. */
+.medic-entry-page {
+  min-height: 100svh;
+  background: #f8f7f2;
+  color: #20241f;
+  font-feature-settings: 'rlig' 1, 'calt' 1;
+}
+
+.medic-entry-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.medic-entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1180px, calc(100% - 40px));
+  min-height: 72px;
+  margin: 0 auto;
+  border-bottom: 1px solid rgb(42 48 41 / 0.1);
+}
+
+.medic-entry-brand {
+  display: inline-flex;
+  align-items: center;
+  color: #20241f;
+}
+
+.medic-entry-brand svg {
+  width: auto;
+  height: 34px;
+}
+
+.medic-entry-nav,
+.medic-entry-actions,
+.medic-entry-tags,
+.medic-entry-preview-head {
+  display: flex;
+  align-items: center;
+}
+
+.medic-entry-nav {
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #555f52;
+}
+
+.medic-entry-nav a,
+.medic-auth-back {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.medic-entry-nav a:hover,
+.medic-auth-back:hover {
+  background: rgb(255 255 255 / 0.74);
+}
+
+.medic-entry-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(420px, 1.08fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 104px) 0 48px;
+}
+
+.medic-entry-copy {
+  max-width: 620px;
+}
+
+.medic-entry-eyebrow {
+  margin: 0 0 14px;
+  color: #596555;
+  font-size: 12px;
+  font-weight: 760;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.medic-entry-copy h1,
+.medic-auth-copy h1 {
+  margin: 0;
+  max-width: 10ch;
+  color: #20241f;
+  font-size: clamp(48px, 6vw, 82px);
+  font-weight: 760;
+  letter-spacing: 0;
+  line-height: 0.96;
+}
+
+.medic-entry-copy > p:not(.medic-entry-eyebrow),
+.medic-auth-copy > p,
+.medic-entry-flow p,
+.medic-entry-cta p {
+  max-width: 650px;
+  margin: 20px 0 0;
+  color: #5d665a;
+  font-size: clamp(17px, 1.8vw, 21px);
+  line-height: 1.65;
+}
+
+.medic-entry-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.medic-entry-primary,
+.medic-auth-submit {
+  min-height: 44px !important;
+  border-color: #20241f !important;
+  background: #20241f !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px rgb(32 36 31 / 0.14);
+}
+
+.medic-entry-primary:hover,
+.medic-auth-submit:hover {
+  background: #353b33 !important;
+}
+
+.medic-entry-secondary,
+.medic-google-button {
+  min-height: 44px !important;
+  border-color: rgb(32 36 31 / 0.14) !important;
+  background: rgb(255 255 255 / 0.78) !important;
+  color: #20241f !important;
+}
+
+.medic-entry-secondary:hover,
+.medic-google-button:hover {
+  background: #fff !important;
+}
+
+.medic-entry-tags {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.medic-entry-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid rgb(32 36 31 / 0.1);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.68);
+  color: #475144;
+  font-size: 13px;
+  font-weight: 640;
+}
+
+.medic-entry-preview,
+.medic-auth-card {
+  border: 1px solid rgb(32 36 31 / 0.12);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.88);
+  box-shadow: 0 24px 70px rgb(32 36 31 / 0.1);
+}
+
+.medic-entry-preview {
+  padding: 18px;
+}
+
+.medic-entry-preview-head {
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgb(32 36 31 / 0.1);
+}
+
+.medic-entry-preview-head p,
+.medic-auth-form-header p {
+  margin: 0 0 4px;
+  color: #737c70;
+  font-size: 12px;
+  font-weight: 720;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.medic-entry-preview-head h2,
+.medic-entry-worklist h3,
+.medic-entry-detail h3,
+.medic-entry-capabilities h2,
+.medic-entry-flow h2,
+.medic-entry-cta h2,
+.medic-auth-form-header h2,
+.medic-auth-values h2,
+.medic-demo-title h3 {
+  margin: 0;
+  color: #20241f;
+  font-weight: 740;
+  letter-spacing: 0;
+}
+
+.medic-entry-preview-head h2 {
+  font-size: 19px;
+}
+
+.medic-entry-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.medic-entry-metrics div {
+  min-height: 72px;
+  padding: 12px;
+  border: 1px solid rgb(32 36 31 / 0.09);
+  border-radius: 8px;
+  background: #fbfaf7;
+}
+
+.medic-entry-metrics span {
+  display: block;
+  color: #667064;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.medic-entry-metrics strong {
+  display: block;
+  margin-top: 10px;
+  color: #20241f;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.medic-entry-worklist {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.medic-entry-worklist article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 66px;
+  padding: 12px;
+  border: 1px solid rgb(32 36 31 / 0.1);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.medic-entry-worklist h3 {
+  font-size: 14px;
+}
+
+.medic-entry-worklist p,
+.medic-entry-detail p,
+.medic-entry-capabilities p,
+.medic-auth-values p,
+.medic-demo-title p,
+.medic-demo-account small {
+  margin: 4px 0 0;
+  color: #667064;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.medic-entry-worklist article > span {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #eef3ea;
+  color: #43523f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.medic-entry-detail {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid rgb(69 82 63 / 0.2);
+  border-radius: 8px;
+  background: #f2f6ef;
+  color: #43523f;
+}
+
+.medic-entry-detail h3 {
+  font-size: 15px;
+}
+
+.medic-entry-capabilities,
+.medic-entry-flow,
+.medic-entry-cta {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.medic-entry-capabilities {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 0 56px;
+}
+
+.medic-entry-capabilities article {
+  padding: 18px;
+  border: 1px solid rgb(32 36 31 / 0.1);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.72);
+}
+
+.medic-entry-capabilities svg {
+  color: #43523f;
+}
+
+.medic-entry-capabilities h2 {
+  margin-top: 18px;
+  font-size: 17px;
+}
+
+.medic-entry-flow,
+.medic-entry-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(360px, 1.05fr);
+  gap: 32px;
+  align-items: center;
+  padding: 42px 0;
+  border-top: 1px solid rgb(32 36 31 / 0.1);
+}
+
+.medic-entry-flow h2,
+.medic-entry-cta h2 {
+  max-width: 620px;
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.04;
+}
+
+.medic-entry-flow ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medic-entry-flow li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px 12px;
+  border: 1px solid rgb(32 36 31 / 0.1);
+  border-radius: 8px;
+  background: #fff;
+  color: #323a30;
+  font-weight: 670;
+}
+
+.medic-entry-flow li span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #20241f;
+  color: #fff;
+  font-size: 13px;
+}
+
+.medic-entry-cta {
+  padding-bottom: 64px;
+}
+
+.medic-entry-cta .medic-entry-primary {
+  justify-self: end;
+}
+
+.medic-auth-entry {
+  display: flex;
+  flex-direction: column;
+}
+
+.medic-auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(380px, 460px);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+  width: min(1080px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: clamp(44px, 7vw, 86px) 0 32px;
+  flex: 1;
+}
+
+.medic-auth-copy h1 {
+  max-width: 9ch;
+}
+
+.medic-auth-values {
+  display: grid;
+  gap: 8px;
+  margin-top: 26px;
+  max-width: 520px;
+}
+
+.medic-auth-values > div {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgb(32 36 31 / 0.1);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.72);
+}
+
+.medic-auth-values svg {
+  margin-top: 2px;
+  color: #43523f;
+}
+
+.medic-auth-values h2 {
+  font-size: 14px;
+}
+
+.medic-auth-card {
+  width: 100%;
+  padding: 22px;
+}
+
+.medic-auth-form {
+  display: grid;
+  gap: 18px;
+}
+
+.medic-auth-form-header h2 {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.medic-auth-form-header span {
+  display: block;
+  margin-top: 8px;
+  color: #667064;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.medic-auth-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.medic-auth-input {
+  min-height: 44px;
+  border-color: rgb(32 36 31 / 0.14) !important;
+  background: #fbfaf7 !important;
+}
+
+.medic-auth-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.medic-auth-submit,
+.medic-google-button {
+  width: 100%;
+}
+
+.medic-demo-box {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgb(67 82 63 / 0.16);
+  border-radius: 8px;
+  background: #f4f7f1;
+}
+
+.medic-demo-title {
+  display: flex;
+  gap: 10px;
+}
+
+.medic-demo-title svg {
+  margin-top: 2px;
+  color: #43523f;
+}
+
+.medic-demo-title h3 {
+  font-size: 14px;
+}
+
+.medic-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.medic-demo-account {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  min-height: 88px;
+  padding: 12px;
+  border: 1px solid rgb(32 36 31 / 0.12);
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.medic-demo-account:hover {
+  border-color: rgb(67 82 63 / 0.34);
+  background: #fbfaf7;
+  transform: translateY(-1px);
+}
+
+.medic-demo-account strong {
+  color: #20241f;
+  font-size: 14px;
+}
+
+.medic-demo-account span {
+  color: #43523f;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.medic-auth-links {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  color: #667064;
+  font-size: 14px;
+}
+
+.medic-auth-links a {
+  color: #20241f;
+  font-weight: 740;
+}
+
+.medic-auth-footer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 0 24px;
+}
+
+@media (max-width: 980px) {
+  .medic-entry-hero,
+  .medic-auth-shell,
+  .medic-entry-flow,
+  .medic-entry-cta {
+    grid-template-columns: 1fr;
+  }
+
+  .medic-entry-copy h1,
+  .medic-auth-copy h1 {
+    max-width: 12ch;
+  }
+
+  .medic-entry-capabilities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .medic-entry-cta .medic-entry-primary {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .medic-entry-header,
+  .medic-entry-hero,
+  .medic-entry-capabilities,
+  .medic-entry-flow,
+  .medic-entry-cta,
+  .medic-auth-shell {
+    width: min(100% - 24px, 1180px);
+  }
+
+  .medic-entry-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  .medic-entry-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .medic-entry-hero {
+    padding-top: 36px;
+  }
+
+  .medic-entry-copy h1,
+  .medic-auth-copy h1 {
+    font-size: 42px;
+  }
+
+  .medic-entry-metrics,
+  .medic-entry-capabilities,
+  .medic-auth-two-col,
+  .medic-demo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .medic-entry-worklist article {
+    grid-template-columns: 1fr;
+  }
+
+  .medic-auth-copy {
+    display: none;
+  }
+
+  .medic-auth-card {
+    padding: 16px;
+  }
+}

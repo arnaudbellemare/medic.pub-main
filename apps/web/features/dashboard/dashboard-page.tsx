@@ -102,7 +102,7 @@ export const DashboardPage = () => {
   ];
 
   return (
-    <div className='flex w-full flex-col gap-8'>
+    <div className='medic-dashboard flex w-full flex-col gap-6'>
       <section className='flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between'>
         <div className='min-w-0'>
           <div className='mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground'>
@@ -129,7 +129,7 @@ export const DashboardPage = () => {
 
       <RoleBasedDashboard />
 
-      <section className='space-y-5'>
+      <section className='medic-dashboard-lanes space-y-5'>
         <div className='flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between'>
           <div>
             <h2 className='text-2xl font-semibold tracking-tight'>Patient record lanes</h2>
@@ -140,13 +140,13 @@ export const DashboardPage = () => {
           <MedicStatusBadge variant='outline'>{patientRecordRows.length} visible</MedicStatusBadge>
         </div>
 
-        <div className='grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]'>
-          <div className='grid gap-4 md:grid-cols-3'>
+        <div className='medic-dashboard-lane-layout grid gap-5'>
+          <div className='medic-dashboard-record-grid grid gap-4'>
             {patientRecordRows.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
-                className='group rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_10px_26px_rgba(15,23,42,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                className='medic-dashboard-record-card group rounded-lg border border-border bg-card p-4 shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               >
                 <div className='flex items-start justify-between gap-3'>
                   <span className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-foreground'>
@@ -162,7 +162,7 @@ export const DashboardPage = () => {
             ))}
           </div>
 
-          <div className='rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06)]'>
+          <div className='medic-dashboard-demo-card rounded-lg border border-border bg-card p-4 shadow-sm'>
             <div className='flex items-center gap-2'>
               <ShieldCheck aria-hidden='true' className='size-5 text-primary' />
               <h3 className='text-lg font-semibold tracking-tight'>Demo path</h3>

@@ -15,42 +15,22 @@ import { z } from 'zod';
 
 const formSchema = z
   .object({
-    name: z
-      .string()
-      .min(1, {
-        message: 'Your name is required.'
-      })
-      .min(2, {
-        message: 'Your name must contain at least 2 characters.'
-      }),
-    email: z
-      .string()
-      .min(1, {
-        message: 'Your email address is required.'
-      })
-      .email({
-        message: 'Your email address is invalid.'
-      }),
-    password: z
-      .string()
-      .min(1, {
-        message: 'Your password is required.'
-      })
-      .min(8, {
-        message: 'Your password must be at least 8 characters long.'
-      }),
-    confirmPassword: z
-      .string()
-      .min(1, {
-        message: 'Password confirmation is required.'
-      })
-      .min(8, {
-        message: 'Your password must be at least 8 characters long.'
-      })
+    name: z.string().min(1, { message: 'Your name is required.' }).min(2, {
+      message: 'Your name must be at least 2 characters long.'
+    }),
+    email: z.string().min(1, { message: 'Your email address is required.' }).email({
+      message: 'Your email address is invalid.'
+    }),
+    password: z.string().min(1, { message: 'Your password is required.' }).min(8, {
+      message: 'Your password must be at least 8 characters long.'
+    }),
+    confirmPassword: z.string().min(1, { message: 'Please confirm your password.' }).min(8, {
+      message: 'Your password must be at least 8 characters long.'
+    })
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match.',
-    path: ['confirmPassword']
+    path: ['confirmPassword'],
+    message: 'Passwords do not match.'
   });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -82,15 +62,15 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div>
-      <div className='mb-7'>
-        <p className='text-sm font-medium text-[#6f756f]'>Create your workspace</p>
-        <h2 className='mt-2 text-3xl font-semibold tracking-[-0.02em] text-[#1f2420]'>{t('register.title')}</h2>
-        <p className='mt-3 text-sm leading-6 text-[#676d67]'>{t('register.subtitle')}</p>
+    <div className='medic-auth-form'>
+      <div className='medic-auth-form-header'>
+        <p>New workspace</p>
+        <h2>{t('register.title')}</h2>
+        <span>{t('register.subtitle')}</span>
       </div>
 
       <Form {...form}>
-        <form className='grid gap-4' onSubmit={form.handleSubmit(onSubmit)}>
+        <form className='medic-auth-fields' onSubmit={form.handleSubmit(onSubmit)}>
           <FormField
             control={form.control}
             name='name'
@@ -102,7 +82,7 @@ export const RegisterPage = () => {
                     Icon={UserIcon}
                     autoComplete='name'
                     placeholder={t('register.namePlaceholder')}
-                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
+                    className='medic-auth-input'
                     {...field}
                   />
                 </FormControl>
@@ -123,7 +103,7 @@ export const RegisterPage = () => {
                     type='email'
                     autoComplete='email'
                     placeholder={t('register.emailPlaceholder')}
-                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
+                    className='medic-auth-input'
                     {...field}
                   />
                 </FormControl>
@@ -132,67 +112,63 @@ export const RegisterPage = () => {
             )}
           />
 
-          <FormField
-            control={form.control}
-            name='password'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('common.password')}</FormLabel>
-                <FormControl>
-                  <Input
-                    Icon={LockClosedIcon}
-                    type='password'
-                    autoComplete='new-password'
-                    placeholder={t('register.passwordPlaceholder')}
-                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className='medic-auth-two-col'>
+            <FormField
+              control={form.control}
+              name='password'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('common.password')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      Icon={LockClosedIcon}
+                      type='password'
+                      autoComplete='new-password'
+                      placeholder={t('register.passwordPlaceholder')}
+                      className='medic-auth-input'
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name='confirmPassword'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('common.confirmPassword')}</FormLabel>
-                <FormControl>
-                  <Input
-                    Icon={LockClosedIcon}
-                    type='password'
-                    autoComplete='new-password'
-                    placeholder={t('register.confirmPasswordPlaceholder')}
-                    className='h-11 border-[#d8d2c7] bg-[#fbfaf7]'
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name='confirmPassword'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('common.confirmPassword')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      Icon={LockClosedIcon}
+                      type='password'
+                      autoComplete='new-password'
+                      placeholder={t('register.confirmPasswordPlaceholder')}
+                      className='medic-auth-input'
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-          <Button
-            className='mt-2 h-11 w-full bg-[#1f2420] text-white hover:bg-[#353a35]'
-            type='submit'
-            disabled={registerMutation.isPending}
-            aria-busy={registerMutation.isPending}
-          >
+          <Button className='medic-auth-submit' type='submit' disabled={registerMutation.isPending} aria-busy={registerMutation.isPending}>
             {registerMutation.isPending ? t('register.submittingButton') : t('register.submitButton')}
           </Button>
         </form>
       </Form>
 
-      <LoginWithGoogleButton className='mt-3 h-11 w-full border-[#d8d2c7] bg-white text-[#1f2420] hover:bg-[#f4f1eb]' />
+      <LoginWithGoogleButton className='medic-google-button' />
 
-      <p className='mt-6 text-sm text-[#676d67]'>
-        {t('register.hasAccountText')}{' '}
-        <Link href='/login' className='font-medium text-[#1f2420] underline underline-offset-4'>
-          {t('register.signInLink')}
-        </Link>
+      <p className='medic-auth-links'>
+        {t('register.hasAccountText')} <Link href='/login'>{t('register.signInLink')}</Link>
       </p>
     </div>
   );
 };
+
+export default RegisterPage;
