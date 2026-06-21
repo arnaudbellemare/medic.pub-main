@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 
@@ -35,20 +35,36 @@ function mirrorBuildOutput(sourceDir, targetDir) {
 
 const invocationCwd = process.cwd();
 const repoRoot = findRepoRoot(invocationCwd);
-const webOutputDir = join(repoRoot, 'apps', 'web', '.next');
+const relativeInvocationCwd = relative(repoRoot, invocationCwd);
 
-const result = spawnSync('pnpm', ['--dir', repoRoot, '--filter', 'web', 'build'], {
-  env: process.env,
-  stdio: 'inherit'
-});
+function run(command, args, cwd) {
+  const result = spawnSync(command, args, {
+    cwd,
+    env: process.env,
+    stdio: 'inherit'
+  });
 
-if (result.status !== 0) {
-  process.exit(result.status ?? 1);
+  if (result.status !== 0) {
+    process.exit(result.status ?? 1);
+  }
 }
 
-if (!existsSync(webOutputDir)) {
-  throw new Error(`Expected web build output was not found at ${webOutputDir}`);
+if (relativeInvocationCwd === 'apps/landing') {
+  run('pnpm', ['exec', 'next', 'build'], invocationCwd);
+
+  const landingOutputDir = join(invocationCwd, '.next');
+
+  if (!existsSync(landingOutputDir)) {
+    throw new Error(`Expected landing-root clinical build output was not found at ${landingOutputDir}`);
+  }
+
+  mirrorBuildOutput(landingOutputDir, join(invocationCwd, 'apps', 'web', '.next'));
+  process.exit(0);
 }
 
-mirrorBuildOutput(webOutputDir, join(invocationCwd, '.next'));
-mirrorBuildOutput(webOutputDir, join(invocationCwd, 'apps', 'web', '.next'));
+if (relativeInvocationCwd === 'apps/web') {
+  run('pnpm', ['exec', 'next', 'build'], invocationCwd);
+  process.exit(0);
+}
+
+run('pnpm', ['--dir', repoRoot, '--filter', 'web', 'build'], repoRoot);
