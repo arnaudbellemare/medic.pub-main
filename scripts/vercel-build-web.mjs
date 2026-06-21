@@ -19,46 +19,11 @@ function findRepoRoot(startDir) {
   throw new Error(`Could not find pnpm-workspace.yaml from ${startDir}`);
 }
 
-function mirrorBuildOutput(sourceDir, targetDir) {
-  const source = resolve(sourceDir);
-  const target = resolve(targetDir);
-
-  if (source === target) {
-    return;
-  }
-
-  rmSync(target, { force: true, recursive: true });
-  mkdirSync(dirname(target), { recursive: true });
-  cpSync(source, target, { recursive: true });
-  console.log(`Mirrored web build output to ${target}`);
-}
-
-function cleanBuildOutput(projectDir) {
-  rmSync(join(projectDir, '.next'), { force: true, recursive: true });
-}
-
-function syncPublicAssets(sourceDir, targetDir) {
-  const source = resolve(sourceDir);
-  const target = resolve(targetDir);
-
-  if (source === target) {
-    return;
-  }
-
-  rmSync(target, { force: true, recursive: true });
-  cpSync(source, target, { recursive: true });
-  console.log(`Synced public assets to ${target}`);
-}
-
-const invocationCwd = process.cwd();
-const repoRoot = findRepoRoot(invocationCwd);
-const relativeInvocationCwd = relative(repoRoot, invocationCwd);
-
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {
     cwd,
     env: process.env,
-    stdio: 'inherit'
+    stdio: 'inherit',
   });
 
   if (result.status !== 0) {
@@ -66,27 +31,27 @@ function run(command, args, cwd) {
   }
 }
 
-if (relativeInvocationCwd === 'apps/landing') {
-  cleanBuildOutput(invocationCwd);
-  rmSync(join(invocationCwd, 'apps', 'web', '.next'), { force: true, recursive: true });
-  syncPublicAssets(join(repoRoot, 'apps', 'web', 'public'), join(invocationCwd, 'public'));
-  run('pnpm', ['exec', 'next', 'build'], invocationCwd);
-
-  const landingOutputDir = join(invocationCwd, '.next');
-
-  if (!existsSync(landingOutputDir)) {
-    throw new Error(`Expected landing-root clinical build output was not found at ${landingOutputDir}`);
-  }
-
-  mirrorBuildOutput(landingOutputDir, join(invocationCwd, 'apps', 'web', '.next'));
-  process.exit(0);
+function cleanNextOutput(projectDir) {
+  rmSync(join(projectDir, '.next'), { force: true, recursive: true });
 }
 
-if (relativeInvocationCwd === 'apps/web') {
-  cleanBuildOutput(invocationCwd);
-  run('pnpm', ['exec', 'next', 'build'], invocationCwd);
-  process.exit(0);
+function copyDirectory(sourceDir, targetDir) {
+  rmSync(targetDir, { force: true, recursive: true });
+  mkdirSync(dirname(targetDir), { recursive: true });
+  cpSync(sourceDir, targetDir, { recursive: true });
 }
 
-cleanBuildOutput(join(repoRoot, 'apps', 'web'));
+const invocationCwd = resolve(process.cwd());
+const repoRoot = findRepoRoot(invocationCwd);
+const webDir = join(repoRoot, 'apps', 'web');
+const landingDir = join(repoRoot, 'apps', 'landing');
+const relativeInvocationCwd = relative(repoRoot, invocationCwd);
+
+cleanNextOutput(webDir);
 run('pnpm', ['--dir', repoRoot, '--filter', 'web', 'build'], repoRoot);
+
+if (relativeInvocationCwd === 'apps/landing') {
+  copyDirectory(join(webDir, '.next'), join(landingDir, '.next'));
+  copyDirectory(join(webDir, 'public'), join(landingDir, 'public'));
+  copyDirectory(join(webDir, '.next'), join(landingDir, 'apps', 'web', '.next'));
+}

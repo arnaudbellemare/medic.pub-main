@@ -11,12 +11,12 @@ export default {
   auth: {
     layout: {
       title: 'Medic.pub',
-      subtitle: 'Your Health, Secure and Accessible Anywhere.'
+      subtitle: 'Secure clinical workspace for clinics, patients, and trusted helpers.'
     }
   },
   login: {
     title: 'Login',
-    subtitle: 'Please sign in to access your account.',
+    subtitle: 'Sign in to continue to your clinic workspace or patient portal.',
     emailPlaceholder: 'Your email address',
     passwordPlaceholder: 'Your password',
     submitButton: 'Sign in',
@@ -29,7 +29,7 @@ export default {
   },
   register: {
     title: 'Create an account',
-    subtitle: 'Sign up to join our platform.',
+    subtitle: 'Create a clinic workspace for patient records, documents, timelines, and care teams.',
     nameLabel: 'Name',
     namePlaceholder: 'Your name',
     emailPlaceholder: 'Your email address',

@@ -8,7 +8,7 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://app.medic.pub';
 
 export const metadata: Metadata = {
   title: 'Medic.pub',
-  description: 'Your Health, Secure and Accessible Anywhere.',
+  description: 'Secure clinical workspace for patient records, documents, device imports, and patient portals.',
   metadataBase: new URL(appUrl),
   openGraph: {
     images: new URL('/opengraph-image.png', appUrl)
