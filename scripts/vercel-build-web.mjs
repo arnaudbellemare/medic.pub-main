@@ -33,6 +33,10 @@ function mirrorBuildOutput(sourceDir, targetDir) {
   console.log(`Mirrored web build output to ${target}`);
 }
 
+function cleanBuildOutput(projectDir) {
+  rmSync(join(projectDir, '.next'), { force: true, recursive: true });
+}
+
 const invocationCwd = process.cwd();
 const repoRoot = findRepoRoot(invocationCwd);
 const relativeInvocationCwd = relative(repoRoot, invocationCwd);
@@ -50,6 +54,8 @@ function run(command, args, cwd) {
 }
 
 if (relativeInvocationCwd === 'apps/landing') {
+  cleanBuildOutput(invocationCwd);
+  rmSync(join(invocationCwd, 'apps', 'web', '.next'), { force: true, recursive: true });
   run('pnpm', ['exec', 'next', 'build'], invocationCwd);
 
   const landingOutputDir = join(invocationCwd, '.next');
@@ -63,8 +69,10 @@ if (relativeInvocationCwd === 'apps/landing') {
 }
 
 if (relativeInvocationCwd === 'apps/web') {
+  cleanBuildOutput(invocationCwd);
   run('pnpm', ['exec', 'next', 'build'], invocationCwd);
   process.exit(0);
 }
 
+cleanBuildOutput(join(repoRoot, 'apps', 'web'));
 run('pnpm', ['--dir', repoRoot, '--filter', 'web', 'build'], repoRoot);
