@@ -282,8 +282,8 @@ export const DocumentListPage = () => {
     async (file: Extract<FileSystemItem, { kind: 'file' }>) => {
       const key = file.key ?? file.path;
 
-      if (isDemo && key.startsWith('demo/')) {
-        return `/${key}`;
+      if (isDemo && (key.startsWith('demo-') || key.startsWith('demo/'))) {
+        return `/${key.replace('demo/', 'demo-')}`;
       }
 
       try {

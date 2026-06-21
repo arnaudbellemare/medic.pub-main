@@ -293,7 +293,7 @@ const seedClinicalData = async (profileId: string) => {
 
   const existingDocument = await db.query.document.findFirst({
     where(fields, operators) {
-      return operators.and(operators.eq(fields.profileId, profileId), operators.eq(fields.path, 'demo/lab-result.pdf'));
+      return operators.and(operators.eq(fields.profileId, profileId), operators.eq(fields.path, 'demo-lab-result.pdf'));
     }
   });
 
@@ -304,7 +304,7 @@ const seedClinicalData = async (profileId: string) => {
       .values({
         profileId,
         title: 'Demo lab result',
-        path: 'demo/lab-result.pdf',
+        path: 'demo-lab-result.pdf',
         description: 'Seeded document record for timeline and device review.',
         type: 'LAB_RESULT',
         timestamp: isoDaysFromNow(-3)

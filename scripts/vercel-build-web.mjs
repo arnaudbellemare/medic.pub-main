@@ -37,6 +37,19 @@ function cleanBuildOutput(projectDir) {
   rmSync(join(projectDir, '.next'), { force: true, recursive: true });
 }
 
+function syncPublicAssets(sourceDir, targetDir) {
+  const source = resolve(sourceDir);
+  const target = resolve(targetDir);
+
+  if (source === target) {
+    return;
+  }
+
+  rmSync(target, { force: true, recursive: true });
+  cpSync(source, target, { recursive: true });
+  console.log(`Synced public assets to ${target}`);
+}
+
 const invocationCwd = process.cwd();
 const repoRoot = findRepoRoot(invocationCwd);
 const relativeInvocationCwd = relative(repoRoot, invocationCwd);
@@ -56,6 +69,7 @@ function run(command, args, cwd) {
 if (relativeInvocationCwd === 'apps/landing') {
   cleanBuildOutput(invocationCwd);
   rmSync(join(invocationCwd, 'apps', 'web', '.next'), { force: true, recursive: true });
+  syncPublicAssets(join(repoRoot, 'apps', 'web', 'public'), join(invocationCwd, 'public'));
   run('pnpm', ['exec', 'next', 'build'], invocationCwd);
 
   const landingOutputDir = join(invocationCwd, '.next');
