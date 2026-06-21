@@ -1,223 +1,172 @@
 import { Button } from '@repo/ui/components/button';
 import { Logo } from '@repo/ui/components/logo';
-import {
-  Activity,
-  ArrowRight,
-  CheckCircle2,
-  ClipboardList,
-  DatabaseZap,
-  FileSearch,
-  LockKeyhole,
-  ShieldCheck,
-  UsersRound
-} from 'lucide-react';
 import Link from 'next/link';
+
+const trustPoints = ['Clinical teams', 'Patients and helpers', 'Device-ready workflows'];
 
 const capabilities = [
   {
-    icon: ClipboardList,
-    title: 'Clinical Inbox',
-    description:
-      'Review documents, device imports, notes, appointments, and operational tasks from one queue.'
+    title: 'Patient records',
+    description: 'Profiles, documents, history, appointments, and shared patient access in one place.'
   },
   {
-    icon: FileSearch,
-    title: 'Evidence Timeline',
-    description:
-      'Connect every patient event to source files, device data, audit trails, and clinical decisions.'
+    title: 'Clinical review',
+    description: 'A calm queue for documents, device imports, consultation prep, and follow-up work.'
   },
   {
-    icon: Activity,
-    title: 'Device & wearable data',
-    description:
-      'Prepare the workspace for lab exports, DICOM/HL7, and patient-approved wearable insights.'
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Patient transparency',
-    description:
-      'Give patients and family helpers controlled access to documents, history, AI activity, and security logs.'
+    title: 'Private by design',
+    description: 'Profile-scoped access, signed files, audit trails, and patient-facing transparency.'
   }
 ];
 
-const workflows = [
-  'Patient profile selection',
-  'Document and import review',
-  'Consultation preparation',
-  'Patient portal sharing'
+const workflow = [
+  'Choose a patient',
+  'Review incoming records',
+  'Prepare the appointment',
+  'Share approved documents'
 ];
 
 export default function Home() {
   return (
-    <main className='min-h-screen bg-background text-foreground'>
-      <header className='sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur'>
-        <div className='mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8'>
+    <main className='min-h-screen bg-[#fbfaf7] text-[#1f2420]'>
+      <header className='border-b border-[#e7e3db] bg-[#fbfaf7]/95 backdrop-blur'>
+        <div className='mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8'>
           <Link href='/' className='flex items-center gap-3' aria-label='Medic.pub home'>
-            <Logo />
+            <Logo size={118} className='h-8 w-auto' />
           </Link>
+
           <nav className='flex items-center gap-2' aria-label='Public navigation'>
-            <Button asChild variant='ghost' size='sm'>
+            <Button asChild variant='ghost' size='sm' className='text-[#454a45] hover:bg-[#f0ede7]'>
               <Link href='/login'>Login</Link>
             </Button>
-            <Button asChild size='sm'>
-              <Link href='/register'>
-                Sign up
-                <ArrowRight className='size-4' />
-              </Link>
+            <Button asChild size='sm' className='bg-[#1f2420] text-white hover:bg-[#353a35]'>
+              <Link href='/register'>Create account</Link>
             </Button>
           </nav>
         </div>
       </header>
 
-      <section className='mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8'>
-        <div className='max-w-2xl'>
-          <div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground'>
-            <LockKeyhole className='size-3.5' />
-            Secure clinical workspace
-          </div>
-          <h1 className='mt-5 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl'>
-            Medic.pub
+      <section className='mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8'>
+        <div>
+          <p className='text-sm font-medium text-[#6f756f]'>Secure clinical workspace</p>
+          <h1 className='mt-5 max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.03em] text-[#1f2420] sm:text-6xl lg:text-7xl'>
+            A calmer way to manage patient care.
           </h1>
-          <p className='mt-5 text-lg leading-8 text-muted-foreground'>
-            A patient-centered workspace for clinics to manage profiles, documents, medical
-            timelines, device imports, appointments, stock, and patient portal access.
+          <p className='mt-6 max-w-2xl text-lg leading-8 text-[#676d67]'>
+            Medic.pub helps clinics organize patient profiles, documents, timelines, appointments,
+            device imports, stock tasks, and patient portal access in one private workspace.
           </p>
-          <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
-            <Button asChild size='lg'>
-              <Link href='/login'>
-                Login to workspace
-                <ArrowRight className='size-4' />
-              </Link>
+
+          <div className='mt-9 flex flex-col gap-3 sm:flex-row'>
+            <Button asChild size='lg' className='bg-[#1f2420] px-6 text-white hover:bg-[#353a35]'>
+              <Link href='/login'>Login to workspace</Link>
             </Button>
-            <Button asChild variant='outline' size='lg'>
+            <Button
+              asChild
+              variant='outline'
+              size='lg'
+              className='border-[#d8d2c7] bg-white px-6 text-[#1f2420] hover:bg-[#f4f1eb]'
+            >
               <Link href='/register'>Create clinic account</Link>
             </Button>
           </div>
-          <div className='mt-8 grid gap-3 text-sm text-muted-foreground sm:grid-cols-3'>
-            {['Clinical teams', 'Patients and helpers', 'Device-ready workflows'].map((item) => (
-              <div key={item} className='flex items-center gap-2'>
-                <CheckCircle2 className='size-4 text-emerald-600' />
-                <span>{item}</span>
+
+          <div className='mt-10 grid gap-2 text-sm text-[#6f756f] sm:grid-cols-3'>
+            {trustPoints.map((item) => (
+              <div key={item} className='rounded-lg border border-[#e7e3db] bg-white/70 px-3 py-2'>
+                {item}
               </div>
             ))}
           </div>
         </div>
 
-        <div className='rounded-xl border border-border bg-card shadow-sm'>
-          <div className='flex items-center justify-between border-b border-border px-4 py-3'>
-            <div>
-              <p className='text-sm font-semibold'>Clinic operations</p>
-              <p className='text-xs text-muted-foreground'>Today&apos;s workspace</p>
+        <div className='rounded-xl border border-[#e0dbd2] bg-white p-4 shadow-[0_24px_80px_rgba(31,36,32,0.07)]'>
+          <div className='rounded-lg border border-[#ebe7df] bg-[#fbfaf7] p-4'>
+            <div className='flex items-start justify-between gap-4'>
+              <div>
+                <p className='text-sm font-semibold text-[#1f2420]'>Today&apos;s workspace</p>
+                <p className='mt-1 text-sm text-[#7a807a]'>The important work, ready to review.</p>
+              </div>
+              <Button asChild variant='outline' size='sm' className='border-[#d8d2c7] bg-white'>
+                <Link href='/dashboard'>Open demo</Link>
+              </Button>
             </div>
-            <Button asChild size='sm' variant='outline'>
-              <Link href='/dashboard'>Open demo</Link>
-            </Button>
-          </div>
-          <div className='grid min-h-[430px] grid-cols-[150px_1fr]'>
-            <aside className='border-r border-border bg-muted/25 p-3'>
-              {['Needs review', 'Device imports', 'Unsigned notes', 'Patient portal'].map(
-                (item, index) => (
-                  <div
-                    key={item}
-                    className={`mb-1 flex items-center justify-between rounded-md px-2.5 py-2 text-xs ${
-                      index === 0
-                        ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
-                        : 'text-muted-foreground'
-                    }`}
-                  >
-                    <span>{item}</span>
-                    <span>{[8, 3, 2, 4][index]}</span>
-                  </div>
-                )
-              )}
-            </aside>
-            <div className='p-3'>
+
+            <div className='mt-5 grid gap-2'>
               {[
-                ['Lab PDF uploaded', 'Match patient, review OCR summary', 'Document'],
-                ['ECG device import', 'Confirm source file and parsed values', 'Device'],
-                ['Consultation tomorrow', 'Prepare brief from history and documents', 'Appointment'],
-                ['Stock alert', 'Medication linked to planned procedure', 'Pharmacy']
-              ].map(([title, detail, type]) => (
-                <div key={title} className='mb-2 rounded-lg border border-border bg-background p-3'>
-                  <div className='flex items-center justify-between gap-3'>
-                    <div className='min-w-0'>
-                      <div className='truncate text-sm font-medium'>{title}</div>
-                      <div className='mt-1 truncate text-xs text-muted-foreground'>{detail}</div>
-                    </div>
-                    <span className='shrink-0 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground'>
-                      {type}
-                    </span>
-                  </div>
+                ['Needs review', '8'],
+                ['Device imports', '3'],
+                ['Unsigned notes', '2'],
+                ['Patient portal', '4']
+              ].map(([label, count]) => (
+                <div
+                  key={label}
+                  className='flex items-center justify-between rounded-lg border border-[#e7e3db] bg-white px-3 py-2.5'
+                >
+                  <span className='text-sm text-[#454a45]'>{label}</span>
+                  <span className='text-sm font-semibold text-[#1f2420]'>{count}</span>
                 </div>
               ))}
-              <div className='mt-3 rounded-lg border border-dashed border-border bg-muted/25 p-4'>
-                <p className='text-sm font-medium'>Right-side clinical detail</p>
-                <p className='mt-1 text-sm leading-6 text-muted-foreground'>
-                  Source files, AI suggestions, patient match decisions, and audit evidence stay
-                  visible beside the work queue.
-                </p>
-              </div>
+            </div>
+
+            <div className='mt-5 rounded-lg border border-[#e7e3db] bg-white p-4'>
+              <p className='text-sm font-semibold text-[#1f2420]'>Next clinical step</p>
+              <p className='mt-2 text-sm leading-6 text-[#6f756f]'>
+                Review new files, confirm patient context, prepare the consultation, then share only
+                approved information with the patient.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id='platform' className='border-y border-border bg-card/40'>
-        <div className='mx-auto grid max-w-7xl gap-3 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8'>
+      <section className='border-y border-[#e7e3db] bg-white'>
+        <div className='mx-auto grid max-w-6xl gap-3 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8'>
           {capabilities.map((item) => (
-            <div key={item.title} className='rounded-lg border border-border bg-background p-4 shadow-sm'>
-              <item.icon className='size-5 text-muted-foreground' />
-              <h2 className='mt-4 text-sm font-semibold'>{item.title}</h2>
-              <p className='mt-2 text-sm leading-6 text-muted-foreground'>{item.description}</p>
-            </div>
+            <article key={item.title} className='rounded-xl border border-[#e7e3db] bg-[#fbfaf7] p-5'>
+              <h2 className='text-base font-semibold text-[#1f2420]'>{item.title}</h2>
+              <p className='mt-3 text-sm leading-6 text-[#676d67]'>{item.description}</p>
+            </article>
           ))}
         </div>
       </section>
 
-      <section
-        id='workflow'
-        className='mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8'
-      >
+      <section className='mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8'>
         <div>
-          <h2 className='text-3xl font-semibold'>From intake to patient portal.</h2>
-          <p className='mt-3 text-sm leading-6 text-muted-foreground'>
-            The core flow is designed to choose a patient, review incoming information, prepare the
-            consultation, then share approved records with the patient.
+          <p className='text-sm font-medium text-[#6f756f]'>From intake to patient portal</p>
+          <h2 className='mt-3 text-3xl font-semibold tracking-[-0.02em] text-[#1f2420]'>
+            One flow clinics can understand in minutes.
+          </h2>
+          <p className='mt-4 text-sm leading-6 text-[#676d67]'>
+            The product is designed around the daily path of care, not around scattered modules.
           </p>
         </div>
+
         <div className='grid gap-2'>
-          {workflows.map((item, index) => (
+          {workflow.map((item, index) => (
             <div
               key={item}
-              className='flex items-center gap-3 rounded-lg border border-border bg-card p-3 shadow-sm'
+              className='flex items-center gap-4 rounded-xl border border-[#e7e3db] bg-white p-4'
             >
-              <span className='flex size-7 items-center justify-center rounded-md border border-border bg-background text-xs'>
+              <span className='flex size-8 items-center justify-center rounded-lg bg-[#eef3ec] text-sm font-semibold text-[#455340]'>
                 {index + 1}
               </span>
-              <span className='text-sm font-medium'>{item}</span>
-              <CheckCircle2 className='ml-auto size-4 text-emerald-600' />
+              <span className='text-sm font-medium text-[#1f2420]'>{item}</span>
             </div>
           ))}
         </div>
       </section>
 
-      <section id='security' className='border-t border-border bg-card/60'>
-        <div className='mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8'>
-          <div className='max-w-2xl'>
-            <div className='flex items-center gap-2 text-sm font-semibold'>
-              <DatabaseZap className='size-4' />
-              Built for private medical data
-            </div>
-            <p className='mt-2 text-sm leading-6 text-muted-foreground'>
-              Profile-scoped access, audit trails, signed-file access, patient transparency, and
-              future AI workflows built around evidence and human review.
+      <section className='border-t border-[#e7e3db] bg-[#f4f1eb]'>
+        <div className='mx-auto flex max-w-6xl flex-col gap-5 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8'>
+          <div>
+            <h2 className='text-lg font-semibold text-[#1f2420]'>Ready to enter the workspace?</h2>
+            <p className='mt-2 max-w-2xl text-sm leading-6 text-[#676d67]'>
+              Login to continue to the clinical dashboard, documents, patient timelines, and portal tools.
             </p>
           </div>
-          <Button asChild variant='outline'>
-            <Link href='/login'>
-              Continue to login
-              <UsersRound className='size-4' />
-            </Link>
+          <Button asChild size='lg' className='bg-[#1f2420] text-white hover:bg-[#353a35]'>
+            <Link href='/login'>Continue to login</Link>
           </Button>
         </div>
       </section>
