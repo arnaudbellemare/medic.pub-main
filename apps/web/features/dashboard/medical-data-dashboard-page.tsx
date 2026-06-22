@@ -133,7 +133,7 @@ export const MedicalDataDashboardPage = () => {
   const patientName = `${profile.firstName} ${profile.lastName}`.trim() || 'Current patient';
 
   return (
-    <div className='space-y-5'>
+    <div className='medic-dashboard space-y-5'>
       <div className='flex flex-col gap-3 md:flex-row md:items-start md:justify-between'>
         <div>
           <div className='flex flex-wrap items-center gap-2'>
@@ -173,15 +173,25 @@ export const MedicalDataDashboardPage = () => {
         </MedicDisclosure>
       </MedicExpandableToolbar>
 
-      <div className='grid grid-cols-2 gap-3'>
-        <MedicMetric icon={FileText} label='Documents' value={documents.length} />
-        <MedicMetric icon={HeartPulse} label='Active problems' value={activeDiagnoses.length} />
-        <MedicMetric icon={Calendar} label='Upcoming visits' value={upcomingAppointments.length} />
-        <MedicMetric icon={Stethoscope} label='Care team' value={doctors.length} />
+      <div className='medic-dashboard-record-grid'>
+        <MedicMetric className='medic-dashboard-record-card' icon={FileText} label='Documents' value={documents.length} />
+        <MedicMetric
+          className='medic-dashboard-record-card'
+          icon={HeartPulse}
+          label='Active problems'
+          value={activeDiagnoses.length}
+        />
+        <MedicMetric
+          className='medic-dashboard-record-card'
+          icon={Calendar}
+          label='Upcoming visits'
+          value={upcomingAppointments.length}
+        />
+        <MedicMetric className='medic-dashboard-record-card' icon={Stethoscope} label='Care team' value={doctors.length} />
       </div>
 
-      <MedicPanel className='overflow-hidden'>
-        <div className='grid min-h-[620px] 2xl:grid-cols-[260px_minmax(0,1fr)_390px]'>
+      <MedicPanel className='medic-dashboard-workspace overflow-hidden'>
+        <div className='medic-dashboard-lane-layout min-h-[620px]'>
           <aside className='border-b border-border bg-muted/10 p-4 2xl:border-b-0 2xl:border-r'>
             <div className='flex items-center gap-3'>
               <ProfileAvatar size='lg' profile={profile} />
