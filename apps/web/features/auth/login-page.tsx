@@ -30,7 +30,7 @@ type FormValues = z.infer<typeof formSchema>;
 const demoAccounts = [
   {
     label: 'Clinic admin',
-    description: 'Open dashboard and clinical workspace',
+    description: 'Open the dashboard and clinical workspace',
     credentials: demoCredentials
   },
   {
@@ -139,7 +139,12 @@ export const LoginPage = () => {
             )}
           />
 
-          <Button className='medic-auth-submit' type='submit' disabled={loginMutation.isPending} aria-busy={loginMutation.isPending}>
+          <Button
+            className='medic-auth-submit'
+            type='submit'
+            disabled={loginMutation.isPending}
+            aria-busy={loginMutation.isPending}
+          >
             {loginMutation.isPending ? t('login.submittingButton') : t('login.submitButton')}
             {!loginMutation.isPending && <ArrowRightIcon aria-hidden='true' className='size-4' />}
           </Button>
@@ -157,6 +162,7 @@ export const LoginPage = () => {
               <p>Password: Password123!</p>
             </div>
           </div>
+
           <div className='medic-demo-grid'>
             {demoAccounts.map((account) => (
               <button

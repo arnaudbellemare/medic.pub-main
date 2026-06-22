@@ -991,3 +991,58 @@
     padding: 16px;
   }
 }
+
+@media (max-width: 640px) {
+  .medic-entry-page {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .medic-entry-header,
+  .medic-entry-hero,
+  .medic-entry-capabilities,
+  .medic-entry-flow,
+  .medic-entry-cta,
+  .medic-auth-shell {
+    width: auto;
+    max-width: none;
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  .medic-entry-hero,
+  .medic-entry-flow,
+  .medic-auth-shell {
+    display: block;
+  }
+
+  .medic-entry-actions,
+  .medic-entry-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .medic-entry-actions > *,
+  .medic-entry-buttons > *,
+  .medic-entry-preview,
+  .medic-auth-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .medic-entry-copy,
+  .medic-auth-form,
+  .medic-auth-fields,
+  .medic-auth-form-header {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .medic-entry-copy > p:not(.medic-entry-eyebrow),
+  .medic-auth-form-header span {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+}

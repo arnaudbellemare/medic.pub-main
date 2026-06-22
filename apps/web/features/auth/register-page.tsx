@@ -9,6 +9,7 @@ import { Button } from '@repo/ui/components/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@repo/ui/components/form';
 import { Input } from '@repo/ui/components/input';
 import { toast } from '@repo/ui/hooks/use-toast';
+import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -49,13 +50,21 @@ export const RegisterPage = () => {
     }
   });
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async ({ confirmPassword: _confirmPassword, ...values }: FormValues) => {
     try {
-      await registerMutation.mutateAsync(values);
+      const result = await registerMutation.mutateAsync(values);
+
+      if (result?.error) {
+        toast({
+          title: t('common.error'),
+          description: result.error.message as string,
+          variant: 'destructive'
+        });
+      }
     } catch (error) {
       toast({
         title: t('common.error'),
-        description: error instanceof Error ? error.message : 'Unable to create your account.',
+        description: error instanceof Error ? error.message : 'Unable to create account.',
         variant: 'destructive'
       });
     }
@@ -64,7 +73,7 @@ export const RegisterPage = () => {
   return (
     <div className='medic-auth-form'>
       <div className='medic-auth-form-header'>
-        <p>New workspace</p>
+        <p>Start your workspace</p>
         <h2>{t('register.title')}</h2>
         <span>{t('register.subtitle')}</span>
       </div>
@@ -156,8 +165,14 @@ export const RegisterPage = () => {
             />
           </div>
 
-          <Button className='medic-auth-submit' type='submit' disabled={registerMutation.isPending} aria-busy={registerMutation.isPending}>
+          <Button
+            className='medic-auth-submit'
+            type='submit'
+            disabled={registerMutation.isPending}
+            aria-busy={registerMutation.isPending}
+          >
             {registerMutation.isPending ? t('register.submittingButton') : t('register.submitButton')}
+            {!registerMutation.isPending && <ArrowRightIcon aria-hidden='true' className='size-4' />}
           </Button>
         </form>
       </Form>
