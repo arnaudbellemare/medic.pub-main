@@ -1151,3 +1151,282 @@
     overflow-wrap: break-word;
   }
 }
+
+/* Apple-style landing polish: precise controls, calmer spacing, no chunky CTA bleed-through. */
+.medic-entry-header {
+  width: min(1120px, calc(100% - 64px));
+  min-height: 64px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 28px;
+}
+
+.medic-auth-entry .medic-entry-header {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+}
+
+.medic-entry-brand svg {
+  height: 30px;
+}
+
+.medic-entry-nav {
+  justify-self: center;
+  gap: 24px;
+  color: rgb(32 36 31 / 0.68);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.medic-entry-header .medic-entry-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  width: auto;
+  margin-top: 0;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.medic-entry-header .medic-entry-primary,
+.medic-entry-header .medic-entry-secondary,
+.medic-auth-back {
+  width: auto;
+  min-width: 0;
+  min-height: 38px !important;
+  height: 38px;
+  padding: 0 16px !important;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: none !important;
+}
+
+.medic-entry-header .medic-entry-primary {
+  background: #1d1d1f;
+  border-color: #1d1d1f;
+}
+
+.medic-entry-header .medic-entry-secondary,
+.medic-auth-back {
+  background: rgb(255 255 255 / 0.72);
+  border-color: rgb(32 36 31 / 0.14);
+  color: #20241f;
+}
+
+.medic-entry-hero {
+  width: min(1120px, calc(100% - 64px));
+  padding-top: 82px;
+}
+
+.medic-entry-copy {
+  max-width: 760px;
+}
+
+.medic-entry-copy h1 {
+  max-width: 760px;
+  font-size: clamp(52px, 5vw, 76px);
+  line-height: 0.98;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.medic-entry-copy > p:not(.medic-entry-eyebrow) {
+  max-width: 620px;
+  margin-top: 22px;
+  color: rgb(32 36 31 / 0.72);
+  font-size: clamp(17px, 1.45vw, 20px);
+  line-height: 1.58;
+}
+
+.medic-entry-buttons {
+  display: flex;
+  align-items: center;
+  width: auto;
+  margin-top: 40px;
+  gap: 12px;
+}
+
+.medic-entry-buttons > * {
+  width: auto;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.medic-entry-buttons .medic-entry-primary,
+.medic-entry-buttons .medic-entry-secondary {
+  width: auto;
+  min-width: 0;
+  min-height: 48px !important;
+  height: 48px;
+  padding: 0 24px !important;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.medic-entry-buttons .medic-entry-primary {
+  background: #1d1d1f;
+  border-color: #1d1d1f;
+  box-shadow: 0 10px 22px rgb(32 36 31 / 0.12) !important;
+}
+
+.medic-entry-buttons .medic-entry-secondary {
+  background: rgb(255 255 255 / 0.76);
+  border-color: rgb(32 36 31 / 0.14);
+  color: #20241f;
+  box-shadow: none !important;
+}
+
+.medic-entry-tags {
+  margin-top: 28px;
+}
+
+.medic-entry-cta .medic-entry-primary {
+  width: auto;
+  min-height: 44px !important;
+  height: 44px;
+  padding: 0 20px !important;
+  border-radius: 999px;
+  box-shadow: none !important;
+}
+
+@media (max-width: 900px) {
+  .medic-entry-header,
+  .medic-entry-hero {
+    width: min(100% - 32px, 760px);
+  }
+
+  .medic-entry-header {
+    grid-template-columns: auto auto;
+    min-height: 60px;
+  }
+
+  .medic-entry-nav {
+    display: none;
+  }
+
+  .medic-entry-hero {
+    padding-top: 56px;
+  }
+
+  .medic-entry-copy h1 {
+    font-size: clamp(46px, 8vw, 64px);
+  }
+}
+
+@media (max-width: 640px) {
+  .medic-entry-header,
+  .medic-entry-hero {
+    width: min(100% - 24px, 560px);
+  }
+
+  .medic-entry-header {
+    min-height: 56px;
+    column-gap: 12px;
+  }
+
+  .medic-entry-brand svg {
+    height: 27px;
+  }
+
+  .medic-entry-header .medic-entry-actions {
+    width: auto;
+    gap: 6px;
+  }
+
+  .medic-entry-header .medic-entry-primary,
+  .medic-entry-header .medic-entry-secondary,
+  .medic-auth-back {
+    min-height: 34px !important;
+    height: 34px;
+    padding: 0 12px !important;
+    font-size: 13px;
+  }
+
+  .medic-entry-hero {
+    padding-top: 44px;
+  }
+
+  .medic-entry-copy h1 {
+    font-size: clamp(42px, 13vw, 54px);
+    line-height: 1;
+  }
+
+  .medic-entry-copy > p:not(.medic-entry-eyebrow) {
+    margin-top: 18px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .medic-entry-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    margin-top: 30px;
+    gap: 10px;
+  }
+
+  .medic-entry-buttons > *,
+  .medic-entry-buttons .medic-entry-primary,
+  .medic-entry-buttons .medic-entry-secondary {
+    width: 100%;
+  }
+
+  .medic-entry-buttons .medic-entry-primary,
+  .medic-entry-buttons .medic-entry-secondary {
+    min-height: 46px !important;
+    height: 46px;
+  }
+}
+
+/* Dashboard lane repair: keep patient record cards readable on wide deploy viewports. */
+.medic-dashboard {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.medic-dashboard-lane-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.medic-dashboard-record-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+}
+
+.medic-dashboard-record-card,
+.medic-dashboard-demo-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.medic-dashboard-record-card h3,
+.medic-dashboard-record-card p {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1100px) {
+  .medic-dashboard-lane-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
+  }
+
+  .medic-dashboard-record-grid {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .medic-dashboard-record-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
