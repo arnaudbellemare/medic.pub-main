@@ -175,6 +175,159 @@
   }
 }
 
+/* Clinical inbox layout guardrails. */
+.medic-inbox {
+  padding-inline: clamp(12px, 2vw, 24px);
+}
+
+.medic-inbox-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+}
+
+.medic-inbox-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+}
+
+.medic-inbox-metric {
+  display: flex;
+  min-height: 112px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+}
+
+.medic-inbox-metric-icon {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--muted) 45%, transparent);
+  color: var(--foreground);
+}
+
+.medic-inbox-metric-icon.is-amber {
+  border-color: rgb(252 211 77 / 0.75);
+  background: rgb(254 243 199 / 0.75);
+  color: rgb(180 83 9);
+}
+
+.medic-inbox-workspace {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+}
+
+.medic-inbox-sidebar,
+.medic-inbox-list,
+.medic-inbox-detail {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+}
+
+.medic-inbox-sidebar,
+.medic-inbox-detail {
+  padding: 16px;
+}
+
+.medic-inbox-filter {
+  display: flex;
+  min-height: 38px;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  text-align: left;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.medic-inbox-filter:hover {
+  background: color-mix(in oklab, var(--muted) 35%, transparent);
+  color: var(--foreground);
+}
+
+.medic-inbox-filter.is-active {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border), 0 1px 2px rgb(15 23 42 / 0.05);
+}
+
+.medic-inbox-list {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.medic-inbox-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.medic-inbox-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+  padding: 16px;
+  text-align: left;
+  transition: background-color 140ms ease;
+}
+
+.medic-inbox-row:hover {
+  background: color-mix(in oklab, var(--muted) 25%, transparent);
+}
+
+.medic-inbox-row.is-selected {
+  background: color-mix(in oklab, var(--muted) 45%, transparent);
+}
+
+@media (min-width: 1180px) {
+  .medic-inbox-workspace {
+    grid-template-columns: 230px minmax(0, 1fr) 330px;
+  }
+}
+
+@media (max-width: 860px) {
+  .medic-inbox-hero,
+  .medic-inbox-list-head,
+  .medic-inbox-row {
+    grid-template-columns: 1fr;
+  }
+
+  .medic-inbox-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 /* Medic.pub entry experience: public homepage, login, and register. */
 .medic-entry-page {
   min-height: 100svh;

@@ -2,23 +2,23 @@
 
 import { Badge } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
+import { cn } from '@repo/ui/lib/utils';
 import {
   AlertTriangle,
   CalendarClock,
   CheckCircle2,
   ClipboardList,
-  ExternalLink,
   FileText,
   Inbox,
   PackageSearch,
   RadioTower,
   Search,
   Sparkles,
-  Stethoscope,
-  UserRoundCheck
+  Stethoscope
 } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
 
 type InboxKind = 'clinical' | 'device' | 'document' | 'stock' | 'scheduling';
 type InboxPriority = 'high' | 'medium' | 'low';
@@ -46,7 +46,7 @@ const filters: Array<{ value: InboxKind | 'all'; label: string }> = [
   { value: 'scheduling', label: 'Scheduling' }
 ];
 
-const kindIcon: Record<InboxKind, typeof Stethoscope> = {
+const kindIcon: Record<InboxKind, LucideIcon> = {
   clinical: Stethoscope,
   device: RadioTower,
   document: FileText,
@@ -79,8 +79,8 @@ const items: InboxItem[] = [
     detail: 'Match patient and review the extracted summary.',
     source: 'CBC-results-2026-06-21.pdf',
     status: 'Needs review',
-    decision: 'Confirm patient match, inspect source file, approve or reject the document.',
-    evidence: 'Source artifact, OCR summary, uploader, profile access event.',
+    decision: 'Confirm patient match, inspect the source file, then approve or reject the document.',
+    evidence: 'Source artifact, OCR summary, uploader, and profile access event.',
     date: 'Today 09:42',
     href: '/documents'
   },
@@ -92,8 +92,8 @@ const items: InboxItem[] = [
     detail: 'Confirm source file and parsed values before filing to the timeline.',
     source: 'CardioLab ECG export XML',
     status: 'Parsed',
-    decision: 'Review raw export, verify patient identity, then approve import.',
-    evidence: 'Device import, source artifact, parser result, audit event.',
+    decision: 'Review raw export, verify patient identity, then approve the import.',
+    evidence: 'Device import, source artifact, parser result, and audit event.',
     date: 'Today 08:15',
     href: '/medical-data/device-imports'
   },
@@ -106,7 +106,7 @@ const items: InboxItem[] = [
     source: 'Consultation workflow',
     status: 'Unsigned',
     decision: 'Complete required fields, sign the note, and publish approved items.',
-    evidence: 'Clinical session, clinician identity, resulting decision.',
+    evidence: 'Clinical session, clinician identity, and resulting decision.',
     date: 'Yesterday 16:10',
     href: '/medical-data/consultations'
   },
@@ -119,7 +119,7 @@ const items: InboxItem[] = [
     source: 'Appointment schedule and patient timeline',
     status: 'Upcoming',
     decision: 'Prepare appointment brief and flag missing information.',
-    evidence: 'Appointment, timeline events, approved patient data, document references.',
+    evidence: 'Appointment, timeline events, approved patient data, and document references.',
     date: 'Tomorrow 10:30',
     href: '/medical-data/appointments'
   },
@@ -132,22 +132,35 @@ const items: InboxItem[] = [
     source: 'Stock and pharmacy inventory',
     status: 'Low stock',
     decision: 'Confirm need, suggest reorder, and keep purchase approval manual.',
-    evidence: 'Stock item, planned procedure, inventory movement, audit event.',
+    evidence: 'Stock item, planned procedure, inventory movement, and audit event.',
     date: 'This week',
     href: '/stock-pharmacy'
   }
 ];
 
-const priorityTone: Record<InboxPriority, string> = {
-  high: 'border-amber-200 bg-amber-50 text-amber-800',
-  medium: 'border-blue-200 bg-blue-50 text-blue-700',
-  low: 'border-slate-200 bg-slate-50 text-slate-700'
+const priorityVariant: Record<InboxPriority, 'yellow' | 'blue' | 'outline'> = {
+  high: 'yellow',
+  medium: 'blue',
+  low: 'outline'
 };
 
 export const ClinicalInboxPage = () => {
   const [selectedKind, setSelectedKind] = useState<InboxKind | 'all'>('all');
   const [query, setQuery] = useState('');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(items[0]?.id ?? null);
+
+  const counts = useMemo(
+    () =>
+      new Map<InboxKind | 'all', number>([
+        ['all', items.length],
+        ['clinical', items.filter((item) => item.kind === 'clinical').length],
+        ['device', items.filter((item) => item.kind === 'device').length],
+        ['document', items.filter((item) => item.kind === 'document').length],
+        ['stock', items.filter((item) => item.kind === 'stock').length],
+        ['scheduling', items.filter((item) => item.kind === 'scheduling').length]
+      ]),
+    []
+  );
 
   const filteredItems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -169,99 +182,79 @@ export const ClinicalInboxPage = () => {
   const clinicalCount = items.filter((item) => item.kind === 'clinical' || item.kind === 'device').length;
   const operationsCount = items.filter((item) => item.kind === 'stock' || item.kind === 'scheduling').length;
 
-  const counts = useMemo(
-    () =>
-      new Map<InboxKind | 'all', number>([
-        ['all', items.length],
-        ['clinical', items.filter((item) => item.kind === 'clinical').length],
-        ['device', items.filter((item) => item.kind === 'device').length],
-        ['document', items.filter((item) => item.kind === 'document').length],
-        ['stock', items.filter((item) => item.kind === 'stock').length],
-        ['scheduling', items.filter((item) => item.kind === 'scheduling').length]
-      ]),
-    []
-  );
-
   return (
-    <main className='mx-auto min-h-[calc(100dvh-2rem)] max-w-[1500px] space-y-5 px-4 py-5 sm:px-6'>
-      <section className='rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06)]'>
-        <div className='flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between'>
-          <div>
-            <div className='flex flex-wrap items-center gap-2'>
-              <h1 className='text-3xl font-semibold tracking-tight text-balance'>Clinical inbox</h1>
-              <Badge variant='secondary' className='rounded-md'>
-                All queue
-              </Badge>
-            </div>
-            <p className='mt-2 max-w-3xl text-sm leading-6 text-muted-foreground'>
-              One queue for unresolved clinical work: imports, unsigned notes, patient documents, upcoming visits, and
-              stock issues that can block care.
-            </p>
+    <main className='medic-inbox mx-auto w-full max-w-[1180px] space-y-5 pb-10'>
+      <section className='medic-inbox-hero'>
+        <div className='min-w-0'>
+          <div className='flex flex-wrap items-center gap-2'>
+            <h1 className='text-3xl font-semibold text-balance'>Clinical inbox</h1>
+            <Badge variant='outline'>All queue</Badge>
           </div>
-
-          <div className='flex flex-wrap gap-2'>
-            <Button variant='secondary' className='rounded-lg'>
-              <Sparkles className='size-4' />
-              AI prioritize
-            </Button>
-            <Button asChild className='rounded-lg'>
-              <Link href='/medical-data/device-imports'>
-                <RadioTower className='size-4' />
-                Review imports
-              </Link>
-            </Button>
-            <Button asChild variant='outline' className='rounded-lg bg-background'>
-              <Link href='/medical-data/timeline'>
-                <ClipboardList className='size-4' />
-                Timeline
-              </Link>
-            </Button>
-          </div>
+          <p className='mt-2 max-w-3xl text-sm text-pretty text-muted-foreground'>
+            One queue for imports, unsigned notes, patient documents, upcoming visits, and stock issues that can block
+            care.
+          </p>
+        </div>
+        <div className='flex flex-wrap gap-2'>
+          <Button variant='secondary' className='rounded-lg'>
+            <Sparkles aria-hidden='true' className='size-4' />
+            AI prioritize
+          </Button>
+          <Button asChild className='rounded-lg'>
+            <Link href='/medical-data/device-imports'>
+              <RadioTower aria-hidden='true' className='size-4' />
+              Review imports
+            </Link>
+          </Button>
+          <Button asChild variant='outline' className='rounded-lg'>
+            <Link href='/medical-data/timeline'>
+              <ClipboardList aria-hidden='true' className='size-4' />
+              Timeline
+            </Link>
+          </Button>
         </div>
       </section>
 
-      <section className='grid gap-3 md:grid-cols-4'>
+      <section className='medic-inbox-metrics' aria-label='Inbox summary'>
         <MetricCard icon={Inbox} label='Open inbox items' value={items.length} />
         <MetricCard icon={AlertTriangle} label='High priority' value={highPriority} tone='amber' />
         <MetricCard icon={Stethoscope} label='Clinical work' value={clinicalCount} />
         <MetricCard icon={PackageSearch} label='Operations work' value={operationsCount} />
       </section>
 
-      <section className='grid min-h-[650px] overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.06)] lg:grid-cols-[260px_minmax(0,1fr)_390px]'>
-        <aside className='border-b border-border bg-muted/20 p-4 lg:border-b-0 lg:border-r'>
-          <div className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>Queues</div>
-          <div className='mt-3 space-y-1'>
-            {filters.map((filter) => {
-              const active = selectedKind === filter.value;
-              return (
-                <button
-                  key={filter.value}
-                  type='button'
-                  aria-pressed={active}
-                  className={[
-                    'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors',
-                    active
-                      ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
-                      : 'text-muted-foreground hover:bg-card/70'
-                  ].join(' ')}
-                  onClick={() => {
-                    setSelectedKind(filter.value);
-                    setSelectedItemId(null);
-                  }}
-                >
-                  <span className='font-medium'>{filter.label}</span>
-                  <span className='text-xs tabular-nums'>{counts.get(filter.value) ?? 0}</span>
-                </button>
-              );
-            })}
+      <section className='medic-inbox-workspace'>
+        <aside className='medic-inbox-sidebar'>
+          <div>
+            <div className='text-xs font-semibold text-muted-foreground'>Queues</div>
+            <div className='mt-3 grid gap-1'>
+              {filters.map((filter) => {
+                const active = selectedKind === filter.value;
+
+                return (
+                  <button
+                    key={filter.value}
+                    type='button'
+                    aria-pressed={active}
+                    className={cn('medic-inbox-filter', active && 'is-active')}
+                    onClick={() => {
+                      setSelectedKind(filter.value);
+                      setSelectedItemId(null);
+                    }}
+                  >
+                    <span>{filter.label}</span>
+                    <span>{counts.get(filter.value) ?? 0}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className='mt-5 border-t border-border pt-4'>
-            <label className='text-xs font-semibold uppercase tracking-wide text-muted-foreground' htmlFor='inbox-search'>
+            <label className='text-xs font-semibold text-muted-foreground' htmlFor='inbox-search'>
               Search
             </label>
             <div className='mt-2 flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-3'>
-              <Search className='size-4 shrink-0 text-muted-foreground' />
+              <Search aria-hidden='true' className='size-4 shrink-0 text-muted-foreground' />
               <input
                 id='inbox-search'
                 className='min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground'
@@ -276,29 +269,24 @@ export const ClinicalInboxPage = () => {
           </div>
         </aside>
 
-        <div className='min-w-0 border-b border-border lg:border-b-0 lg:border-r'>
-          <div className='flex items-center justify-between border-b border-border px-4 py-3'>
+        <div className='medic-inbox-list'>
+          <div className='medic-inbox-list-head'>
             <div>
               <div className='font-medium'>Worklist</div>
               <div className='text-sm text-muted-foreground'>Sorted by urgency and latest source activity.</div>
             </div>
-            <Badge variant={filteredItems.length > 0 ? 'secondary' : 'default'} className='tabular-nums'>
+            <Badge variant='secondary' className='tabular-nums'>
               {filteredItems.length} visible
             </Badge>
           </div>
 
           <div className='divide-y divide-border'>
             {filteredItems.length === 0 ? (
-              <div className='space-y-3 p-6'>
-                <div className='flex size-10 items-center justify-center rounded-lg border border-border bg-muted/30'>
-                  <CheckCircle2 className='size-5 text-green-600' />
-                </div>
+              <div className='grid min-h-60 place-items-center p-6 text-center'>
                 <div>
-                  <div className='font-medium'>No matching inbox work</div>
-                  <p className='mt-1 max-w-md text-sm leading-6 text-muted-foreground'>
-                    When a lab file, unsigned note, appointment prep task, or stock alert needs attention, it will
-                    appear here with the source and next decision.
-                  </p>
+                  <CheckCircle2 aria-hidden='true' className='mx-auto size-8 text-green-600' />
+                  <div className='mt-3 font-medium'>No inbox items match this view.</div>
+                  <p className='mt-1 text-sm text-muted-foreground'>Clear the filter or search another source.</p>
                 </div>
               </div>
             ) : (
@@ -310,27 +298,21 @@ export const ClinicalInboxPage = () => {
                   <button
                     key={item.id}
                     type='button'
-                    className={[
-                      'grid w-full gap-3 p-4 text-left transition-colors md:grid-cols-[minmax(0,1fr)_120px]',
-                      selected ? 'bg-muted/45' : 'hover:bg-muted/25'
-                    ].join(' ')}
+                    className={cn('medic-inbox-row', selected && 'is-selected')}
                     onClick={() => setSelectedItemId(item.id)}
                   >
                     <div className='min-w-0'>
                       <div className='flex min-w-0 items-center gap-2'>
-                        <Icon className='size-4 shrink-0 text-primary' />
+                        <Icon aria-hidden='true' className='size-4 shrink-0 text-primary' />
                         <span className='truncate font-medium'>{item.title}</span>
                       </div>
-                      <p className='mt-1 truncate text-sm text-muted-foreground'>{item.detail}</p>
-                      <div className='mt-2 flex flex-wrap gap-1.5'>
-                        <span className={`rounded-md border px-2 py-0.5 text-xs font-medium ${priorityTone[item.priority]}`}>
-                          {item.priority}
-                        </span>
-                        <Badge variant='outline'>{item.status}</Badge>
-                        <Badge variant='secondary'>{kindLabel[item.kind]}</Badge>
+                      <p className='mt-1 line-clamp-2 text-sm text-muted-foreground'>{item.detail}</p>
+                      <div className='mt-3 flex flex-wrap gap-2'>
+                        <Badge variant={priorityVariant[item.priority]}>{item.status}</Badge>
+                        <Badge variant='outline'>{kindLabel[item.kind]}</Badge>
                       </div>
                     </div>
-                    <div className='text-sm text-muted-foreground md:text-right'>{item.date}</div>
+                    <div className='text-sm text-muted-foreground'>{item.date}</div>
                   </button>
                 );
               })
@@ -338,77 +320,41 @@ export const ClinicalInboxPage = () => {
           </div>
         </div>
 
-        <aside className='bg-muted/10 p-4'>
+        <aside className='medic-inbox-detail'>
           {selectedItem ? (
-            <div className='space-y-4'>
+            <>
+              <div className='flex items-start justify-between gap-3'>
+                <div>
+                  <div className='text-sm text-muted-foreground'>Selected item</div>
+                  <h2 className='mt-1 text-xl font-semibold text-balance'>{selectedItem.title}</h2>
+                </div>
+                <Badge variant={priorityVariant[selectedItem.priority]}>{selectedItem.status}</Badge>
+              </div>
+              <div className='mt-4 flex flex-wrap gap-2'>
+                <Badge variant='outline'>{kindLabel[selectedItem.kind]}</Badge>
+                <Badge variant='secondary'>{selectedItem.date}</Badge>
+              </div>
+
+              <div className='mt-5 grid gap-4'>
+                <DetailBlock label='Source' value={selectedItem.source} />
+                <DetailBlock label='Patient/event detail' value={selectedItem.detail} />
+                <DetailBlock label='Next decision' value={selectedItem.decision} />
+                <DetailBlock label='Evidence trail' value={selectedItem.evidence} />
+              </div>
+
+              <Button asChild className='mt-5 w-full rounded-lg'>
+                <Link href={selectedItem.href}>{actionLabel[selectedItem.kind]}</Link>
+              </Button>
+            </>
+          ) : (
+            <div className='grid min-h-72 place-items-center text-center'>
               <div>
-                <div className='flex items-center gap-2 text-base font-semibold'>
-                  {(() => {
-                    const Icon = kindIcon[selectedItem.kind];
-                    return <Icon className='size-4' />;
-                  })()}
-                  Work item
-                </div>
-                <p className='mt-1 text-sm text-muted-foreground'>
-                  Review the source, decision, evidence trail, and next action.
-                </p>
-              </div>
-
-              <div className='rounded-lg border border-border bg-card p-4'>
-                <div className='text-lg font-semibold leading-6 text-balance'>{selectedItem.title}</div>
-                <div className='mt-3 flex flex-wrap gap-2'>
-                  <span className={`rounded-md border px-2 py-0.5 text-xs font-medium ${priorityTone[selectedItem.priority]}`}>
-                    {selectedItem.priority}
-                  </span>
-                  <Badge variant='outline'>{selectedItem.status}</Badge>
-                  <Badge variant='secondary'>{kindLabel[selectedItem.kind]}</Badge>
-                </div>
-              </div>
-
-              <div className='rounded-lg border border-dashed border-border bg-card p-4 text-sm'>
-                <div className='flex items-center gap-2 font-medium'>
-                  {selectedItem.kind === 'document' || selectedItem.kind === 'device' ? (
-                    <FileText className='size-4 text-primary' />
-                  ) : (
-                    <Inbox className='size-4 text-primary' />
-                  )}
-                  {selectedItem.kind === 'document' || selectedItem.kind === 'device'
-                    ? 'Source file preview'
-                    : 'Task preview'}
-                </div>
-                <p className='mt-2 break-words text-muted-foreground'>{selectedItem.source}</p>
-                <p className='mt-3 text-xs leading-5 text-muted-foreground'>
-                  Open the workflow to inspect the source, parsed values, OCR summary, or operational context.
-                </p>
-              </div>
-
-              <DetailBlock label='Patient/event detail' value={selectedItem.detail} />
-              <DetailBlock label='Next decision' value={selectedItem.decision} />
-              <DetailBlock label='Evidence trail' value={selectedItem.evidence} />
-              <DetailBlock label='Received or due' value={selectedItem.date} />
-
-              <div className='grid gap-2'>
-                {selectedItem.kind === 'document' || selectedItem.kind === 'scheduling' ? (
-                  <Button type='button' variant='secondary' className='w-full justify-start'>
-                    <Sparkles className='size-4' />
-                    {selectedItem.kind === 'document' ? 'AI summarize for review' : 'AI prepare appointment brief'}
-                  </Button>
-                ) : null}
-                <Button asChild className='w-full justify-start'>
-                  <Link href={selectedItem.href}>
-                    <UserRoundCheck className='size-4' />
-                    {actionLabel[selectedItem.kind]}
-                  </Link>
-                </Button>
-                <Button asChild variant='outline' className='w-full justify-start bg-background'>
-                  <Link href='/medical-data/timeline'>
-                    <ExternalLink className='size-4' />
-                    Open evidence timeline
-                  </Link>
-                </Button>
+                <Inbox aria-hidden='true' className='mx-auto size-8 text-muted-foreground' />
+                <div className='mt-3 font-medium'>Nothing selected</div>
+                <p className='mt-1 text-sm text-muted-foreground'>Select a row to inspect the evidence trail.</p>
               </div>
             </div>
-          ) : null}
+          )}
         </aside>
       </section>
     </main>
@@ -421,32 +367,25 @@ const MetricCard = ({
   value,
   tone = 'default'
 }: {
-  icon: typeof Inbox;
+  icon: LucideIcon;
   label: string;
   value: number;
   tone?: 'default' | 'amber';
 }) => (
-  <div className='rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.06)]'>
-    <div className='flex min-h-20 items-start justify-between gap-3'>
-      <div>
-        <div className='text-sm font-medium leading-5 text-muted-foreground'>{label}</div>
-        <div className='mt-2 text-2xl font-semibold tabular-nums'>{value}</div>
-      </div>
-      <span
-        className={[
-          'inline-flex size-8 items-center justify-center rounded-lg border',
-          tone === 'amber' ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-border bg-muted/30 text-foreground'
-        ].join(' ')}
-      >
-        <Icon className='size-4' />
-      </span>
+  <div className='medic-inbox-metric'>
+    <div>
+      <div className='text-sm font-medium leading-5 text-muted-foreground'>{label}</div>
+      <div className='mt-2 text-2xl font-semibold tabular-nums'>{value}</div>
     </div>
+    <span className={cn('medic-inbox-metric-icon', tone === 'amber' && 'is-amber')}>
+      <Icon aria-hidden='true' className='size-4' />
+    </span>
   </div>
 );
 
 const DetailBlock = ({ label, value }: { label: string; value: string }) => (
-  <div className='rounded-lg border border-border bg-card p-3'>
-    <div className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>{label}</div>
+  <div>
+    <div className='text-xs font-semibold text-muted-foreground'>{label}</div>
     <p className='mt-1 text-sm leading-6 text-foreground'>{value}</p>
   </div>
 );
