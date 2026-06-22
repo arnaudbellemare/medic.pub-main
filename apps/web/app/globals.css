@@ -1046,3 +1046,80 @@
     overflow-wrap: break-word;
   }
 }
+
+/* Public landing corrections: keep the header centered and stop hero/actions from clipping on small screens. */
+.medic-entry-header {
+  width: min(1180px, calc(100% - 96px));
+  max-width: 1180px;
+}
+
+@media (min-width: 1280px) {
+  .medic-entry-header {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .medic-entry-nav {
+    justify-content: center;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .medic-entry-header,
+  .medic-entry-hero,
+  .medic-entry-capabilities,
+  .medic-entry-flow,
+  .medic-entry-cta {
+    width: min(100% - 32px, 760px);
+  }
+
+  .medic-entry-copy h1 {
+    max-width: 12ch;
+    font-size: clamp(42px, 9vw, 62px);
+    line-height: 0.98;
+  }
+
+  .medic-entry-copy > p:not(.medic-entry-eyebrow) {
+    max-width: 58ch;
+    font-size: 17px;
+    line-height: 1.58;
+  }
+
+  .medic-entry-actions {
+    display: flex;
+    width: auto;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .medic-entry-header,
+  .medic-entry-hero,
+  .medic-entry-capabilities,
+  .medic-entry-flow,
+  .medic-entry-cta,
+  .medic-auth-shell {
+    width: auto;
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  .medic-entry-header {
+    align-items: stretch;
+  }
+
+  .medic-entry-actions,
+  .medic-entry-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .medic-entry-copy h1 {
+    font-size: clamp(38px, 10vw, 46px);
+  }
+
+  .medic-entry-copy > p:not(.medic-entry-eyebrow) {
+    font-size: 16px;
+  }
+}
