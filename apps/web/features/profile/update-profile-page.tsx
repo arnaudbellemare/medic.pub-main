@@ -12,7 +12,7 @@ export const UpdateProfilePage = ({ profileId }: { profileId: string }) => {
   const updateProfileMutation = useUpdateProfile();
   const profileQuery = useProfileById(profileId);
 
-  if (profileQuery.isFetching || !profileQuery.data) {
+  if (profileQuery.isFetching) {
     return (
       <div className='flex h-full items-center justify-center'>
         <LoadingSpinner />
@@ -20,7 +20,7 @@ export const UpdateProfilePage = ({ profileId }: { profileId: string }) => {
     );
   }
 
-  if (!profileQuery.data) {
+  if (profileQuery.isError || !profileQuery.data) {
     return <div>{t('profile.notFound')}</div>;
   }
 

@@ -1445,3 +1445,51 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Patient wearables: source connections should read as compact device rows. */
+.medic-wearables-panel {
+  width: 100%;
+}
+
+.medic-wearables-grid > * {
+  min-width: 0;
+}
+
+.medic-wearables-source-list {
+  display: grid;
+  gap: 8px;
+}
+
+.medic-wearables-source-button {
+  min-height: 74px;
+}
+
+.medic-wearables-source-button [class*='badge'],
+.medic-wearables-source-button [data-slot='badge'] {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1279px) {
+  .medic-wearables-grid {
+    min-height: 0;
+  }
+
+  .medic-wearables-source-panel {
+    padding: 12px;
+  }
+
+  .medic-wearables-patient .medic-wearables-source-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .medic-wearables-source-button {
+    min-height: 58px;
+    padding: 10px 12px !important;
+  }
+
+  .medic-wearables-source-sync {
+    margin-top: 6px;
+  }
+}

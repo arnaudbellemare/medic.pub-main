@@ -123,7 +123,7 @@ export const WearablesPage = ({ surface = 'professional' }: { surface?: 'patient
   }
 
   return (
-    <div className='space-y-5'>
+    <div className={`medic-wearables ${isPatient ? 'medic-wearables-patient' : 'medic-wearables-professional'} space-y-5`}>
       <div className='flex flex-col gap-3 md:flex-row md:items-start md:justify-between'>
         <div>
           <div className='flex flex-wrap items-center gap-2'>
@@ -153,11 +153,11 @@ export const WearablesPage = ({ surface = 'professional' }: { surface?: 'patient
         <MedicMetric icon={HeartPulse} label='Care prompts' value={careSignals.length} />
       </div>
 
-      <MedicPanel className='overflow-hidden'>
-        <div className='grid min-h-[650px] xl:grid-cols-[280px_minmax(0,1fr)_390px]'>
-          <aside className='border-b border-border bg-muted/10 p-3 xl:border-b-0 xl:border-r'>
+      <MedicPanel className='medic-wearables-panel overflow-hidden'>
+        <div className='medic-wearables-grid grid min-h-[650px] xl:grid-cols-[280px_minmax(0,1fr)_390px]'>
+          <aside className='medic-wearables-source-panel border-b border-border bg-muted/10 p-3 xl:border-b-0 xl:border-r'>
             <div className='mb-3 px-2 text-xs font-semibold uppercase text-muted-foreground'>Sources</div>
-            <div className='space-y-2'>
+            <div className='medic-wearables-source-list space-y-2'>
               {connections.map((connection) => {
                 const active = selectedConnection?.id === connection.id;
 
@@ -166,21 +166,26 @@ export const WearablesPage = ({ surface = 'professional' }: { surface?: 'patient
                     key={connection.id}
                     type='button'
                     aria-pressed={active}
-                    className={`w-full rounded-lg border p-3 text-left text-sm transition-colors ${
+                    className={`medic-wearables-source-button w-full rounded-lg border p-3 text-left text-sm transition-colors ${
                       active ? 'border-primary bg-primary/5' : 'border-border bg-card hover:bg-muted/40'
                     }`}
                     onClick={() => setSelectedConnectionId(connection.id)}
                   >
-                    <div className='flex items-center justify-between gap-2'>
-                      <span className='truncate font-medium'>{providerLabels[connection.provider]}</span>
+                    <div className='flex min-w-0 items-start justify-between gap-3'>
+                      <span className='flex min-w-0 items-start gap-2'>
+                        <Watch aria-hidden='true' className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
+                        <span className='min-w-0'>
+                          <span className='block truncate font-medium'>{providerLabels[connection.provider]}</span>
+                          <span className='mt-0.5 block truncate text-muted-foreground'>{connection.displayName}</span>
+                        </span>
+                      </span>
                       <MedicStatusBadge
                         variant={connection.status === 'CONNECTED' ? 'green' : connection.status === 'NEEDS_RECONNECT' ? 'secondary' : 'outline'}
                       >
                         {connection.status.replaceAll('_', ' ').toLowerCase()}
                       </MedicStatusBadge>
                     </div>
-                    <div className='mt-1 truncate text-muted-foreground'>{connection.displayName}</div>
-                    <div className='mt-2 text-xs text-muted-foreground'>{formatSyncDate(connection.lastSyncedAt)}</div>
+                    <div className='medic-wearables-source-sync mt-2 text-xs text-muted-foreground'>{formatSyncDate(connection.lastSyncedAt)}</div>
                   </button>
                 );
               })}
