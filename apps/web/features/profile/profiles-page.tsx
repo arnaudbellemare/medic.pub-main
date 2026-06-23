@@ -35,6 +35,8 @@ const formatDate = (date?: string | null) => {
 };
 
 const getProfileName = (profile: Profile) => `${profile.firstName} ${profile.lastName}`.trim() || 'Unnamed patient';
+const profileActionButtonClass =
+  'h-8 w-fit px-3 transition-transform duration-150 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:shadow-sm active:translate-y-0';
 
 export const ProfilesPage = () => {
   const t = useI18n();
@@ -216,7 +218,7 @@ export const ProfilesPage = () => {
                           type='button'
                           variant={selected ? 'secondary' : 'outline'}
                           size='sm'
-                          className='h-8 w-fit px-3'
+                          className={profileActionButtonClass}
                           onClick={() => {
                             setSelectedProfileId(profile.id);
                             setPreviewOpen(true);
@@ -228,7 +230,7 @@ export const ProfilesPage = () => {
                           type='button'
                           variant={current ? 'secondary' : 'outline'}
                           size='sm'
-                          className='h-8 w-fit px-3'
+                          className={profileActionButtonClass}
                           disabled={selectProfileMutation.isPending}
                           onClick={() => void openProfileWorkspace(profile)}
                         >
