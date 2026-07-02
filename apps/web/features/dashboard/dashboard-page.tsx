@@ -14,24 +14,35 @@ import { LoadingSpinner } from '@repo/ui/components/loading-spinner';
 import { cn } from '@repo/ui/lib/utils';
 import { format } from 'date-fns';
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
+  BarChart3,
   Calendar,
   ClipboardList,
   FileText,
   FileUpIcon,
   HeartPulse,
   Inbox,
+  Monitor,
   PackageSearch,
+  Pill,
   RadioTower,
+  ReceiptText,
   Search,
+  Settings,
   ShieldCheck,
+  Smartphone,
   Stethoscope,
   Users,
   Watch
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
+
+type DashboardRole = 'PATIENT' | 'DOCTOR' | 'NURSE' | 'MANAGER' | 'ADMIN';
+type ViewMode = 'desktop' | 'mobile';
 
 type RouteCard = {
   key: string;
@@ -40,7 +51,25 @@ type RouteCard = {
   href: string;
   icon: LucideIcon;
   badge?: string;
+  roles: DashboardRole[];
   hidden?: boolean;
+};
+
+const roleOptions: Array<{ id: DashboardRole; label: string; icon: LucideIcon }> = [
+  { id: 'PATIENT', label: 'Patient', icon: Users },
+  { id: 'DOCTOR', label: 'Doctor', icon: Stethoscope },
+  { id: 'NURSE', label: 'Nurse', icon: HeartPulse },
+  { id: 'MANAGER', label: 'Manager', icon: BarChart3 },
+  { id: 'ADMIN', label: 'Admin', icon: ShieldCheck }
+];
+
+const roleFromClinicRole = (clinicRole?: string | null): DashboardRole => {
+  if (clinicRole === 'PATIENT') return 'PATIENT';
+  if (clinicRole === 'DOCTOR') return 'DOCTOR';
+  if (clinicRole === 'NURSE') return 'NURSE';
+  if (clinicRole === 'ADMIN' || clinicRole === 'TECHNICIAN') return 'ADMIN';
+  if (clinicRole === 'FINANCE' || clinicRole === 'STOCK_MANAGER' || clinicRole === 'RECEPTIONIST') return 'MANAGER';
+  return 'DOCTOR';
 };
 
 const formatDate = (value?: string | Date | null) => {
@@ -57,6 +86,13 @@ export const DashboardPage = () => {
   const diagnosesQuery = useProfileDiagnoses();
   const doctorsQuery = useDoctors();
   const currentMemberQuery = useCurrentMember();
+  const loggedRole = roleFromClinicRole(currentMemberQuery.data?.clinicRole);
+  const [activeRole, setActiveRole] = useState<DashboardRole>(loggedRole);
+  const [viewMode, setViewMode] = useState<ViewMode>('desktop');
+
+  useEffect(() => {
+    setActiveRole(loggedRole);
+  }, [loggedRole]);
 
   if (
     profileQuery.isFetching ||
@@ -79,7 +115,6 @@ export const DashboardPage = () => {
 
   const profile = profileQuery.data;
   const currentMember = currentMemberQuery.data;
-  const role = currentMember?.clinicRole ?? 'DOCTOR';
   const userName = `${profile.firstName} ${profile.lastName}`.trim() || 'Current patient';
   const documents = documentsQuery.data ?? [];
   const diagnoses = diagnosesQuery.data ?? [];
@@ -98,136 +133,204 @@ export const DashboardPage = () => {
     .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime())
     .slice(0, 4);
   const activeDiagnoses = diagnoses.filter((diagnosis) => diagnosis.isActive);
+  const canUseClinicalInbox =
+    currentMember?.documentAccessLevel !== 'NONE' ||
+    currentMember?.diagnosisAccessLevel !== 'NONE' ||
+    currentMember?.appointmentAccessLevel !== 'NONE' ||
+    currentMember?.profileAccessLevel !== 'NONE';
 
-  const recordCards: RouteCard[] = [
-    {
-      key: 'documents',
-      title: t('dashboard.documents'),
-      detail: `${recentDocuments.length} recent, ${documents.length} total`,
-      href: '/documents',
-      icon: FileText,
-      badge: 'Real document library',
-      hidden: currentMember?.documentAccessLevel === 'NONE'
-    },
-    {
-      key: 'clinical-inbox',
-      title: 'Clinical inbox',
-      detail: 'Review imports, unsigned notes, document evidence, and stock tasks.',
-      href: '/clinical-inbox',
-      icon: Inbox,
-      badge: 'Work queue',
-      hidden:
-        currentMember?.clinicRole === 'PATIENT' ||
-        (currentMember?.documentAccessLevel === 'NONE' &&
-          currentMember?.diagnosisAccessLevel === 'NONE' &&
-          currentMember?.appointmentAccessLevel === 'NONE' &&
-          currentMember?.profileAccessLevel === 'NONE')
-    },
-    {
-      key: 'appointments',
-      title: t('dashboard.sections.yourAppointments'),
-      detail: upcomingAppointments[0]
-        ? `${upcomingAppointments[0].title} · ${formatDate(upcomingAppointments[0].startDate ?? upcomingAppointments[0].createdAt)}`
-        : t('dashboard.workspace.noUpcomingAppointments'),
-      href: '/medical-data/appointments',
-      icon: Calendar,
-      badge: 'Scheduling',
-      hidden: currentMember?.clinicRole === 'PATIENT' || currentMember?.appointmentAccessLevel === 'NONE'
-    },
-    {
-      key: 'diagnoses',
-      title: t('dashboard.sections.yourDiagnoses'),
-      detail: recentDiagnoses[0]?.diagnosis?.name ?? t('dashboard.workspace.noDiagnoses'),
-      href: '/medical-data/diagnosis',
-      icon: Stethoscope,
-      badge: 'Problem list',
-      hidden: currentMember?.clinicRole === 'PATIENT' || currentMember?.diagnosisAccessLevel === 'NONE'
-    },
-    {
-      key: 'portal',
-      title: 'Patient portal',
-      detail: 'Patient-facing health record, timeline, wearables, and transparency tools.',
-      href: '/portal',
-      icon: HeartPulse,
-      badge: 'Patient view',
-      hidden: currentMember?.profileAccessLevel === 'NONE'
-    },
-    {
-      key: 'wearables',
-      title: 'Wearables',
-      detail: 'Connected source review for patient device data and health signals.',
-      href: role === 'PATIENT' ? '/portal/wearables' : '/medical-data/wearables',
-      icon: Watch,
-      badge: 'Device data',
-      hidden: currentMember?.profileAccessLevel === 'NONE'
-    },
-    {
-      key: 'stock',
-      title: 'Stock / pharmacy',
-      detail: 'Inventory, pharmacy readiness, reorder signals, and audit-safe stock tasks.',
-      href: '/stock-pharmacy',
-      icon: PackageSearch,
-      badge: 'Operations',
-      hidden:
-        !currentMember?.clinicRole ||
-        !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(currentMember.clinicRole)
-    },
-    {
-      key: 'billing',
-      title: 'Billing / Odoo',
-      detail: 'Billing workflow, reimbursement planning, and Odoo integration surface.',
-      href: '/billing-odoo',
-      icon: ShieldCheck,
-      badge: 'Finance',
-      hidden: !currentMember?.clinicRole || !['ADMIN', 'FINANCE'].includes(currentMember.clinicRole)
-    }
-  ].filter((item) => !item.hidden);
+  const modules: RouteCard[] = useMemo(
+    () =>
+      [
+        {
+          key: 'patient-portal',
+          title: 'Patient portal',
+          detail: 'Patient-facing record, timeline, AI activity, security, wearables, and sharing controls.',
+          href: '/portal',
+          icon: HeartPulse,
+          badge: 'Patient view',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'documents',
+          title: t('dashboard.documents'),
+          detail: `${recentDocuments.length} recent, ${documents.length} total. Upload, classify, inspect, and open files.`,
+          href: '/documents',
+          icon: FileText,
+          badge: 'Real document library',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.documentAccessLevel === 'NONE'
+        },
+        {
+          key: 'clinical-inbox',
+          title: 'Clinical inbox',
+          detail: 'One review queue for imports, unsigned notes, documents, stock issues, and scheduling prep.',
+          href: '/clinical-inbox',
+          icon: Inbox,
+          badge: 'Work queue',
+          roles: [] as DashboardRole[],
+          hidden: !canUseClinicalInbox
+        },
+        {
+          key: 'profiles',
+          title: 'Patient profiles',
+          detail: 'Select the active patient, edit identity, and continue to the same care context.',
+          href: '/profiles',
+          icon: Users,
+          badge: 'Identity',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'diagnosis',
+          title: t('dashboard.sections.yourDiagnoses'),
+          detail: recentDiagnoses[0]?.diagnosis?.name ?? t('dashboard.workspace.noDiagnoses'),
+          href: '/medical-data/diagnosis',
+          icon: Stethoscope,
+          badge: 'Problem list',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.diagnosisAccessLevel === 'NONE'
+        },
+        {
+          key: 'appointments',
+          title: t('dashboard.sections.yourAppointments'),
+          detail: upcomingAppointments[0]
+            ? `${upcomingAppointments[0].title} · ${formatDate(upcomingAppointments[0].startDate ?? upcomingAppointments[0].createdAt)}`
+            : t('dashboard.workspace.noUpcomingAppointments'),
+          href: activeRole === 'PATIENT' ? '/portal' : '/medical-data/appointments',
+          icon: Calendar,
+          badge: 'Scheduling',
+          roles: [] as DashboardRole[],
+          hidden: activeRole !== 'PATIENT' && currentMember?.appointmentAccessLevel === 'NONE'
+        },
+        {
+          key: 'consultations',
+          title: 'Consultations',
+          detail: 'Clinical notes, unsigned work, visit prep, and patient-ready consultation output.',
+          href: '/medical-data/consultations',
+          icon: ClipboardList,
+          badge: 'Clinical workflow',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.diagnosisAccessLevel === 'NONE'
+        },
+        {
+          key: 'device-imports',
+          title: 'Device imports',
+          detail: 'Review imported ECG/device data before it enters the timeline.',
+          href: '/medical-data/device-imports',
+          icon: RadioTower,
+          badge: 'Parsed data',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'wearables',
+          title: 'Wearables',
+          detail: 'Connected source review for patient device data and health signals.',
+          href: activeRole === 'PATIENT' ? '/portal/wearables' : '/medical-data/wearables',
+          icon: Watch,
+          badge: 'Device data',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'timeline',
+          title: 'Timeline',
+          detail: 'Open the evidence trail across documents, diagnoses, appointments, and imports.',
+          href: '/medical-data/timeline',
+          icon: Search,
+          badge: 'Evidence trail',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'stock',
+          title: 'Stock / pharmacy',
+          detail: 'Inventory, pharmacy readiness, reorder signals, and audit-safe stock tasks.',
+          href: '/stock-pharmacy',
+          icon: PackageSearch,
+          badge: 'Operations',
+          roles: [] as DashboardRole[],
+          hidden:
+            !currentMember?.clinicRole ||
+            !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(currentMember.clinicRole)
+        },
+        {
+          key: 'billing',
+          title: 'Billing / Odoo',
+          detail: 'Billing workflow, reimbursement planning, and Odoo integration surface.',
+          href: '/billing-odoo',
+          icon: ReceiptText,
+          badge: 'Finance',
+          roles: [] as DashboardRole[],
+          hidden: !currentMember?.clinicRole || !['ADMIN', 'FINANCE'].includes(currentMember.clinicRole)
+        },
+        {
+          key: 'members',
+          title: 'Members',
+          detail: 'Manage care-team members and access boundaries.',
+          href: '/members',
+          icon: Users,
+          badge: 'Access',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.memberAccessLevel === 'NONE'
+        },
+        {
+          key: 'history',
+          title: 'History',
+          detail: 'Review audit history and patient access trail.',
+          href: '/history',
+          icon: Activity,
+          badge: 'Audit',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.historyAccessLevel === 'NONE'
+        },
+        {
+          key: 'settings',
+          title: 'Settings',
+          detail: 'Profile settings, account configuration, and security preferences.',
+          href: '/settings',
+          icon: Settings,
+          badge: 'Configuration',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'admin-users',
+          title: 'Users',
+          detail: 'Admin user management and operational permissions.',
+          href: '/admin/users',
+          icon: ShieldCheck,
+          badge: 'Admin',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.clinicRole !== 'ADMIN'
+        },
+        {
+          key: 'admin-diagnosis',
+          title: 'Diagnosis catalog',
+          detail: 'Manage diagnosis catalog entries and clinical reference data.',
+          href: '/admin/diagnosis',
+          icon: Pill,
+          badge: 'Catalog',
+          roles: [] as DashboardRole[],
+          hidden: currentMember?.clinicRole !== 'ADMIN'
+        }
+      ].filter((item) => !item.hidden && item.roles.includes(activeRole)),
+    [
+      activeRole,
+      canUseClinicalInbox,
+      currentMember,
+      documents.length,
+      recentDocuments.length,
+      recentDiagnoses,
+      t,
+      upcomingAppointments
+    ]
+  );
 
-  const inboxItems: RouteCard[] = [
-    {
-      key: 'lab-pdf',
-      title: 'Lab PDF uploaded',
-      detail: 'Match patient and review the extracted summary.',
-      href: '/clinical-inbox',
-      icon: FileText,
-      badge: 'Needs review',
-      hidden: currentMember?.documentAccessLevel === 'NONE'
-    },
-    {
-      key: 'ecg-import',
-      title: 'ECG device import',
-      detail: 'Confirm source file and parsed values before filing to timeline.',
-      href: '/medical-data/device-imports',
-      icon: RadioTower,
-      badge: 'Parsed',
-      hidden: currentMember?.clinicRole === 'PATIENT'
-    },
-    {
-      key: 'visit-prep',
-      title: 'Consultation prep',
-      detail: 'Prepare brief from documents, diagnoses, device imports, and portal context.',
-      href: '/medical-data/timeline',
-      icon: ClipboardList,
-      badge: 'Upcoming',
-      hidden: currentMember?.clinicRole === 'PATIENT'
-    },
-    {
-      key: 'patient-security',
-      title: 'Portal security review',
-      detail: 'Inspect access transparency and patient sharing controls.',
-      href: '/portal/security',
-      icon: ShieldCheck,
-      badge: 'Privacy',
-      hidden: currentMember?.profileAccessLevel === 'NONE'
-    }
-  ].filter((item) => !item.hidden);
-
-  const demoPathItems: RouteCard[] = [
-    { key: 'profiles', title: 'Patient profile', detail: 'Pick or edit the active patient context.', href: '/profiles', icon: Users },
-    { key: 'documents', title: 'Documents', detail: 'Upload, inspect, and classify patient files.', href: '/documents', icon: FileText },
-    { key: 'inbox', title: 'Clinical Inbox review', detail: 'Review queues using the same worklist UI.', href: '/clinical-inbox', icon: Inbox },
-    { key: 'timeline', title: 'Timeline and portal transparency', detail: 'Show evidence trail and patient-facing views.', href: '/medical-data/timeline', icon: Search }
-  ];
+  const workItems = modules.slice(0, viewMode === 'mobile' ? 6 : 4);
+  const isRolePreview = activeRole !== loggedRole;
 
   return (
     <main className='medic-dashboard flex w-full flex-col gap-6'>
@@ -238,11 +341,11 @@ export const DashboardPage = () => {
             <span aria-hidden='true'>/</span>
             <span className='font-medium text-foreground'>{userName}</span>
             <span aria-hidden='true'>/</span>
-            <span>{role.replaceAll('_', ' ').toLowerCase()}</span>
+            <span>{loggedRole.toLowerCase()}</span>
           </div>
           <h1 className='text-4xl font-semibold tracking-tight text-balance'>Patient operations</h1>
           <p className='mt-2 max-w-2xl text-base text-pretty text-muted-foreground'>
-            Manage queues, records, imports, documents, and patient-facing transparency from one Medic workspace.
+            Medic UI with role-based access, real app modules, desktop workspace flow, and mobile hub flow.
           </p>
         </div>
         {currentMember?.documentAccessLevel !== 'NONE' && (
@@ -255,6 +358,57 @@ export const DashboardPage = () => {
         )}
       </section>
 
+      <section className='medic-dashboard-controls' aria-label='Dashboard role and device view'>
+        <div>
+          <div className='text-xs font-semibold text-muted-foreground'>Role view</div>
+          <div className='mt-2 flex flex-wrap gap-2'>
+            {roleOptions.map((roleOption) => (
+              <button
+                key={roleOption.id}
+                type='button'
+                aria-pressed={activeRole === roleOption.id}
+                className={cn('medic-dashboard-chip', activeRole === roleOption.id && 'is-active')}
+                onClick={() => setActiveRole(roleOption.id)}
+              >
+                <roleOption.icon aria-hidden='true' className='size-4' />
+                {roleOption.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div className='text-xs font-semibold text-muted-foreground'>Device view</div>
+          <div className='mt-2 flex flex-wrap gap-2'>
+            <button
+              type='button'
+              aria-pressed={viewMode === 'desktop'}
+              className={cn('medic-dashboard-chip', viewMode === 'desktop' && 'is-active')}
+              onClick={() => setViewMode('desktop')}
+            >
+              <Monitor aria-hidden='true' className='size-4' />
+              Desktop
+            </button>
+            <button
+              type='button'
+              aria-pressed={viewMode === 'mobile'}
+              className={cn('medic-dashboard-chip', viewMode === 'mobile' && 'is-active')}
+              onClick={() => setViewMode('mobile')}
+            >
+              <Smartphone aria-hidden='true' className='size-4' />
+              Mobile
+            </button>
+          </div>
+        </div>
+        <div className='medic-dashboard-access-note'>
+          <ShieldCheck aria-hidden='true' className='size-4' />
+          <span>
+            {isRolePreview
+              ? `Previewing ${activeRole.toLowerCase()} modules. Real permissions still come from the signed-in member.`
+              : `${modules.length} available modules for this signed-in role.`}
+          </span>
+        </div>
+      </section>
+
       <section className='medic-dashboard-record-grid'>
         <MetricCard icon={FileText} label='Documents' value={documents.length} />
         <MetricCard icon={AlertTriangle} label='Active problems' value={activeDiagnoses.length} tone='amber' />
@@ -262,65 +416,91 @@ export const DashboardPage = () => {
         <MetricCard icon={Stethoscope} label='Care team' value={doctors.length} />
       </section>
 
-      <section className='medic-dashboard-lane-layout'>
-        <div className='medic-dashboard-worklist'>
-          <div className='medic-dashboard-list-head'>
+      {viewMode === 'mobile' ? (
+        <section className='medic-dashboard-mobilehub' aria-label={`${activeRole.toLowerCase()} mobile modules`}>
+          <div className='medic-dashboard-mobilehero'>
             <div>
-              <div className='font-medium'>Work queue</div>
-              <div className='text-sm text-muted-foreground'>Same pattern as Clinical Inbox, scoped to this dashboard.</div>
+              <div className='text-sm font-medium text-muted-foreground'>Mobile hub</div>
+              <h2 className='mt-1 text-2xl font-semibold tracking-tight'>{roleOptions.find((item) => item.id === activeRole)?.label} apps</h2>
             </div>
-            <Badge variant='secondary' className='tabular-nums'>
-              {inboxItems.length} visible
-            </Badge>
+            <Badge variant='secondary'>{modules.length} modules</Badge>
           </div>
-          <div className='divide-y divide-border'>
-            {inboxItems.map((item) => (
-              <DashboardRow key={item.key} item={item} />
+          <div className='medic-dashboard-appgrid'>
+            {modules.map((item) => (
+              <RouteCard key={item.key} item={item} compact />
             ))}
           </div>
-        </div>
+        </section>
+      ) : (
+        <>
+          <section className='medic-dashboard-lane-layout'>
+            <div className='medic-dashboard-worklist'>
+              <div className='medic-dashboard-list-head'>
+                <div>
+                  <div className='font-medium'>{roleOptions.find((item) => item.id === activeRole)?.label} work queue</div>
+                  <div className='text-sm text-muted-foreground'>Same pattern as Clinical Inbox, scoped by role/access.</div>
+                </div>
+                <Badge variant='secondary' className='tabular-nums'>
+                  {workItems.length} visible
+                </Badge>
+              </div>
+              <div className='divide-y divide-border'>
+                {workItems.map((item) => (
+                  <DashboardRow key={item.key} item={item} />
+                ))}
+              </div>
+            </div>
 
-        <div className='medic-dashboard-demo-card rounded-lg border border-border bg-card p-4 shadow-sm'>
-          <div className='flex items-center gap-2'>
-            <ShieldCheck aria-hidden='true' className='size-5 text-primary' />
-            <h2 className='text-lg font-semibold tracking-tight'>Demo path</h2>
-          </div>
-          <p className='mt-1 text-sm text-pretty text-muted-foreground'>
-            Real routes for testing the app flow: profile, documents, inbox, timeline, and portal transparency.
-          </p>
-          <div className='mt-5 space-y-3 text-sm'>
-            {demoPathItems.map((item) => (
-              <Link
-                key={item.key}
-                href={item.href}
-                className='group flex items-center gap-3 rounded-lg border border-border bg-muted/25 px-3 py-2 transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-              >
-                <item.icon aria-hidden='true' className='size-4 text-muted-foreground transition-colors group-hover:text-primary' />
-                <span className='min-w-0 flex-1 truncate'>{item.title}</span>
-                <ArrowRight aria-hidden='true' className='size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5' />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+            <div className='medic-dashboard-demo-card rounded-lg border border-border bg-card p-4 shadow-sm'>
+              <div className='flex items-center gap-2'>
+                <ShieldCheck aria-hidden='true' className='size-5 text-primary' />
+                <h2 className='text-lg font-semibold tracking-tight'>Demo path</h2>
+              </div>
+              <p className='mt-1 text-sm text-pretty text-muted-foreground'>
+                Real routes for testing the app flow: profile, documents, inbox, timeline, and portal transparency.
+              </p>
+              <div className='mt-5 space-y-3 text-sm'>
+                {[
+                  modules.find((item) => item.key === 'profiles'),
+                  modules.find((item) => item.key === 'documents'),
+                  modules.find((item) => item.key === 'clinical-inbox'),
+                  modules.find((item) => item.key === 'timeline') ?? modules.find((item) => item.key === 'patient-portal')
+                ]
+                  .filter((item): item is RouteCard => Boolean(item))
+                  .map((item) => (
+                    <Link
+                      key={item.key}
+                      href={item.href}
+                      className='group flex items-center gap-3 rounded-lg border border-border bg-muted/25 px-3 py-2 transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                    >
+                      <item.icon aria-hidden='true' className='size-4 text-muted-foreground transition-colors group-hover:text-primary' />
+                      <span className='min-w-0 flex-1 truncate'>{item.title}</span>
+                      <ArrowRight aria-hidden='true' className='size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5' />
+                    </Link>
+                  ))}
+              </div>
+            </div>
+          </section>
 
-      <section className='medic-dashboard-lanes space-y-5'>
-        <div className='flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between'>
-          <div>
-            <h2 className='text-2xl font-semibold tracking-tight'>Patient record lanes</h2>
-            <p className='mt-1 max-w-2xl text-sm text-muted-foreground'>
-              Real dashboard entry points using the same UI language as Documents and Clinical Inbox.
-            </p>
-          </div>
-          <MedicStatusBadge variant='outline'>{recordCards.length} visible</MedicStatusBadge>
-        </div>
+          <section className='medic-dashboard-lanes space-y-5'>
+            <div className='flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between'>
+              <div>
+                <h2 className='text-2xl font-semibold tracking-tight'>Role modules</h2>
+                <p className='mt-1 max-w-2xl text-sm text-muted-foreground'>
+                  Real dashboard entry points using the same UI language as Documents and Clinical Inbox.
+                </p>
+              </div>
+              <MedicStatusBadge variant='outline'>{modules.length} visible</MedicStatusBadge>
+            </div>
 
-        <div className='medic-dashboard-record-grid'>
-          {recordCards.map((item) => (
-            <RouteCard key={item.key} item={item} />
-          ))}
-        </div>
-      </section>
+            <div className='medic-dashboard-record-grid'>
+              {modules.map((item) => (
+                <RouteCard key={item.key} item={item} />
+              ))}
+            </div>
+          </section>
+        </>
+      )}
     </main>
   );
 };
@@ -365,10 +545,13 @@ const DashboardRow = ({ item }: { item: RouteCard }) => (
   </Link>
 );
 
-const RouteCard = ({ item }: { item: RouteCard }) => (
+const RouteCard = ({ item, compact }: { item: RouteCard; compact?: boolean }) => (
   <Link
     href={item.href}
-    className='medic-dashboard-record-card group rounded-lg border border-border bg-card p-4 shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+    className={cn(
+      'medic-dashboard-record-card group rounded-lg border border-border bg-card p-4 shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      compact && 'min-h-36'
+    )}
   >
     <div className='flex items-start justify-between gap-3'>
       <span className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-foreground'>

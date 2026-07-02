@@ -190,6 +190,69 @@
   width: 100%;
 }
 
+.medic-dashboard-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.75fr) minmax(260px, 0.9fr);
+  gap: 14px;
+  align-items: end;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 14px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.medic-dashboard-chip {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--muted) 35%, transparent);
+  padding: 0 12px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.medic-dashboard-chip:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in oklch, var(--primary) 28%, var(--border));
+  color: var(--foreground);
+}
+
+.medic-dashboard-chip.is-active {
+  border-color: color-mix(in oklch, var(--primary) 36%, var(--border));
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+  color: var(--foreground);
+}
+
+.medic-dashboard-chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.medic-dashboard-access-note {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid color-mix(in oklch, var(--primary) 18%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--primary) 7%, transparent);
+  padding: 10px 12px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
 .medic-dashboard-metric {
   display: flex;
   min-width: 0;
@@ -263,6 +326,31 @@
   outline-offset: -2px;
 }
 
+.medic-dashboard-mobilehub {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 620px);
+  margin-inline: auto;
+}
+
+.medic-dashboard-mobilehero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 16px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.medic-dashboard-appgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
 @media (min-width: 1100px) {
   .medic-dashboard-lane-layout {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
@@ -271,6 +359,10 @@
 
 @media (max-width: 1099px) {
   .medic-dashboard-lane-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .medic-dashboard-controls {
     grid-template-columns: 1fr;
   }
 }
@@ -287,7 +379,8 @@
 }
 
 @media (max-width: 520px) {
-  .medic-dashboard-record-grid {
+  .medic-dashboard-record-grid,
+  .medic-dashboard-appgrid {
     grid-template-columns: 1fr;
   }
 }
