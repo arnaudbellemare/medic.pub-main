@@ -39,7 +39,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type DashboardRole = 'PATIENT' | 'DOCTOR' | 'NURSE' | 'MANAGER' | 'ADMIN';
 type ViewMode = 'desktop' | 'mobile';
@@ -54,6 +54,14 @@ type RouteCard = {
   roles: DashboardRole[];
   hidden?: boolean;
 };
+
+const allDashboardRoles: DashboardRole[] = ['PATIENT', 'DOCTOR', 'NURSE', 'MANAGER', 'ADMIN'];
+const clinicalDashboardRoles: DashboardRole[] = ['DOCTOR', 'NURSE', 'ADMIN'];
+const staffDashboardRoles: DashboardRole[] = ['DOCTOR', 'NURSE', 'MANAGER', 'ADMIN'];
+const operationsDashboardRoles: DashboardRole[] = ['MANAGER', 'ADMIN'];
+const patientOperationsDashboardRoles: DashboardRole[] = ['PATIENT', 'MANAGER', 'ADMIN'];
+const patientDeviceDashboardRoles: DashboardRole[] = ['PATIENT', 'DOCTOR', 'NURSE', 'ADMIN'];
+const adminDashboardRoles: DashboardRole[] = ['ADMIN'];
 
 const roleOptions: Array<{ id: DashboardRole; label: string; icon: LucideIcon }> = [
   { id: 'PATIENT', label: 'Patient', icon: Users },
@@ -139,9 +147,7 @@ export const DashboardPage = () => {
     currentMember?.appointmentAccessLevel !== 'NONE' ||
     currentMember?.profileAccessLevel !== 'NONE';
 
-  const modules: RouteCard[] = useMemo(
-    () =>
-      [
+  const modules: RouteCard[] = [
         {
           key: 'patient-portal',
           title: 'Patient portal',
@@ -149,7 +155,7 @@ export const DashboardPage = () => {
           href: '/portal',
           icon: HeartPulse,
           badge: 'Patient view',
-          roles: [] as DashboardRole[],
+          roles: allDashboardRoles,
           hidden: currentMember?.profileAccessLevel === 'NONE'
         },
         {
@@ -159,7 +165,7 @@ export const DashboardPage = () => {
           href: '/documents',
           icon: FileText,
           badge: 'Real document library',
-          roles: [] as DashboardRole[],
+          roles: allDashboardRoles,
           hidden: currentMember?.documentAccessLevel === 'NONE'
         },
         {
@@ -169,7 +175,7 @@ export const DashboardPage = () => {
           href: '/clinical-inbox',
           icon: Inbox,
           badge: 'Work queue',
-          roles: [] as DashboardRole[],
+          roles: staffDashboardRoles,
           hidden: !canUseClinicalInbox
         },
         {
@@ -179,7 +185,7 @@ export const DashboardPage = () => {
           href: '/profiles',
           icon: Users,
           badge: 'Identity',
-          roles: [] as DashboardRole[],
+          roles: staffDashboardRoles,
           hidden: currentMember?.profileAccessLevel === 'NONE'
         },
         {
@@ -189,7 +195,7 @@ export const DashboardPage = () => {
           href: '/medical-data/diagnosis',
           icon: Stethoscope,
           badge: 'Problem list',
-          roles: [] as DashboardRole[],
+          roles: clinicalDashboardRoles,
           hidden: currentMember?.diagnosisAccessLevel === 'NONE'
         },
         {
@@ -201,7 +207,7 @@ export const DashboardPage = () => {
           href: activeRole === 'PATIENT' ? '/portal' : '/medical-data/appointments',
           icon: Calendar,
           badge: 'Scheduling',
-          roles: [] as DashboardRole[],
+          roles: allDashboardRoles,
           hidden: activeRole !== 'PATIENT' && currentMember?.appointmentAccessLevel === 'NONE'
         },
         {
@@ -211,7 +217,7 @@ export const DashboardPage = () => {
           href: '/medical-data/consultations',
           icon: ClipboardList,
           badge: 'Clinical workflow',
-          roles: [] as DashboardRole[],
+          roles: clinicalDashboardRoles,
           hidden: currentMember?.diagnosisAccessLevel === 'NONE'
         },
         {
@@ -221,7 +227,7 @@ export const DashboardPage = () => {
           href: '/medical-data/device-imports',
           icon: RadioTower,
           badge: 'Parsed data',
-          roles: [] as DashboardRole[],
+          roles: clinicalDashboardRoles,
           hidden: currentMember?.profileAccessLevel === 'NONE'
         },
         {
@@ -231,7 +237,7 @@ export const DashboardPage = () => {
           href: activeRole === 'PATIENT' ? '/portal/wearables' : '/medical-data/wearables',
           icon: Watch,
           badge: 'Device data',
-          roles: [] as DashboardRole[],
+          roles: patientDeviceDashboardRoles,
           hidden: currentMember?.profileAccessLevel === 'NONE'
         },
         {
@@ -241,7 +247,7 @@ export const DashboardPage = () => {
           href: '/medical-data/timeline',
           icon: Search,
           badge: 'Evidence trail',
-          roles: [] as DashboardRole[],
+          roles: clinicalDashboardRoles,
           hidden: currentMember?.profileAccessLevel === 'NONE'
         },
         {
@@ -251,7 +257,7 @@ export const DashboardPage = () => {
           href: '/stock-pharmacy',
           icon: PackageSearch,
           badge: 'Operations',
-          roles: [] as DashboardRole[],
+          roles: staffDashboardRoles,
           hidden:
             !currentMember?.clinicRole ||
             !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(currentMember.clinicRole)
@@ -263,7 +269,7 @@ export const DashboardPage = () => {
           href: '/billing-odoo',
           icon: ReceiptText,
           badge: 'Finance',
-          roles: [] as DashboardRole[],
+          roles: operationsDashboardRoles,
           hidden: !currentMember?.clinicRole || !['ADMIN', 'FINANCE'].includes(currentMember.clinicRole)
         },
         {
@@ -273,7 +279,7 @@ export const DashboardPage = () => {
           href: '/members',
           icon: Users,
           badge: 'Access',
-          roles: [] as DashboardRole[],
+          roles: operationsDashboardRoles,
           hidden: currentMember?.memberAccessLevel === 'NONE'
         },
         {
@@ -283,7 +289,7 @@ export const DashboardPage = () => {
           href: '/history',
           icon: Activity,
           badge: 'Audit',
-          roles: [] as DashboardRole[],
+          roles: patientOperationsDashboardRoles,
           hidden: currentMember?.historyAccessLevel === 'NONE'
         },
         {
@@ -293,7 +299,7 @@ export const DashboardPage = () => {
           href: '/settings',
           icon: Settings,
           badge: 'Configuration',
-          roles: [] as DashboardRole[],
+          roles: patientOperationsDashboardRoles,
           hidden: currentMember?.profileAccessLevel === 'NONE'
         },
         {
@@ -303,7 +309,7 @@ export const DashboardPage = () => {
           href: '/admin/users',
           icon: ShieldCheck,
           badge: 'Admin',
-          roles: [] as DashboardRole[],
+          roles: adminDashboardRoles,
           hidden: currentMember?.clinicRole !== 'ADMIN'
         },
         {
@@ -313,21 +319,10 @@ export const DashboardPage = () => {
           href: '/admin/diagnosis',
           icon: Pill,
           badge: 'Catalog',
-          roles: [] as DashboardRole[],
+          roles: adminDashboardRoles,
           hidden: currentMember?.clinicRole !== 'ADMIN'
         }
-      ].filter((item) => !item.hidden && item.roles.includes(activeRole)),
-    [
-      activeRole,
-      canUseClinicalInbox,
-      currentMember,
-      documents.length,
-      recentDocuments.length,
-      recentDiagnoses,
-      t,
-      upcomingAppointments
-    ]
-  );
+  ].filter((item) => !item.hidden && item.roles.includes(activeRole));
 
   const workItems = modules.slice(0, viewMode === 'mobile' ? 6 : 4);
   const isRolePreview = activeRole !== loggedRole;
