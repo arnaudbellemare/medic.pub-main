@@ -214,6 +214,594 @@
   }
 }
 
+/* Hospital role demo dashboard. */
+.hospital-console {
+  --hospital-blue: #344b9a;
+  --hospital-blue-dark: #2f4697;
+  --hospital-ink: #151a2d;
+  --hospital-muted: #aeb6c8;
+  --hospital-line: #e8ebf3;
+  width: 100%;
+  min-width: 0;
+  background: #ffffff;
+  color: var(--hospital-ink);
+}
+
+.hospital-console button {
+  font: inherit;
+}
+
+.hospital-console__modebar {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--hospital-blue);
+  padding: 14px 20px;
+}
+
+.hospital-console__mode,
+.hospital-console__role,
+.hospital-console__profile,
+.hospital-console__locale {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 0 18px;
+  color: rgba(255, 255, 255, 0.72);
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out,
+    border-color 160ms ease-out,
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+
+.hospital-console__mode:hover,
+.hospital-console__role:hover,
+.hospital-console__navitem:hover,
+.hospital-console__primaryaction:hover,
+.hospital-console__upload:hover {
+  transform: translateY(-1px);
+}
+
+.hospital-console__mode--active {
+  background: #ffffff;
+  color: var(--hospital-blue-dark);
+  box-shadow: 0 8px 20px rgba(19, 31, 72, 0.18);
+}
+
+.hospital-console__rolebar {
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--hospital-line);
+  background: #ffffff;
+  padding: 12px 20px;
+}
+
+.hospital-console__rolelabel {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--hospital-blue-dark);
+}
+
+.hospital-console__role {
+  min-height: 34px;
+  border-color: transparent;
+  color: #c3c9d7;
+}
+
+.hospital-console__role--active {
+  background: var(--hospital-blue-dark);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(47, 70, 151, 0.22);
+}
+
+.hospital-console__role:first-of-type.hospital-console__role--active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.hospital-console__brandbar {
+  display: flex;
+  min-height: 84px;
+  align-items: center;
+  gap: 16px;
+  background: var(--hospital-blue);
+  color: #ffffff;
+  padding: 18px 24px;
+}
+
+.hospital-console__brandmark {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hospital-console__brand {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(16px, 1.7vw, 22px);
+  font-weight: 850;
+}
+
+.hospital-console__account {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.hospital-console__profile {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.hospital-console__profile span,
+.hospital-console__facility span {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.hospital-console__locale {
+  min-height: 30px;
+  padding-inline: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.hospital-console__shell {
+  display: grid;
+  grid-template-columns: minmax(248px, 320px) minmax(0, 1fr);
+  min-height: calc(100dvh - 230px);
+}
+
+.hospital-console__sidebar {
+  overflow: auto;
+  border-right: 1px solid var(--hospital-line);
+  padding: 22px 16px 32px;
+  color: var(--hospital-muted);
+}
+
+.hospital-console__facility {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 26px;
+  color: var(--hospital-ink);
+}
+
+.hospital-console__facility strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.hospital-console__navsection {
+  margin-bottom: 22px;
+}
+
+.hospital-console__navtitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  color: var(--hospital-blue-dark);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.hospital-console__navitems {
+  display: grid;
+  gap: 3px;
+}
+
+.hospital-console__navitem {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  min-height: 38px;
+  align-items: center;
+  gap: 9px;
+  border-radius: 8px;
+  padding: 7px 8px;
+  color: #b8bfce;
+  text-align: left;
+  transition:
+    transform 160ms ease-out,
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+
+.hospital-console__navitem span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hospital-console__navitem--active {
+  color: var(--hospital-blue-dark);
+  font-weight: 800;
+}
+
+.hospital-console__navitem--active,
+.hospital-console__navitem:hover {
+  background: #f7f8fb;
+}
+
+.hospital-console__count {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.hospital-console__main {
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(24px, 3vw, 42px) clamp(22px, 4vw, 58px) 56px;
+}
+
+.hospital-console__crumb {
+  margin-bottom: 8px;
+  color: #b9c0cf;
+  font-size: 13px;
+}
+
+.hospital-console__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hospital-console__heading h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 850;
+  text-wrap: balance;
+}
+
+.hospital-console__upload,
+.hospital-console__primaryaction {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0 18px;
+  font-weight: 800;
+  box-shadow: 0 10px 22px rgba(20, 184, 166, 0.18);
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+
+.hospital-console__upload:hover,
+.hospital-console__primaryaction:hover {
+  box-shadow: 0 14px 28px rgba(20, 184, 166, 0.22);
+}
+
+.hospital-console__patienthero {
+  margin-top: 22px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: clamp(22px, 3vw, 34px);
+}
+
+.hospital-console__patienthero h2 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 850;
+}
+
+.hospital-console__patienthero p {
+  margin: 0;
+  color: color-mix(in oklab, var(--primary-foreground) 74%, transparent);
+}
+
+.hospital-console__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(160px, 1fr));
+  gap: clamp(18px, 2.8vw, 40px);
+  margin: 34px 0 58px;
+}
+
+.hospital-console__metric {
+  min-width: 0;
+}
+
+.hospital-console__metricline {
+  height: 4px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.hospital-console__metriclabel {
+  color: #c0c6d3;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hospital-console__metricvalue {
+  margin-top: 8px;
+  font-size: clamp(34px, 4vw, 50px);
+  line-height: 0.95;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.hospital-console__metricdetail {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.hospital-console__twocol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 76px);
+}
+
+.hospital-console__sectiontitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: var(--hospital-ink);
+  font-size: 20px;
+  font-weight: 850;
+}
+
+.hospital-console__sectiontitle span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hospital-console__sectiontitle em {
+  color: var(--hospital-blue-dark);
+  font-size: 14px;
+  font-style: normal;
+}
+
+.hospital-console__rows,
+.hospital-console__alerts,
+.hospital-console__progressrows {
+  display: grid;
+  gap: 18px;
+}
+
+.hospital-console__row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: baseline;
+}
+
+.hospital-console__time {
+  grid-row: span 2;
+  color: var(--hospital-blue-dark);
+  font-size: 20px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.hospital-console__row strong,
+.hospital-console__alert strong,
+.hospital-console__integration strong {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.hospital-console__row p,
+.hospital-console__alert p {
+  grid-column: 2;
+  margin: 0;
+  color: #c1c7d4;
+  font-size: 14px;
+  text-wrap: pretty;
+}
+
+.hospital-console__row em,
+.hospital-console__integration em {
+  color: #3aa889;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 850;
+}
+
+.hospital-console__alert {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.hospital-console__progressrow > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.hospital-console__progressrow span {
+  color: var(--hospital-ink);
+  font-weight: 650;
+}
+
+.hospital-console__progressrow strong {
+  font-weight: 850;
+}
+
+.hospital-console__track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef1f7;
+}
+
+.hospital-console__track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.hospital-console__notice {
+  margin-top: 26px;
+  border-radius: 8px;
+  background: #f8fbff;
+  color: var(--hospital-blue-dark);
+  padding: 14px 18px;
+  font-weight: 800;
+}
+
+.hospital-console__notice--yellow {
+  background: rgba(241, 194, 50, 0.1);
+  color: #c18a00;
+}
+
+.hospital-console__integrations {
+  display: grid;
+  gap: 30px;
+  max-width: 1120px;
+}
+
+.hospital-console__integration {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+}
+
+.hospital-console__integration span {
+  color: var(--hospital-blue-dark);
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.hospital-console__documents {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px 42px;
+}
+
+.hospital-console__documents div {
+  display: grid;
+  gap: 8px;
+}
+
+.hospital-console__documents strong {
+  font-weight: 850;
+}
+
+.hospital-console__documents span {
+  color: #c1c7d4;
+}
+
+.hospital-console__primaryaction {
+  margin: 24px 0 46px;
+}
+
+@media (max-width: 1120px) {
+  .hospital-console__modebar,
+  .hospital-console__rolebar,
+  .hospital-console__brandbar {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+
+  .hospital-console__shell {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .hospital-console__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hospital-console__twocol {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .hospital-console__brandbar {
+    flex-wrap: wrap;
+  }
+
+  .hospital-console__account {
+    width: 100%;
+  }
+
+  .hospital-console__shell {
+    grid-template-columns: 1fr;
+  }
+
+  .hospital-console__sidebar {
+    max-height: 320px;
+    border-right: 0;
+    border-bottom: 1px solid var(--hospital-line);
+  }
+
+  .hospital-console__main {
+    padding-inline: 18px;
+  }
+
+  .hospital-console__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hospital-console__metrics,
+  .hospital-console__documents {
+    grid-template-columns: 1fr;
+  }
+
+  .hospital-console__row {
+    grid-template-columns: 1fr;
+  }
+
+  .hospital-console__time,
+  .hospital-console__row p {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .hospital-console__integration {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Clinical inbox layout guardrails. */
 .medic-inbox {
   padding-inline: clamp(12px, 2vw, 24px);

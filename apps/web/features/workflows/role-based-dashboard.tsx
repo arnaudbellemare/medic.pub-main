@@ -1,225 +1,605 @@
 'use client';
 
-import { useClinicalSessions } from '../clinical-session/use-clinical-sessions';
-import { useDeviceImports } from '../device/use-device-imports';
-import { useDeviceReviewQueue } from '../device/use-device-review-queue';
-import { useDocuments } from '../document/use-documents';
-import { useCurrentMember } from '../member/use-current-member';
-import { useStockItems } from '../stock/use-stock-items';
-import { MedicStatusBadge } from '@/components/medic-design-system';
-import { useAppointments } from '@/features/appointment/use-appointments';
-import { Badge } from '@repo/ui/components/badge';
-import { Button } from '@repo/ui/components/button';
+import { cn } from '@repo/ui/lib/utils';
 import {
-  AlertTriangle,
-  CalendarClock,
-  ClipboardCheck,
+  Activity,
+  AlertCircle,
+  BarChart3,
+  Bed,
+  Bell,
+  Building2,
+  CalendarDays,
+  CheckCircle2,
   ClipboardList,
-  FileClock,
-  MoreVertical,
-  PackageSearch,
-  Stethoscope
+  Droplet,
+  FileText,
+  FlaskConical,
+  HeartPulse,
+  Home,
+  Link2,
+  Package,
+  Pill,
+  Plus,
+  Radio,
+  ReceiptText,
+  ShieldCheck,
+  Stethoscope,
+  Syringe,
+  Users,
+  Utensils,
+  Watch
 } from 'lucide-react';
-import Link from 'next/link';
+import type { LucideIcon } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
-const roleFocus: Record<string, string> = {
-  ADMIN: 'Clear the review queue, confirm audit trail, and make sure the next consultations are ready.',
-  DOCTOR: 'Start with unsigned notes, new imports, and the patient timeline before consultation.',
-  NURSE: 'Prepare the patient file, confirm imports, and surface missing documents before the doctor opens the chart.',
-  RECEPTIONIST: 'Keep appointments, patient profiles, and family access ready before the visit.',
-  PATIENT: 'Review approved documents, upcoming appointments, and family profile access.',
-  FINANCE: 'Check billing handoff readiness without touching clinical-only work.',
-  STOCK_MANAGER: 'Resolve low-stock alerts before clinical work is blocked.',
-  TECHNICIAN: 'Match device exports to the right patient and flag duplicates or failed imports.'
+type Role = 'patient' | 'doctor' | 'nurse' | 'manager' | 'admin';
+type Tone = 'blue' | 'teal' | 'yellow' | 'red';
+
+type NavItem = {
+  label: string;
+  icon: LucideIcon;
+  active?: boolean;
+  count?: string;
+  tone?: Tone;
+};
+
+type NavSection = {
+  label: string;
+  icon: LucideIcon;
+  items: NavItem[];
+};
+
+type Metric = {
+  label: string;
+  value: string;
+  detail?: string;
+  tone: Tone;
+};
+
+const roles: { id: Role; label: string; icon: LucideIcon; user: string; initials: string }[] = [
+  { id: 'patient', label: 'Patient', icon: Users, user: 'Yasmine Haddad', initials: 'YH' },
+  { id: 'doctor', label: 'Médecin', icon: Stethoscope, user: 'Dr. Benali', initials: 'DB' },
+  { id: 'nurse', label: 'Infirmier', icon: HeartPulse, user: 'Inf. Larbi', initials: 'NL' },
+  { id: 'manager', label: 'Gestionnaire', icon: Building2, user: 'M. Ouali', initials: 'MC' },
+  { id: 'admin', label: 'Administrateur', icon: ShieldCheck, user: 'Admin Système', initials: 'AS' }
+];
+
+const toneClasses: Record<Tone, { line: string; text: string; soft: string; fill: string }> = {
+  blue: {
+    line: 'bg-[#2f4697]',
+    text: 'text-[#2f4697]',
+    soft: 'bg-[#2f4697]/10',
+    fill: 'bg-[#2f4697]'
+  },
+  teal: {
+    line: 'bg-primary',
+    text: 'text-primary',
+    soft: 'bg-primary/12',
+    fill: 'bg-primary'
+  },
+  yellow: {
+    line: 'bg-[#f1c232]',
+    text: 'text-[#c18a00]',
+    soft: 'bg-[#f1c232]/15',
+    fill: 'bg-[#f1c232]'
+  },
+  red: {
+    line: 'bg-[#e05260]',
+    text: 'text-[#c74754]',
+    soft: 'bg-[#e05260]/10',
+    fill: 'bg-[#e05260]'
+  }
+};
+
+const navByRole: Record<Role, NavSection[]> = {
+  patient: [
+    {
+      label: 'PORTAIL PATIENT',
+      icon: Home,
+      items: [
+        { label: 'Accueil', icon: Home, active: true },
+        { label: 'Mon dossier', icon: FileText },
+        { label: 'Mes rendez-vous', icon: CalendarDays, count: '1', tone: 'yellow' },
+        { label: 'Mes résultats', icon: FlaskConical },
+        { label: 'Mes ordonnances', icon: Pill },
+        { label: 'Mes documents', icon: ClipboardList },
+        { label: 'Objets connectés', icon: Watch },
+        { label: 'Partage sécurisé', icon: Link2 },
+        { label: "Journal d'accès", icon: ShieldCheck },
+        { label: 'Ma famille', icon: Users },
+        { label: 'Mes factures', icon: ReceiptText },
+        { label: 'Messages', icon: Bell, count: '2', tone: 'yellow' }
+      ]
+    }
+  ],
+  doctor: [
+    {
+      label: 'CLINIQUE',
+      icon: HeartPulse,
+      items: [
+        { label: 'Tableau de bord', icon: BarChart3, active: true },
+        { label: 'Dossiers patients', icon: FileText },
+        { label: 'Consultations', icon: Stethoscope },
+        { label: 'Séances / traitements', icon: Activity },
+        { label: 'Prescriptions', icon: Pill },
+        { label: 'Laboratoire', icon: FlaskConical },
+        { label: 'Radiologie / PACS', icon: Radio },
+        { label: 'Constantes & monitoring', icon: HeartPulse }
+      ]
+    },
+    {
+      label: 'FLUX PATIENT',
+      icon: Activity,
+      items: [
+        { label: 'Admissions / ADT', icon: ClipboardList },
+        { label: 'Gestion des lits', icon: Bed, count: '2', tone: 'red' },
+        { label: 'Rendez-vous', icon: CalendarDays, count: '3', tone: 'yellow' },
+        { label: 'Urgences / Triage', icon: AlertCircle, count: '!', tone: 'red' },
+        { label: 'Bloc opératoire', icon: Activity },
+        { label: 'Sorties', icon: FileText }
+      ]
+    },
+    {
+      label: 'SERVICES AUXILIAIRES',
+      icon: Droplet,
+      items: [
+        { label: 'Pharmacie', icon: Pill },
+        { label: 'Banque de sang', icon: Droplet },
+        { label: 'Nutrition / Repas', icon: Utensils },
+        { label: 'Équipements biomédicaux', icon: Package }
+      ]
+    },
+    {
+      label: 'ANALYSE & GOUVERNANCE',
+      icon: BarChart3,
+      items: [
+        { label: 'Tableaux de bord & stats', icon: BarChart3 },
+        { label: 'Surveillance épidémiologique', icon: Activity },
+        { label: 'Qualité & incidents', icon: ClipboardList }
+      ]
+    }
+  ],
+  nurse: [
+    {
+      label: 'FLUX PATIENT',
+      icon: Activity,
+      items: [
+        { label: 'Admissions / ADT', icon: ClipboardList },
+        { label: 'Gestion des lits', icon: Bed, count: '2', tone: 'red' },
+        { label: 'Rendez-vous', icon: CalendarDays, count: '3', tone: 'yellow' },
+        { label: 'Urgences / Triage', icon: AlertCircle, count: '!', tone: 'red' },
+        { label: 'Sorties', icon: FileText }
+      ]
+    },
+    {
+      label: 'SERVICES AUXILIAIRES',
+      icon: Droplet,
+      items: [
+        { label: 'Pharmacie', icon: Pill },
+        { label: 'Stérilisation', icon: Syringe },
+        { label: 'Banque de sang', icon: Droplet },
+        { label: 'Nutrition / Repas', icon: Utensils },
+        { label: 'Équipements biomédicaux', icon: Package }
+      ]
+    },
+    {
+      label: 'ANALYSE & GOUVERNANCE',
+      icon: BarChart3,
+      items: [{ label: 'Qualité & incidents', icon: ClipboardList }]
+    }
+  ],
+  manager: [
+    {
+      label: 'ADMINISTRATION',
+      icon: Building2,
+      items: [
+        { label: 'Facturation', icon: ReceiptText },
+        { label: 'Assurance / Remboursement', icon: ShieldCheck },
+        { label: 'Inventaire / Stocks', icon: Package, count: '!', tone: 'red' },
+        { label: 'RH & Paie', icon: Users },
+        { label: 'Achats', icon: Package }
+      ]
+    },
+    {
+      label: 'ANALYSE & GOUVERNANCE',
+      icon: BarChart3,
+      items: [
+        { label: 'Tableaux de bord & stats', icon: BarChart3, active: true },
+        { label: 'Surveillance épidémiologique', icon: Activity },
+        { label: 'Qualité & incidents', icon: ClipboardList },
+        { label: "Journaux d'audit", icon: ShieldCheck },
+        { label: 'Multi-établissements', icon: Building2 }
+      ]
+    }
+  ],
+  admin: [
+    {
+      label: 'CONFIGURATION',
+      icon: ShieldCheck,
+      items: [
+        { label: 'Rôles & permissions', icon: ShieldCheck },
+        { label: 'Formulaires / Protocoles', icon: ClipboardList },
+        { label: 'Intégrations', icon: Link2, active: true },
+        { label: 'Configuration établissement', icon: Building2 }
+      ]
+    },
+    {
+      label: 'ANALYSE & GOUVERNANCE',
+      icon: BarChart3,
+      items: [
+        { label: 'Tableaux de bord & stats', icon: BarChart3 },
+        { label: 'Surveillance épidémiologique', icon: Activity },
+        { label: 'Qualité & incidents', icon: ClipboardList },
+        { label: "Journaux d'audit", icon: ShieldCheck },
+        { label: 'Multi-établissements', icon: Building2 }
+      ]
+    }
+  ]
+};
+
+const metricsByRole: Record<Role, Metric[]> = {
+  patient: [
+    { label: 'Score Santé', value: '78/100', detail: 'Basé sur Apple Watch et dossier', tone: 'teal' },
+    { label: 'Prochain rendez-vous', value: '10:30', detail: 'Dr. Benali · Cardio', tone: 'blue' },
+    { label: 'Documents récents', value: '6', detail: 'OCR + IA classés', tone: 'teal' },
+    { label: 'Messages', value: '2', detail: 'Nouveaux', tone: 'yellow' }
+  ],
+  doctor: [
+    { label: "Mes patients aujourd'hui", value: '8', detail: '3 services', tone: 'blue' },
+    { label: 'Alertes critiques', value: '3', detail: 'INR · Sepsis · SCA', tone: 'red' },
+    { label: 'Résultats à valider', value: '6', detail: 'Laboratoire', tone: 'yellow' },
+    { label: 'Séances en cours', value: '2', detail: 'Dialyse · Chimio', tone: 'teal' }
+  ],
+  nurse: [
+    { label: 'Patients du service', value: '24', detail: '2e — Chirurgie', tone: 'blue' },
+    { label: 'Médications à donner', value: '17', detail: '5 en retard', tone: 'yellow' },
+    { label: 'Constantes à prendre', value: '9', detail: 'Priorité matin', tone: 'red' },
+    { label: 'Transmissions faites', value: '12', detail: 'Équipe nuit', tone: 'teal' }
+  ],
+  manager: [
+    { label: 'Facturé ce mois', value: '14M DA', detail: '+ 8 %', tone: 'teal' },
+    { label: "Taux d'occupation", value: '77 %', detail: '224/300 lits', tone: 'blue' },
+    { label: 'Personnel présent', value: '574/620', detail: '28 congés', tone: 'yellow' },
+    { label: 'Alertes stock', value: '3', detail: '2 commandes urgentes', tone: 'red' }
+  ],
+  admin: [
+    { label: 'Connexions actives', value: '4', detail: 'ERP · PACS · LAB · MCP', tone: 'teal' },
+    { label: 'En configuration', value: '1', detail: 'Stérilisation', tone: 'yellow' },
+    { label: 'Protocoles publiés', value: '32', detail: 'Dernière révision', tone: 'blue' },
+    { label: 'Audit accès', value: '100 %', detail: 'Journal activé', tone: 'teal' }
+  ]
 };
 
 export const RoleBasedDashboard = () => {
-  const currentMemberQuery = useCurrentMember();
-  const sessionsQuery = useClinicalSessions();
-  const documentsQuery = useDocuments();
-  const appointmentsQuery = useAppointments();
-  const importsQuery = useDeviceImports();
-  const deviceQueueQuery = useDeviceReviewQueue();
-  const stockItemsQuery = useStockItems();
-
-  const role = currentMemberQuery.data?.clinicRole ?? 'PATIENT';
-  const openSessions = sessionsQuery.data?.filter((session) => session.status !== 'SIGNED').length ?? 0;
-  const unsignedNotes = sessionsQuery.data?.filter((session) => session.status === 'NEEDS_REVIEW').length ?? 0;
-  const reviewImports = deviceQueueQuery.data?.length ?? 0;
-  const recentlyImported = importsQuery.data?.filter((deviceImport) => deviceImport.status === 'IMPORTED').length ?? 0;
-  const matchedImports = importsQuery.data?.filter((deviceImport) => deviceImport.status === 'MATCHED').length ?? 0;
-  const documentsPendingApproval =
-    documentsQuery.data?.filter((document) => ['LAB_RESULT', 'PRESCRIPTION', 'OTHER'].includes(document.type)).length ??
-    0;
-  const upcomingAppointments =
-    appointmentsQuery.data?.filter(
-      (appointment) => new Date(appointment.startDate ?? appointment.createdAt) >= new Date()
-    ).length ?? 0;
-  const lowStock = stockItemsQuery.data?.filter((item) => item.quantityOnHand <= item.reorderPoint).length ?? 0;
-
-  const workItems = [
-    {
-      href: '/medical-data/consultations',
-      label: 'Open sessions',
-      detail: `${unsignedNotes} unsigned notes need clinical review`,
-      source: 'Clinical notes and consultation workflow',
-      count: openSessions,
-      icon: <Stethoscope className='h-4 w-4' />,
-      status: openSessions > 0 ? 'Draft' : 'Ready',
-      owner: 'Care team',
-      date: 'Today',
-      hidden: currentMemberQuery.data?.diagnosisAccessLevel === 'NONE' || role === 'PATIENT'
-    },
-    {
-      href: '/medical-data/device-imports',
-      label: 'Needs review',
-      detail: 'Match patient, duplicate, approve, or reject',
-      source: 'Device imports and uploaded exports',
-      count: reviewImports,
-      icon: <ClipboardList className='h-4 w-4' />,
-      status: reviewImports > 0 ? 'Active' : 'Clear',
-      owner: 'Technician',
-      date: 'Today',
-      hidden: currentMemberQuery.data?.profileAccessLevel === 'NONE' || role === 'PATIENT'
-    },
-    {
-      href: '/medical-data/device-imports',
-      label: 'Recently imported',
-      detail: 'Confirmed device results',
-      source: 'Device interoperability registry',
-      count: recentlyImported + matchedImports,
-      icon: <ClipboardCheck className='h-4 w-4' />,
-      status: 'Filed',
-      owner: 'Device desk',
-      date: 'This week',
-      hidden: currentMemberQuery.data?.profileAccessLevel === 'NONE'
-    },
-    {
-      href: '/medical-data/appointments',
-      label: 'Upcoming consultations',
-      detail: 'Visits that need prep',
-      source: 'Appointment schedule',
-      count: upcomingAppointments,
-      icon: <CalendarClock className='h-4 w-4' />,
-      status: upcomingAppointments > 0 ? 'Scheduled' : 'Clear',
-      owner: 'Reception',
-      date: 'Next visit',
-      hidden: currentMemberQuery.data?.appointmentAccessLevel === 'NONE'
-    },
-    {
-      href: '/documents',
-      label: 'Documents pending approval',
-      detail: 'Files to review before sharing',
-      source: 'Patient documents and clinic uploads',
-      count: documentsPendingApproval,
-      icon: <FileClock className='h-4 w-4' />,
-      status: documentsPendingApproval > 0 ? 'Review' : 'Filed',
-      owner: 'Records',
-      date: 'Latest files',
-      hidden: currentMemberQuery.data?.documentAccessLevel === 'NONE'
-    },
-    {
-      href: '/stock-pharmacy',
-      label: 'Stock alerts',
-      detail: 'Low-stock clinical supplies',
-      source: 'Stock and pharmacy inventory',
-      count: lowStock,
-      icon: <PackageSearch className='h-4 w-4' />,
-      status: lowStock > 0 ? 'Active' : 'Ready',
-      owner: 'Operations',
-      date: 'Live',
-      hidden: !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(role)
-    }
-  ];
-
-  const visibleWorkItems = workItems.filter((item) => !item.hidden);
-  const attentionCount = visibleWorkItems.reduce((total, item) => total + (item.count > 0 ? item.count : 0), 0);
+  const [activeRole, setActiveRole] = useState<Role>('doctor');
+  const activeUser = roles.find((role) => role.id === activeRole) ?? roles[1]!;
+  const pageTitle = useMemo(() => {
+    if (activeRole === 'patient') return 'Accueil';
+    if (activeRole === 'admin') return 'Intégrations';
+    if (activeRole === 'manager') return 'Tableau de bord';
+    if (activeRole === 'nurse') return 'Tableau de bord';
+    return 'Tableau de bord';
+  }, [activeRole]);
 
   return (
-    <section className='space-y-5'>
-      <div className='flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between'>
-        <div>
-          <div className='flex flex-wrap items-center gap-2'>
-            <h2 className='text-3xl font-semibold tracking-tight text-balance'>Clinical workspace</h2>
-            {attentionCount > 0 ? (
-              <Badge variant='yellow' className='gap-1 rounded-md'>
-                <AlertTriangle aria-hidden='true' className='size-3.5' />
-                <span className='tabular-nums'>{attentionCount}</span> open
-              </Badge>
-            ) : null}
-          </div>
-          <p className='mt-2 max-w-2xl text-base text-pretty text-muted-foreground'>
-            {roleFocus[role] ?? roleFocus.PATIENT}
-          </p>
+    <section className='hospital-console'>
+      <div className='hospital-console__modebar'>
+        <button className='hospital-console__mode hospital-console__mode--active' type='button'>
+          <span aria-hidden='true'>▣</span>
+          Bureau — Sidebar par domaines
+        </button>
+        <button className='hospital-console__mode' type='button'>
+          <span aria-hidden='true'>▯</span>
+          Mobile — Hub d’apps
+        </button>
+      </div>
+
+      <div className='hospital-console__rolebar'>
+        <span className='hospital-console__rolelabel'>RÔLE :</span>
+        {roles.map((role) => (
+          <button
+            key={role.id}
+            type='button'
+            onClick={() => setActiveRole(role.id)}
+            className={cn('hospital-console__role', activeRole === role.id && 'hospital-console__role--active')}
+          >
+            <role.icon aria-hidden='true' className='size-4' />
+            {role.label}
+          </button>
+        ))}
+      </div>
+
+      <div className='hospital-console__brandbar'>
+        <div className='hospital-console__brandmark'>
+          <Building2 aria-hidden='true' className='size-5' />
         </div>
-        <div className='flex flex-wrap gap-2'>
-          <Button asChild variant='outline'>
-            <Link href='/medical-data/timeline'>Evidence timeline</Link>
-          </Button>
-          <Button asChild>
-            <Link href={role === 'PATIENT' ? '/portal' : '/clinical-inbox'}>Open main queue</Link>
-          </Button>
+        <div className='hospital-console__brand'>ALGERIAN QATARI GERMAN HOSPITAL</div>
+        <div className='hospital-console__account'>
+          <span className='hospital-console__locale'>FR</span>
+          <span>EN</span>
+          <Bell aria-hidden='true' className='size-5' />
+          <span className='hospital-console__profile'>
+            <span>{activeUser.initials}</span>
+            {activeUser.user}
+          </span>
         </div>
       </div>
 
-      {visibleWorkItems.length > 0 ? (
-        <div className='grid gap-5 md:grid-cols-2 2xl:grid-cols-3'>
-          {visibleWorkItems.map((item) => (
-            <Link
-              key={`${item.href}-${item.label}`}
-              href={item.href}
-              className='group flex min-h-[232px] flex-col rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_10px_26px_rgba(15,23,42,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-            >
-              <div className='flex items-start justify-between gap-4'>
-                <div className='min-w-0'>
-                  <h3 className='truncate text-xl font-semibold tracking-tight'>{item.label}</h3>
-                  <p className='mt-1 line-clamp-2 text-sm text-muted-foreground'>{item.source}</p>
-                </div>
-                <MoreVertical aria-hidden='true' className='size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground' />
+      <div className='hospital-console__shell'>
+        <aside className='hospital-console__sidebar'>
+          <div className='hospital-console__facility'>
+            <span>{activeUser.initials}</span>
+            <strong>{activeRole === 'patient' ? 'Portail Patient' : 'Algerian Qatari German Hospital'}</strong>
+          </div>
+          {navByRole[activeRole].map((section) => (
+            <div key={section.label} className='hospital-console__navsection'>
+              <div className='hospital-console__navtitle'>
+                <section.icon aria-hidden='true' className='size-4' />
+                {section.label}
               </div>
-
-              <div className='mt-4 flex flex-wrap gap-2'>
-                <MedicStatusBadge variant={item.status === 'Active' || item.status === 'Review' ? 'green' : 'outline'}>
-                  {item.status}
-                </MedicStatusBadge>
-                <MedicStatusBadge variant={item.count > 0 ? 'yellow' : 'outline'}>
-                  <span className='tabular-nums'>{item.count}</span> item{item.count === 1 ? '' : 's'}
-                </MedicStatusBadge>
-              </div>
-
-              <div className='mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground'>
-                <span className='inline-flex items-center gap-2'>
-                  <span className='text-foreground'>{item.icon}</span>
-                  {item.detail}
-                </span>
-                <span aria-hidden='true'>·</span>
-                <span>{item.date}</span>
-              </div>
-
-              <div className='mt-auto pt-5'>
-                <div className='border-t border-border pt-4'>
-                  <div className='flex items-center justify-between gap-3 text-sm'>
-                    <span className='inline-flex min-w-0 items-center gap-2 text-muted-foreground'>
-                      <span className='flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[10px] font-semibold text-background'>
-                        {item.owner.slice(0, 1)}
+              <div className='hospital-console__navitems'>
+                {section.items.map((item) => (
+                  <button
+                    key={item.label}
+                    type='button'
+                    className={cn('hospital-console__navitem', item.active && 'hospital-console__navitem--active')}
+                  >
+                    <item.icon aria-hidden='true' className='size-4' />
+                    <span>{item.label}</span>
+                    {item.count ? (
+                      <span className={cn('hospital-console__count', item.tone && toneClasses[item.tone].text)}>
+                        {item.count}
                       </span>
-                      <span className='truncate'>{item.owner}</span>
-                    </span>
-                    <span className='font-medium text-muted-foreground'>
-                      Workspace: <span className='text-foreground'>Medic.pub</span>
-                    </span>
-                  </div>
-                </div>
+                    ) : null}
+                  </button>
+                ))}
               </div>
-            </Link>
+            </div>
           ))}
-        </div>
-      ) : (
-        <div className='rounded-xl border border-border bg-card p-8 text-center shadow-[0_1px_2px_rgba(15,23,42,0.06)]'>
-          <p className='text-sm font-medium'>No visible queues for this role.</p>
-          <p className='mt-1 text-sm text-muted-foreground'>Ask an administrator to review profile permissions if this looks wrong.</p>
-        </div>
-      )}
+        </aside>
+
+        <main className='hospital-console__main'>
+          <div className='hospital-console__crumb'>{pageTitle}</div>
+          <div className='hospital-console__heading'>
+            <h1>{activeRole === 'patient' && pageTitle === 'Accueil' ? 'Bonjour, Yasmine' : pageTitle}</h1>
+            {activeRole === 'patient' ? (
+              <button className='hospital-console__upload' type='button'>
+                <FileText aria-hidden='true' className='size-4' />
+                Depuis mon téléphone
+              </button>
+            ) : null}
+          </div>
+
+          {activeRole === 'patient' ? <PatientHero /> : null}
+          <MetricStrip metrics={metricsByRole[activeRole]} />
+          <RoleContent role={activeRole} />
+        </main>
+      </div>
     </section>
   );
 };
+
+const MetricStrip = ({ metrics }: { metrics: Metric[] }) => (
+  <div className='hospital-console__metrics'>
+    {metrics.map((metric) => (
+      <article key={metric.label} className='hospital-console__metric'>
+        <div className={cn('hospital-console__metricline', toneClasses[metric.tone].line)} />
+        <div className='hospital-console__metriclabel'>{metric.label}</div>
+        <div className='hospital-console__metricvalue'>{metric.value}</div>
+        {metric.detail ? <div className={cn('hospital-console__metricdetail', toneClasses[metric.tone].text)}>{metric.detail}</div> : null}
+      </article>
+    ))}
+  </div>
+);
+
+const PatientHero = () => (
+  <div className='hospital-console__patienthero'>
+    <h2>Mon dossier médical</h2>
+    <p>Yasmine Haddad · IPP-00512 · 34 ans · F · Groupe O+ · Médecin traitant : Dr. Benali</p>
+  </div>
+);
+
+const RoleContent = ({ role }: { role: Role }) => {
+  if (role === 'patient') return <PatientContent />;
+  if (role === 'nurse') return <NurseContent />;
+  if (role === 'manager') return <ManagerContent />;
+  if (role === 'admin') return <AdminContent />;
+  return <DoctorContent />;
+};
+
+const DoctorContent = () => (
+  <div className='hospital-console__twocol'>
+    <section>
+      <SectionTitle icon={CalendarDays} title='Planning du jour' suffix='8 patients' />
+      <DataRows
+        rows={[
+          ['08:30', 'Fatima Hadj', 'Cardiologie — Suivi HTA', 'Confirmé'],
+          ['09:15', 'Karim Bouzid', 'Néphrologie — Dialyse', 'Séance'],
+          ['10:00', 'Amina Saïdi', 'Oncologie — Chimio C3', 'En cours'],
+          ['11:30', 'Réda Amrani', 'Chirurgie — Cholécystectomie', 'Reporté INR']
+        ]}
+      />
+    </section>
+    <section>
+      <SectionTitle icon={AlertCircle} title='Alertes cliniques' />
+      <AlertRows
+        rows={[
+          ['Réda Amrani — INR 3.8', 'Bloc reporté · vitamine K administrée', 'red'],
+          ['Nadia Kaci — SpO₂ 91 %', 'Réa 04 · noradrénaline en cours', 'red'],
+          ['Youcef Brahimi — Troponine 0.9', 'Sus-décalage ST V2-V4 · cardiologue appelé', 'red'],
+          ['Karim Bouzid — K+ 5.4', 'Contrôle vendredi après dialyse', 'yellow']
+        ]}
+      />
+    </section>
+  </div>
+);
+
+const NurseContent = () => (
+  <div className='hospital-console__twocol'>
+    <section>
+      <SectionTitle icon={ClipboardList} title='Tâches de soins — matin' />
+      <DataRows
+        rows={[
+          ['09:00', 'Réda Amrani — 212', 'Vitamine K IV · contrôle INR à 14h', 'Prioritaire'],
+          ['09:30', 'Fatima Hadj — 204', 'Glycémie capillaire + traitement oral', 'À faire'],
+          ['10:15', 'Amina Saïdi — 412', 'Surveillance perfusion docétaxel', 'En cours'],
+          ['Continu', 'Nadia Kaci — Réa 04', 'Scope + diurèse horaire', 'Critique']
+        ]}
+      />
+    </section>
+    <section>
+      <SectionTitle icon={Bed} title='Mon service — 2e Chirurgie' suffix='41/56' />
+      <ProgressRows
+        rows={[
+          ['Occupation', '41/56', 73, 'yellow'],
+          ['C01 C02 C03 C04 C05 C06', '12 lits sous surveillance', 60, 'red'],
+          ['C13 C14 C15 C16 C17 C18', '7 libérations prévues', 48, 'teal']
+        ]}
+      />
+      <div className='hospital-console__notice hospital-console__notice--yellow'>
+        Stock service : Héparine 5000 UI sous seuil (12)
+      </div>
+    </section>
+  </div>
+);
+
+const ManagerContent = () => (
+  <div className='hospital-console__twocol'>
+    <section>
+      <SectionTitle icon={Bed} title='Occupation par zone' />
+      <ProgressRows
+        rows={[
+          ['Urgences', '13/16 · 81 %', 81, 'red'],
+          ['Réanimation', '17/20 · 85 %', 85, 'red'],
+          ['1er — Médecine', '48/60 · 80 %', 80, 'yellow'],
+          ['2e — Chirurgie', '41/56 · 73 %', 73, 'yellow'],
+          ['3e — Mère-enfant', '33/48 · 69 %', 69, 'teal']
+        ]}
+      />
+    </section>
+    <section>
+      <SectionTitle icon={ReceiptText} title='Finances — 30 jours' />
+      <ProgressRows
+        rows={[
+          ['Recouvrement assurance', '72 %', 72, 'blue'],
+          ['Impayés', '210K DA', 14, 'red'],
+          ['Coût moyen / séjour', '86 000 DA', 58, 'teal']
+        ]}
+      />
+      <div className='hospital-console__notice'>Données synchronisées avec Odoo ERP</div>
+    </section>
+  </div>
+);
+
+const AdminContent = () => (
+  <section>
+    <SectionTitle icon={Link2} title='Connexions actives' />
+    <div className='hospital-console__integrations'>
+      {[
+        ['OD', 'Odoo ERP', 'Connecté', 'teal'],
+        ['PACS', 'PACS / DICOM — Siemens', 'Connecté', 'teal'],
+        ['LAB', 'Laboratoire', 'Connecté', 'teal'],
+        ['MCP', 'Serveur MCP — équipements', 'Connecté', 'teal'],
+        ['STER', 'Stérilisation', 'En config.', 'yellow']
+      ].map(([code, name, status, tone]) => (
+        <div key={code} className='hospital-console__integration'>
+          <span>{code}</span>
+          <strong>{name}</strong>
+          <em className={tone === 'teal' ? 'text-primary' : 'text-[#c18a00]'}>{status}</em>
+        </div>
+      ))}
+    </div>
+  </section>
+);
+
+const PatientContent = () => (
+  <div className='hospital-console__twocol'>
+    <section>
+      <SectionTitle icon={CalendarDays} title='Prochain rendez-vous' />
+      <DataRows rows={[['10:30', 'Dr. Benali — Cardiologie', 'Jeudi 5 juin 2025', 'Confirmé']]} />
+      <button className='hospital-console__primaryaction' type='button'>
+        <Plus aria-hidden='true' className='size-4' />
+        Prendre un rendez-vous
+      </button>
+      <SectionTitle icon={HeartPulse} title='Mes constantes récentes' />
+      <ProgressRows
+        rows={[
+          ['Tension artérielle', '132/84', 76, 'yellow'],
+          ['Glycémie', '1.28 g/L', 58, 'teal']
+        ]}
+      />
+    </section>
+    <section>
+      <SectionTitle icon={Bell} title='Notifications' />
+      <AlertRows
+        rows={[
+          ['Vos résultats du bilan sanguin sont disponibles', 'Lecture OCR validée par le laboratoire', 'teal'],
+          ['Ordonnance renouvelée par Dr. Benali', 'Ventoline · Symbicort · Cétirizine', 'blue']
+        ]}
+      />
+      <SectionTitle icon={FileText} title='Documents récents' />
+      <div className='hospital-console__documents'>
+        {['CR Pneumologie', 'Bilan sanguin', 'Ordonnance', 'Radio thorax', 'Certificat', 'Carnet vaccinal'].map((doc) => (
+          <div key={doc}>
+            <FileText aria-hidden='true' className='size-5 text-primary' />
+            <strong>{doc}</strong>
+            <span>12/05/2025</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+);
+
+const SectionTitle = ({ icon: Icon, title, suffix }: { icon: LucideIcon; title: string; suffix?: string }) => (
+  <div className='hospital-console__sectiontitle'>
+    <span>
+      <Icon aria-hidden='true' className='size-4' />
+      {title}
+    </span>
+    {suffix ? <em>{suffix}</em> : null}
+  </div>
+);
+
+const DataRows = ({ rows }: { rows: string[][] }) => (
+  <div className='hospital-console__rows'>
+    {rows.map(([time, title, detail, status]) => (
+      <div key={`${time}-${title}`} className='hospital-console__row'>
+        <span className='hospital-console__time'>{time}</span>
+        <strong>{title}</strong>
+        <p>{detail}</p>
+        <em>{status}</em>
+      </div>
+    ))}
+  </div>
+);
+
+const AlertRows = ({ rows }: { rows: string[][] }) => (
+  <div className='hospital-console__alerts'>
+    {rows.map(([title, detail, tone]) => (
+      <div key={title} className='hospital-console__alert'>
+        <AlertCircle aria-hidden='true' className={cn('size-5', tone === 'teal' ? 'text-primary' : tone === 'yellow' ? 'text-[#c18a00]' : tone === 'blue' ? 'text-[#2f4697]' : 'text-[#c74754]')} />
+        <div>
+          <strong>{title}</strong>
+          <p>{detail}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const ProgressRows = ({ rows }: { rows: (string | number)[][] }) => (
+  <div className='hospital-console__progressrows'>
+    {rows.map(([label, value, width, tone]) => (
+      <div key={String(label)} className='hospital-console__progressrow'>
+        <div>
+          <span>{label}</span>
+          <strong>{value}</strong>
+        </div>
+        <div className='hospital-console__track'>
+          <span className={toneClasses[tone as Tone].fill} style={{ width: `${width}%` }} />
+        </div>
+      </div>
+    ))}
+  </div>
+);
