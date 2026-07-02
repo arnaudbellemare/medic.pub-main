@@ -733,6 +733,185 @@
   margin: 24px 0 46px;
 }
 
+.hospital-console__mobilehub {
+  width: min(100%, 520px);
+  margin-inline: auto;
+  padding: 28px 20px 72px;
+}
+
+.hospital-console__mobilecard {
+  background: var(--hospital-blue);
+  color: #ffffff;
+  padding: 18px 22px 24px;
+}
+
+.hospital-console__mobiletop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hospital-console__mobiletop > strong {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 850;
+}
+
+.hospital-console__brandmark--mobile {
+  width: 38px;
+  height: 38px;
+}
+
+.hospital-console__mobileactions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hospital-console__mobileactions span {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.hospital-console__mobilecard h1 {
+  margin: 26px 0 6px;
+  font-size: 20px;
+  font-weight: 850;
+}
+
+.hospital-console__mobilecard p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+}
+
+.hospital-console__mobilesearch {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin: 24px auto 20px;
+  border-radius: 10px;
+  color: #c2c8d6;
+}
+
+.hospital-console__mobilesearch input {
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--hospital-ink);
+  outline: none;
+}
+
+.hospital-console__mobilesearch:focus-within {
+  color: var(--hospital-blue-dark);
+}
+
+.hospital-console__accessnote {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--hospital-blue-dark);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.hospital-console__hubsection {
+  margin-top: 28px;
+}
+
+.hospital-console__hubsection h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  color: var(--hospital-blue-dark);
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.hospital-console__appgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px 24px;
+}
+
+.hospital-console__appbutton {
+  position: relative;
+  display: grid;
+  min-height: 86px;
+  place-items: start center;
+  gap: 12px;
+  border-radius: 12px;
+  padding: 8px 6px;
+  color: var(--hospital-ink);
+  text-align: center;
+  transition:
+    transform 160ms ease-out,
+    background-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+
+.hospital-console__appbutton:hover,
+.hospital-console__appbutton:focus-visible {
+  background: #f7f8fb;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(19, 31, 72, 0.08);
+}
+
+.hospital-console__appbutton:focus-visible,
+.hospital-console__mode:focus-visible,
+.hospital-console__role:focus-visible,
+.hospital-console__navitem:focus-visible,
+.hospital-console__upload:focus-visible,
+.hospital-console__primaryaction:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.hospital-console__appbutton > span:last-child {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.hospital-console__appicon {
+  position: relative;
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+}
+
+.hospital-console__appicon em {
+  position: absolute;
+  right: -14px;
+  top: -10px;
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #e94252;
+  color: #ffffff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 850;
+}
+
 @media (max-width: 1120px) {
   .hospital-console__modebar,
   .hospital-console__rolebar,
@@ -799,6 +978,14 @@
 
   .hospital-console__integration {
     grid-template-columns: 1fr;
+  }
+
+  .hospital-console__mobilehub {
+    padding-inline: 14px;
+  }
+
+  .hospital-console__appgrid {
+    gap: 26px 14px;
   }
 }
 

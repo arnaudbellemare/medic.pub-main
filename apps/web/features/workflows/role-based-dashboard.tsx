@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@repo/ui/lib/utils';
+import { useCurrentMember } from '../member/use-current-member';
 import {
   Activity,
   AlertCircle,
@@ -30,9 +31,10 @@ import {
   Watch
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 type Role = 'patient' | 'doctor' | 'nurse' | 'manager' | 'admin';
+type ViewMode = 'desktop' | 'mobile';
 type Tone = 'blue' | 'teal' | 'yellow' | 'red';
 
 type NavItem = {
@@ -63,6 +65,15 @@ const roles: { id: Role; label: string; icon: LucideIcon; user: string; initials
   { id: 'manager', label: 'Gestionnaire', icon: Building2, user: 'M. Ouali', initials: 'MC' },
   { id: 'admin', label: 'Administrateur', icon: ShieldCheck, user: 'Admin Système', initials: 'AS' }
 ];
+
+const roleFromClinicRole = (clinicRole?: string | null): Role => {
+  if (clinicRole === 'PATIENT') return 'patient';
+  if (clinicRole === 'DOCTOR') return 'doctor';
+  if (clinicRole === 'NURSE') return 'nurse';
+  if (clinicRole === 'ADMIN' || clinicRole === 'TECHNICIAN') return 'admin';
+  if (clinicRole === 'FINANCE' || clinicRole === 'STOCK_MANAGER' || clinicRole === 'RECEPTIONIST') return 'manager';
+  return 'doctor';
+};
 
 const toneClasses: Record<Tone, { line: string; text: string; soft: string; fill: string }> = {
   blue: {
@@ -271,7 +282,10 @@ const metricsByRole: Record<Role, Metric[]> = {
 };
 
 export const RoleBasedDashboard = () => {
-  const [activeRole, setActiveRole] = useState<Role>('doctor');
+  const currentMemberQuery = useCurrentMember();
+  const loggedRole = roleFromClinicRole(currentMemberQuery.data?.clinicRole);
+  const [activeRole, setActiveRole] = useState<Role>(loggedRole);
+  const [viewMode, setViewMode] = useState<ViewMode>('desktop');
   const activeUser = roles.find((role) => role.id === activeRole) ?? roles[1]!;
   const pageTitle = useMemo(() => {
     if (activeRole === 'patient') return 'Accueil';
@@ -280,27 +294,49 @@ export const RoleBasedDashboard = () => {
     if (activeRole === 'nurse') return 'Tableau de bord';
     return 'Tableau de bord';
   }, [activeRole]);
+  const roleDescription = `${activeUser.label} · accès ${navByRole[activeRole].reduce(
+    (total, section) => total + section.items.length,
+    0
+  )} modules`;
+
+  useEffect(() => {
+    if (currentMemberQuery.data?.clinicRole) {
+      setActiveRole(roleFromClinicRole(currentMemberQuery.data.clinicRole));
+    }
+  }, [currentMemberQuery.data?.clinicRole]);
 
   return (
-    <section className='hospital-console'>
-      <div className='hospital-console__modebar'>
-        <button className='hospital-console__mode hospital-console__mode--active' type='button'>
+    <section className='hospital-console' aria-label='Console hospitalière par rôle'>
+      <div className='hospital-console__modebar' role='group' aria-label='Mode d’affichage'>
+        <button
+          className={cn('hospital-console__mode', viewMode === 'desktop' && 'hospital-console__mode--active')}
+          type='button'
+          aria-pressed={viewMode === 'desktop'}
+          onClick={() => setViewMode('desktop')}
+        >
           <span aria-hidden='true'>▣</span>
           Bureau — Sidebar par domaines
         </button>
-        <button className='hospital-console__mode' type='button'>
+        <button
+          className={cn('hospital-console__mode', viewMode === 'mobile' && 'hospital-console__mode--active')}
+          type='button'
+          aria-pressed={viewMode === 'mobile'}
+          onClick={() => setViewMode('mobile')}
+        >
           <span aria-hidden='true'>▯</span>
           Mobile — Hub d’apps
         </button>
       </div>
 
-      <div className='hospital-console__rolebar'>
+      <div className='hospital-console__rolebar' role='group' aria-label='Rôle actif'>
         <span className='hospital-console__rolelabel'>RÔLE :</span>
         {roles.map((role) => (
           <button
             key={role.id}
             type='button'
             onClick={() => setActiveRole(role.id)}
+            aria-pressed={activeRole === role.id}
+            aria-label={`Afficher la vue ${role.label}`}
             className={cn('hospital-console__role', activeRole === role.id && 'hospital-console__role--active')}
           >
             <role.icon aria-hidden='true' className='size-4' />
@@ -325,6 +361,9 @@ export const RoleBasedDashboard = () => {
         </div>
       </div>
 
+      {viewMode === 'mobile' ? (
+        <MobileHub role={activeRole} user={activeUser} description={roleDescription} />
+      ) : (
       <div className='hospital-console__shell'>
         <aside className='hospital-console__sidebar'>
           <div className='hospital-console__facility'>
@@ -375,7 +414,70 @@ export const RoleBasedDashboard = () => {
           <RoleContent role={activeRole} />
         </main>
       </div>
+      )}
     </section>
+  );
+};
+
+const MobileHub = ({
+  role,
+  user,
+  description
+}: {
+  role: Role;
+  user: (typeof roles)[number];
+  description: string;
+}) => {
+  const sections = navByRole[role];
+
+  return (
+    <main className='hospital-console__mobilehub' aria-label={`Hub mobile ${user.label}`}>
+      <header className='hospital-console__mobilecard'>
+        <div className='hospital-console__mobiletop'>
+          <span className='hospital-console__brandmark hospital-console__brandmark--mobile'>
+            <Building2 aria-hidden='true' className='size-5' />
+          </span>
+          <strong>AQGH</strong>
+          <span className='hospital-console__mobileactions'>
+            <Bell aria-hidden='true' className='size-5' />
+            <span>{user.initials}</span>
+          </span>
+        </div>
+        <h1>Bonjour, {user.user}</h1>
+        <p>Algerian Qatari German Hospital · 1 juin 2025</p>
+      </header>
+
+      <label className='hospital-console__mobilesearch'>
+        <span className='sr-only'>Rechercher un module</span>
+        <span aria-hidden='true'>⌕</span>
+        <input type='search' placeholder='Rechercher un module...' />
+      </label>
+
+      <div className='hospital-console__accessnote' role='status'>
+        <CheckCircle2 aria-hidden='true' className='size-4' />
+        {description}
+      </div>
+
+      {sections.map((section) => (
+        <section key={section.label} className='hospital-console__hubsection' aria-labelledby={`hub-${section.label}`}>
+          <h2 id={`hub-${section.label}`}>
+            <section.icon aria-hidden='true' className='size-4' />
+            {section.label}
+          </h2>
+          <div className='hospital-console__appgrid'>
+            {section.items.map((item) => (
+              <button key={item.label} type='button' className='hospital-console__appbutton'>
+                <span className={cn('hospital-console__appicon', item.tone ? toneClasses[item.tone].text : 'text-[#2f4697]')}>
+                  <item.icon aria-hidden='true' className='size-6' />
+                  {item.count ? <em>{item.count}</em> : null}
+                </span>
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+    </main>
   );
 };
 
