@@ -31,7 +31,7 @@ import {
   Watch
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type Role = 'patient' | 'doctor' | 'nurse' | 'manager' | 'admin';
 type ViewMode = 'desktop' | 'mobile';
@@ -281,19 +281,87 @@ const metricsByRole: Record<Role, Metric[]> = {
   ]
 };
 
+const defaultModuleForRole = (role: Role) =>
+  navByRole[role].flatMap((section) => section.items).find((item) => item.active)?.label ??
+  navByRole[role][0]?.items[0]?.label ??
+  'Tableau de bord';
+
+const moduleMetrics = (role: Role, module: string): Metric[] => {
+  if (module === 'Dossiers patients') {
+    return [
+      { label: 'Total patients', value: '1 847', detail: '+ 12 %', tone: 'blue' },
+      { label: 'Nouveaux ce mois', value: '124', tone: 'yellow' },
+      { label: 'À suivre', value: '18', tone: 'red' },
+      { label: 'Sortis cette semaine', value: '42', tone: 'teal' }
+    ];
+  }
+
+  if (module === 'Prescriptions') {
+    return [
+      { label: 'Prescriptions actives', value: '214', tone: 'blue' },
+      { label: 'Interactions détectées', value: '1', tone: 'red' },
+      { label: 'Renouvellements demandés', value: '7', tone: 'yellow' },
+      { label: 'Validées pharmacie 24h', value: '96', tone: 'teal' }
+    ];
+  }
+
+  if (module === 'Laboratoire') {
+    return [
+      { label: "Analyses aujourd'hui", value: '86', tone: 'blue' },
+      { label: 'Valeurs critiques', value: '4', tone: 'red' },
+      { label: 'En attente', value: '19', tone: 'yellow' },
+      { label: 'Validés', value: '63', tone: 'teal' }
+    ];
+  }
+
+  if (module === 'Rendez-vous') {
+    return [
+      { label: "RDV aujourd'hui", value: '148', tone: 'blue' },
+      { label: 'Confirmés', value: '121', tone: 'teal' },
+      { label: 'En attente', value: '12', tone: 'yellow' },
+      { label: 'Absences (no-show)', value: '4', detail: '-38 % grâce aux rappels SMS', tone: 'red' }
+    ];
+  }
+
+  if (module === 'Surveillance épidémiologique') {
+    return [
+      { label: 'Cas signalés — 7 j', value: '41', tone: 'blue' },
+      { label: 'Pathologies en hausse', value: '2', detail: 'Grippe · Gastro', tone: 'red' },
+      { label: 'Seuils approchés', value: '1', tone: 'yellow' },
+      { label: 'Déclarations transmises', value: '12', detail: 'automatiques', tone: 'teal' }
+    ];
+  }
+
+  if (role === 'patient' && module === 'Mon dossier') {
+    return [
+      { label: 'Antécédents', value: '4', detail: 'dont allergies', tone: 'yellow' },
+      { label: 'Traitements', value: '3', detail: 'actifs', tone: 'blue' },
+      { label: 'Documents liés', value: '12', tone: 'teal' },
+      { label: 'Historique', value: '28', detail: 'événements', tone: 'teal' }
+    ];
+  }
+
+  if (role === 'patient' && module === 'Mes documents') {
+    return [
+      { label: 'Documents récents', value: '6', detail: 'OCR + IA', tone: 'teal' },
+      { label: 'Résultats', value: '2', tone: 'blue' },
+      { label: 'Ordonnances', value: '1', tone: 'yellow' },
+      { label: 'Partages actifs', value: '1', tone: 'teal' }
+    ];
+  }
+
+  return metricsByRole[role];
+};
+
 export const RoleBasedDashboard = () => {
   const currentMemberQuery = useCurrentMember();
   const loggedRole = roleFromClinicRole(currentMemberQuery.data?.clinicRole);
   const [activeRole, setActiveRole] = useState<Role>(loggedRole);
   const [viewMode, setViewMode] = useState<ViewMode>('desktop');
+  const [activeModule, setActiveModule] = useState<string>(() => defaultModuleForRole(loggedRole));
   const activeUser = roles.find((role) => role.id === activeRole) ?? roles[1]!;
-  const pageTitle = useMemo(() => {
-    if (activeRole === 'patient') return 'Accueil';
-    if (activeRole === 'admin') return 'Intégrations';
-    if (activeRole === 'manager') return 'Tableau de bord';
-    if (activeRole === 'nurse') return 'Tableau de bord';
-    return 'Tableau de bord';
-  }, [activeRole]);
+  const pageTitle = activeModule;
+  const currentMetrics = moduleMetrics(activeRole, activeModule);
   const roleDescription = `${activeUser.label} · accès ${navByRole[activeRole].reduce(
     (total, section) => total + section.items.length,
     0
@@ -301,7 +369,10 @@ export const RoleBasedDashboard = () => {
 
   useEffect(() => {
     if (currentMemberQuery.data?.clinicRole) {
-      setActiveRole(roleFromClinicRole(currentMemberQuery.data.clinicRole));
+      const nextRole = roleFromClinicRole(currentMemberQuery.data.clinicRole);
+
+      setActiveRole(nextRole);
+      setActiveModule(defaultModuleForRole(nextRole));
     }
   }, [currentMemberQuery.data?.clinicRole]);
 
@@ -334,7 +405,10 @@ export const RoleBasedDashboard = () => {
           <button
             key={role.id}
             type='button'
-            onClick={() => setActiveRole(role.id)}
+            onClick={() => {
+              setActiveRole(role.id);
+              setActiveModule(defaultModuleForRole(role.id));
+            }}
             aria-pressed={activeRole === role.id}
             aria-label={`Afficher la vue ${role.label}`}
             className={cn('hospital-console__role', activeRole === role.id && 'hospital-console__role--active')}
@@ -362,7 +436,13 @@ export const RoleBasedDashboard = () => {
       </div>
 
       {viewMode === 'mobile' ? (
-        <MobileHub role={activeRole} user={activeUser} description={roleDescription} />
+        <MobileHub
+          activeModule={activeModule}
+          role={activeRole}
+          user={activeUser}
+          description={roleDescription}
+          onSelectModule={setActiveModule}
+        />
       ) : (
       <div className='hospital-console__shell'>
         <aside className='hospital-console__sidebar'>
@@ -381,7 +461,9 @@ export const RoleBasedDashboard = () => {
                   <button
                     key={item.label}
                     type='button'
-                    className={cn('hospital-console__navitem', item.active && 'hospital-console__navitem--active')}
+                    onClick={() => setActiveModule(item.label)}
+                    aria-pressed={activeModule === item.label}
+                    className={cn('hospital-console__navitem', activeModule === item.label && 'hospital-console__navitem--active')}
                   >
                     <item.icon aria-hidden='true' className='size-4' />
                     <span>{item.label}</span>
@@ -409,9 +491,11 @@ export const RoleBasedDashboard = () => {
             ) : null}
           </div>
 
-          {activeRole === 'patient' ? <PatientHero /> : null}
-          <MetricStrip metrics={metricsByRole[activeRole]} />
-          <RoleContent role={activeRole} />
+          {activeRole === 'patient' && ['Accueil', 'Mon dossier'].includes(activeModule) ? (
+            <PatientHero module={activeModule} />
+          ) : null}
+          <MetricStrip metrics={currentMetrics} />
+          <RoleContent module={activeModule} role={activeRole} />
         </main>
       </div>
       )}
@@ -420,13 +504,17 @@ export const RoleBasedDashboard = () => {
 };
 
 const MobileHub = ({
+  activeModule,
   role,
   user,
-  description
+  description,
+  onSelectModule
 }: {
+  activeModule: string;
   role: Role;
   user: (typeof roles)[number];
   description: string;
+  onSelectModule: (module: string) => void;
 }) => {
   const sections = navByRole[role];
 
@@ -466,7 +554,13 @@ const MobileHub = ({
           </h2>
           <div className='hospital-console__appgrid'>
             {section.items.map((item) => (
-              <button key={item.label} type='button' className='hospital-console__appbutton'>
+              <button
+                key={item.label}
+                type='button'
+                onClick={() => onSelectModule(item.label)}
+                aria-pressed={activeModule === item.label}
+                className={cn('hospital-console__appbutton', activeModule === item.label && 'hospital-console__appbutton--active')}
+              >
                 <span className={cn('hospital-console__appicon', item.tone ? toneClasses[item.tone].text : 'text-[#2f4697]')}>
                   <item.icon aria-hidden='true' className='size-6' />
                   {item.count ? <em>{item.count}</em> : null}
@@ -494,19 +588,36 @@ const MetricStrip = ({ metrics }: { metrics: Metric[] }) => (
   </div>
 );
 
-const PatientHero = () => (
+const PatientHero = ({ module }: { module: string }) => (
   <div className='hospital-console__patienthero'>
-    <h2>Mon dossier médical</h2>
-    <p>Yasmine Haddad · IPP-00512 · 34 ans · F · Groupe O+ · Médecin traitant : Dr. Benali</p>
+    <h2>{module === 'Accueil' ? 'Bonjour, Yasmine' : 'Mon dossier médical'}</h2>
+    <p>
+      {module === 'Accueil'
+        ? 'Bienvenue sur votre portail patient — Algerian Qatari German Hospital'
+        : 'Yasmine Haddad · IPP-00512 · 34 ans · F · Groupe O+ · Médecin traitant : Dr. Benali'}
+    </p>
   </div>
 );
 
-const RoleContent = ({ role }: { role: Role }) => {
-  if (role === 'patient') return <PatientContent />;
-  if (role === 'nurse') return <NurseContent />;
-  if (role === 'manager') return <ManagerContent />;
-  if (role === 'admin') return <AdminContent />;
-  return <DoctorContent />;
+const RoleContent = ({ module, role }: { module: string; role: Role }) => {
+  if (role === 'patient') {
+    if (module === 'Mon dossier') return <PatientRecordContent />;
+    if (module === 'Mes documents') return <PatientDocumentsContent />;
+    if (module === 'Accueil') return <PatientContent />;
+    return <GenericModuleContent module={module} role='Portail Patient' />;
+  }
+
+  if (module === 'Dossiers patients') return <PatientRecordsContent />;
+  if (module === 'Prescriptions') return <PrescriptionsContent />;
+  if (module === 'Laboratoire') return <LaboratoryContent />;
+  if (module === 'Rendez-vous') return <AppointmentsContent />;
+  if (module === 'Surveillance épidémiologique') return <EpidemiologyContent />;
+  if (role === 'nurse' && module === 'Tableau de bord') return <NurseContent />;
+  if (role === 'manager' && ['Tableau de bord', 'Tableaux de bord & stats'].includes(module)) return <ManagerContent />;
+  if (role === 'admin' && module === 'Intégrations') return <AdminContent />;
+  if (role === 'doctor' && module === 'Tableau de bord') return <DoctorContent />;
+
+  return <GenericModuleContent module={module} role={role} />;
 };
 
 const DoctorContent = () => (
@@ -650,6 +761,200 @@ const PatientContent = () => (
         ))}
       </div>
     </section>
+  </div>
+);
+
+const PatientRecordContent = () => (
+  <div className='hospital-console__twocol'>
+    <section>
+      <SectionTitle icon={ClipboardList} title='Antécédents & allergies' />
+      <div className='hospital-console__clinicaltext'>
+        <p>
+          <strong>Asthme (2015)</strong> · Rhinite allergique · Allergie aspirine · Allergie acariens
+        </p>
+        <p>
+          <strong>Antécédents familiaux :</strong> Diabète T2 (père) · HTA (mère)
+        </p>
+        <p>
+          <strong>Chirurgie :</strong> Appendicectomie (2008)
+        </p>
+      </div>
+    </section>
+    <section>
+      <SectionTitle icon={Pill} title='Mon traitement de fond' suffix='Détails' />
+      <SimpleTable
+        headers={['Médicament', 'Dose', 'Fréq.']}
+        rows={[
+          ['Ventoline', '100 µg', 'Si besoin'],
+          ['Symbicort', '200/6', '2×/j'],
+          ['Cétirizine', '10 mg', 'Saisonnier']
+        ]}
+      />
+    </section>
+  </div>
+);
+
+const PatientDocumentsContent = () => (
+  <section>
+    <SectionTitle icon={FileText} title='Documents récents' />
+    <div className='hospital-console__documents'>
+      {['CR Pneumologie', 'Bilan sanguin', 'Ordonnance', 'Radio thorax', 'Certificat', 'Carnet vaccinal'].map((doc) => (
+        <button key={doc} type='button' className='hospital-console__documentbutton'>
+          <FileText aria-hidden='true' className='size-5 text-primary' />
+          <strong>{doc}</strong>
+          <span>{doc === 'Carnet vaccinal' ? 'Importé (OCR)' : '12/05/2025'}</span>
+        </button>
+      ))}
+    </div>
+    <div className='hospital-console__notice'>Partage sécurisé : envoyez un document à un médecin par lien à durée limitée (email / SMS)</div>
+  </section>
+);
+
+const PatientRecordsContent = () => (
+  <section>
+    <SectionTitle icon={Users} title='Dossiers patients — cliquez pour ouvrir' />
+    <SimpleTable
+      headers={['Patient', 'Âge', 'Service', 'Pathologie', 'Allergies', 'Statut']}
+      rows={[
+        ['Fatima Hadj', '52', 'Cardiologie', 'HTA, Diabète T2', 'Pénicilline', 'Actif'],
+        ['Karim Bouzid', '47', 'Néphrologie', 'IRC stade 5 — hémodialyse', '—', 'Actif'],
+        ['Réda Amrani', '60', 'Chirurgie', 'Lithiase biliaire — cholécystectomie prévue', 'Latex', 'Hospitalisé'],
+        ['Nadia Kaci', '38', 'Réanimation', 'Choc septique — pneumonie', '—', 'Critique'],
+        ['Youcef Brahimi', '58', 'Urgences', 'Douleur thoracique — SCA suspecté', '—', 'Urgence P1']
+      ]}
+    />
+  </section>
+);
+
+const PrescriptionsContent = () => (
+  <section>
+    <div className='hospital-console__critical'>
+      <AlertCircle aria-hidden='true' className='size-5' />
+      <strong>Interaction majeure :</strong> Héparine + AAS chez Réda Amrani — risque hémorragique (INR 3.8).
+    </div>
+    <SectionTitle icon={Pill} title='Prescriptions en cours — cliquez sur un patient' />
+    <SimpleTable
+      headers={['Patient', 'Médicament', 'Posologie', 'Prescripteur', 'Statut']}
+      rows={[
+        ['Réda Amrani', 'Héparine', '5000 UI 2×/j', 'Dr. Chaibi', 'Suspendu'],
+        ['Fatima Hadj', 'Amlodipine', '10 mg 1×/j', 'Dr. Benali', 'Active'],
+        ['Fatima Hadj', 'Metformine', '850 mg 2×/j', 'Dr. Benali', 'Active'],
+        ['Nadia Kaci', 'Noradrénaline', '0.3 µg/kg/min', 'Dr. Mansouri', 'IV continue']
+      ]}
+    />
+  </section>
+);
+
+const LaboratoryContent = () => (
+  <section>
+    <div className='hospital-console__critical'>
+      <AlertCircle aria-hidden='true' className='size-5' />
+      <strong>Valeurs critiques :</strong> Réda Amrani INR 3.8 · Nadia Kaci Lactates 3.2 · Youcef Brahimi Troponine 0.9
+    </div>
+    <SectionTitle icon={FlaskConical} title='Bilan — Fatima Hadj' suffix='OCR · 02/04/2025' />
+    <div className='hospital-console__labgrid'>
+      <div>
+        <span>HbA1c</span>
+        <strong className='text-[#c18a00]'>7.1 %</strong>
+        <em>4.0 – 5.6 %</em>
+      </div>
+      <div>
+        <span>Créatinine</span>
+        <strong className='text-primary'>78</strong>
+        <em>µmol/L · 50–110</em>
+      </div>
+    </div>
+    <div className='hospital-console__notice hospital-console__notice--yellow'>
+      IA : HbA1c en hausse — ajustement thérapeutique recommandé
+    </div>
+  </section>
+);
+
+const AppointmentsContent = () => (
+  <section>
+    <SectionTitle icon={CalendarDays} title='Cardiologie — Dr. Benali' />
+    <DataRows
+      rows={[
+        ['08:30', 'Fatima Hadj', 'Suivi HTA', 'Vu'],
+        ['10:30', 'Yasmine Haddad', 'Consultation nouvelle patiente', 'Confirmé'],
+        ['11:15', 'Youcef Brahimi', 'Avis urgent — SCA', 'P1'],
+        ['14:00', 'Karim Bouzid', 'Néphrologie — Dialyse', 'Planifié']
+      ]}
+    />
+  </section>
+);
+
+const EpidemiologyContent = () => (
+  <div className='hospital-console__twocol'>
+    <section>
+      <SectionTitle icon={BarChart3} title='Cas signalés par jour — semaine en cours' />
+      <div className='hospital-console__bars'>
+        {[4, 6, 5, 7, 8, 6, 5].map((value, index) => (
+          <div key={`${value}-${index}`}>
+            <span style={{ height: `${48 + value * 12}px` }} />
+            <em>{['L', 'M', 'M', 'J', 'V', 'S', 'D'][index]}</em>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section>
+      <SectionTitle icon={Activity} title='Tableau de surveillance' />
+      <SimpleTable
+        headers={['Maladie', '7 j', 'Tendance', 'Statut']}
+        rows={[
+          ['Grippe saisonnière', '24', '+18 %', 'Seuil proche'],
+          ['Gastro-entérite', '9', '+12 %', 'Cluster pédiatrie'],
+          ['COVID-19', '5', '—', 'Stable'],
+          ['Rougeole', '2', '↓', 'En baisse'],
+          ['Méningite', '1', '—', 'Vigilance']
+        ]}
+      />
+    </section>
+  </div>
+);
+
+const GenericModuleContent = ({ module, role }: { module: string; role: string }) => (
+  <section>
+    <SectionTitle icon={ClipboardList} title={module} suffix={String(role)} />
+    <div className='hospital-console__modulecards'>
+      <div>
+        <strong>Vue module</strong>
+        <p>Accès disponible pour ce rôle. Les données de démonstration sont prêtes pour la présentation.</p>
+      </div>
+      <div>
+        <strong>État</strong>
+        <p>Permissions appliquées depuis le rôle connecté, avec navigation clavier et focus visible.</p>
+      </div>
+      <div>
+        <strong>Prochaine action</strong>
+        <p>Ouvrir, filtrer, valider ou escalader selon le module sélectionné.</p>
+      </div>
+    </div>
+  </section>
+);
+
+const SimpleTable = ({ headers, rows }: { headers: string[]; rows: string[][] }) => (
+  <div className='hospital-console__tablewrap'>
+    <table className='hospital-console__table'>
+      <thead>
+        <tr>
+          {headers.map((header) => (
+            <th key={header} scope='col'>
+              {header}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.join('-')}>
+            {row.map((cell, index) => (
+              <td key={`${cell}-${index}`}>{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   </div>
 );
 
