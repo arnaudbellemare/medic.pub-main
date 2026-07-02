@@ -36,7 +36,19 @@ import { Logo } from '@repo/ui/components/logo';
 import { H4 } from '@repo/ui/components/typography';
 import { useIsMobile } from '@repo/ui/hooks/use-is-mobile';
 import { cn } from '@repo/ui/lib/utils';
-import { PanelLeftClose, PanelLeftOpen, ShieldCheck, Watch } from 'lucide-react';
+import {
+  Activity,
+  CalendarClock,
+  ClipboardList,
+  FileStack,
+  PanelLeftClose,
+  PanelLeftOpen,
+  RadioTower,
+  ShieldCheck,
+  Sparkles,
+  Stethoscope,
+  Watch
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
@@ -143,6 +155,23 @@ export const Sidebar = () => {
               ) : (
                 <PresentationChartLineIconOutline className='text-primary h-5 w-5' />
               )
+          },
+          {
+            name: 'Operations',
+            href: '/operations',
+            hidden:
+              !isMemberReady ||
+              isPatientRole ||
+              !currentMember?.clinicRole ||
+              !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN', 'RECEPTIONIST'].includes(
+                currentMember.clinicRole
+              ),
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <ComputerDesktopIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <ComputerDesktopIconOutline className='text-primary h-5 w-5' />
+              )
           }
         ]
       },
@@ -177,6 +206,42 @@ export const Sidebar = () => {
               )
           },
           {
+            name: 'Consultations',
+            href: '/medical-data/consultations',
+            hidden: !isMemberReady || isPatientRole || currentMember?.diagnosisAccessLevel === 'NONE',
+            icon: () => <Stethoscope className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Appointments',
+            href: '/medical-data/appointments',
+            hidden: !isMemberReady || isPatientRole || currentMember?.appointmentAccessLevel === 'NONE',
+            icon: () => <CalendarClock className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Specialty forms',
+            href: '/medical-data/specialty-forms',
+            hidden: !isMemberReady || isPatientRole || currentMember?.diagnosisAccessLevel === 'NONE',
+            icon: () => <ClipboardList className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Device imports',
+            href: '/medical-data/device-imports',
+            hidden: !isMemberReady || isPatientRole || currentMember?.profileAccessLevel === 'NONE',
+            icon: () => <RadioTower className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Timeline',
+            href: '/medical-data/timeline',
+            hidden: !isMemberReady || isPatientRole || currentMember?.profileAccessLevel === 'NONE',
+            icon: () => <FileStack className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Patient signals',
+            href: '/medical-data/wearables',
+            hidden: !isMemberReady || isPatientRole || currentMember?.profileAccessLevel === 'NONE',
+            icon: () => <Activity className='text-primary h-5 w-5' />
+          },
+          {
             name: 'Patient portal',
             href: '/portal',
             hidden: !isMemberReady || currentMember?.profileAccessLevel === 'NONE',
@@ -192,6 +257,12 @@ export const Sidebar = () => {
             href: '/portal/wearables',
             hidden: !isPatientRole || currentMember?.profileAccessLevel === 'NONE',
             icon: () => <Watch className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'AI activity',
+            href: '/portal/ai-activity',
+            hidden: !isPatientRole || currentMember?.profileAccessLevel === 'NONE',
+            icon: () => <Sparkles className='text-primary h-5 w-5' />
           },
           {
             name: 'Security & privacy',

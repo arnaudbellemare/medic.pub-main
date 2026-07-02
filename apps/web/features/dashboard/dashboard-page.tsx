@@ -32,6 +32,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Sparkles,
   Smartphone,
   Stethoscope,
   Users,
@@ -150,6 +151,12 @@ export const DashboardPage = () => {
     currentMember?.clinicRole &&
       ['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(currentMember.clinicRole)
   );
+  const canUseOperations = Boolean(
+    currentMember?.clinicRole &&
+      ['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN', 'RECEPTIONIST'].includes(
+        currentMember.clinicRole
+      )
+  );
 
   const modules: RouteCard[] = [
         {
@@ -193,6 +200,16 @@ export const DashboardPage = () => {
           hidden: !canUseSurveillance
         },
         {
+          key: 'operations',
+          title: 'Operations command center',
+          detail: 'Admissions, beds, emergency triage, OR readiness, discharge tasks, and quality incidents.',
+          href: '/operations',
+          icon: Activity,
+          badge: 'Patient flow',
+          roles: staffDashboardRoles,
+          hidden: !canUseOperations
+        },
+        {
           key: 'profiles',
           title: 'Patient profiles',
           detail: 'Select the active patient, edit identity, and continue to the same care context.',
@@ -233,6 +250,26 @@ export const DashboardPage = () => {
           badge: 'Clinical workflow',
           roles: clinicalDashboardRoles,
           hidden: currentMember?.diagnosisAccessLevel === 'NONE'
+        },
+        {
+          key: 'specialty-forms',
+          title: 'Specialty forms',
+          detail: 'Guided cardiology, dialysis, ophthalmology, and critical-care session packs with required fields.',
+          href: '/medical-data/specialty-forms',
+          icon: ClipboardList,
+          badge: 'Structured care',
+          roles: clinicalDashboardRoles,
+          hidden: currentMember?.diagnosisAccessLevel === 'NONE'
+        },
+        {
+          key: 'care-team',
+          title: 'Care team',
+          detail: `${doctors.length} clinician${doctors.length === 1 ? '' : 's'} available for profile care coordination.`,
+          href: '/medical-data/doctors',
+          icon: Users,
+          badge: 'Team',
+          roles: clinicalDashboardRoles,
+          hidden: currentMember?.doctorAccessLevel === 'NONE'
         },
         {
           key: 'device-imports',
@@ -307,6 +344,26 @@ export const DashboardPage = () => {
           hidden: currentMember?.historyAccessLevel === 'NONE'
         },
         {
+          key: 'ai-activity',
+          title: 'AI activity',
+          detail: 'Patient-visible transparency log for AI suggestions, evidence use, and professional review.',
+          href: '/portal/ai-activity',
+          icon: Sparkles,
+          badge: 'Transparency',
+          roles: allDashboardRoles,
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'security-privacy',
+          title: 'Security & privacy',
+          detail: 'Access controls, audit events, file protections, wearable consent, and production checks.',
+          href: '/portal/security',
+          icon: ShieldCheck,
+          badge: 'Trust center',
+          roles: allDashboardRoles,
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
           key: 'settings',
           title: 'Settings',
           detail: 'Profile settings, account configuration, and security preferences.',
@@ -340,6 +397,14 @@ export const DashboardPage = () => {
 
   const workItems = modules.slice(0, viewMode === 'mobile' ? 6 : 4);
   const isRolePreview = activeRole !== loggedRole;
+  const accessRows = [
+    { label: 'Documents', value: currentMember?.documentAccessLevel ?? 'NONE' },
+    { label: 'Appointments', value: currentMember?.appointmentAccessLevel ?? 'NONE' },
+    { label: 'Clinical data', value: currentMember?.diagnosisAccessLevel ?? 'NONE' },
+    { label: 'Care team', value: currentMember?.doctorAccessLevel ?? 'NONE' },
+    { label: 'Members', value: currentMember?.memberAccessLevel ?? 'NONE' },
+    { label: 'History', value: currentMember?.historyAccessLevel ?? 'NONE' }
+  ];
 
   return (
     <main className='medic-dashboard flex w-full flex-col gap-6'>
@@ -463,17 +528,28 @@ export const DashboardPage = () => {
             <div className='medic-dashboard-demo-card rounded-lg border border-border bg-card p-4 shadow-sm'>
               <div className='flex items-center gap-2'>
                 <ShieldCheck aria-hidden='true' className='size-5 text-primary' />
-                <h2 className='text-lg font-semibold tracking-tight'>Demo path</h2>
+                <h2 className='text-lg font-semibold tracking-tight'>Access map</h2>
               </div>
               <p className='mt-1 text-sm text-pretty text-muted-foreground'>
-                Real routes for testing the app flow: profile, documents, inbox, timeline, and portal transparency.
+                Signed-in member access decides which sidebar items and dashboard cards appear. Role preview only changes the
+                module lens.
               </p>
+              <div className='mt-4 grid grid-cols-2 gap-2'>
+                {accessRows.map((row) => (
+                  <div key={row.label} className='rounded-lg border border-border bg-muted/20 px-3 py-2 text-sm'>
+                    <div className='truncate text-xs font-medium text-muted-foreground'>{row.label}</div>
+                    <div className='mt-1 font-semibold'>{row.value.replaceAll('_', ' ').toLowerCase()}</div>
+                  </div>
+                ))}
+              </div>
               <div className='mt-5 space-y-3 text-sm'>
                 {[
                   modules.find((item) => item.key === 'profiles'),
                   modules.find((item) => item.key === 'documents'),
                   modules.find((item) => item.key === 'clinical-inbox'),
-                  modules.find((item) => item.key === 'timeline') ?? modules.find((item) => item.key === 'patient-portal')
+                  modules.find((item) => item.key === 'operations') ??
+                    modules.find((item) => item.key === 'timeline') ??
+                    modules.find((item) => item.key === 'patient-portal')
                 ]
                   .filter((item): item is RouteCard => Boolean(item))
                   .map((item) => (
