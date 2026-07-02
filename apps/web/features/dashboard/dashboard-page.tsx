@@ -146,6 +146,10 @@ export const DashboardPage = () => {
     currentMember?.diagnosisAccessLevel !== 'NONE' ||
     currentMember?.appointmentAccessLevel !== 'NONE' ||
     currentMember?.profileAccessLevel !== 'NONE';
+  const canUseSurveillance = Boolean(
+    currentMember?.clinicRole &&
+      ['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(currentMember.clinicRole)
+  );
 
   const modules: RouteCard[] = [
         {
@@ -177,6 +181,16 @@ export const DashboardPage = () => {
           badge: 'Work queue',
           roles: staffDashboardRoles,
           hidden: !canUseClinicalInbox
+        },
+        {
+          key: 'surveillance',
+          title: 'Epidemiology surveillance',
+          detail: '41 reported cases, 2 rising pathologies, 1 threshold approaching, and 12 automatic declarations.',
+          href: '/surveillance',
+          icon: BarChart3,
+          badge: 'Public health',
+          roles: staffDashboardRoles,
+          hidden: !canUseSurveillance
         },
         {
           key: 'profiles',

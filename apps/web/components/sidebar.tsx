@@ -126,6 +126,23 @@ export const Sidebar = () => {
               ) : (
                 <InboxStackIconOutline className='text-primary h-5 w-5' />
               )
+          },
+          {
+            name: 'Surveillance',
+            href: '/surveillance',
+            hidden:
+              !isMemberReady ||
+              isPatientRole ||
+              !currentMember?.clinicRole ||
+              !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(
+                currentMember.clinicRole
+              ),
+            icon: (isActive: boolean) =>
+              isActive ? (
+                <PresentationChartLineIconSolid className='text-primary h-5 w-5' />
+              ) : (
+                <PresentationChartLineIconOutline className='text-primary h-5 w-5' />
+              )
           }
         ]
       },
