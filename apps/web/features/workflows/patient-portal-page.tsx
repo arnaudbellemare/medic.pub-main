@@ -15,6 +15,7 @@ import { H2 } from '@repo/ui/components/typography';
 import { cn } from '@repo/ui/lib/utils';
 import { format } from 'date-fns';
 import {
+  Bell,
   Calendar,
   CheckCircle2,
   FileText,
@@ -186,6 +187,8 @@ export const PatientPortalPage = () => {
           </Button>
         </div>
       </div>
+
+      <PatientHomeSnapshot patientName={patientName} />
 
       <MedicPanel className='overflow-hidden'>
         <div className='grid lg:grid-cols-[220px_minmax(0,1fr)_320px]'>
@@ -461,6 +464,133 @@ const PortalSection = ({
     </SectionRows>
   );
 };
+
+const PatientHomeSnapshot = ({ patientName }: { patientName: string }) => {
+  const quickTiles = [
+    { label: 'My record', detail: 'Profile and history', href: '/portal', icon: UserRound },
+    { label: 'Appointments', detail: 'Next visit confirmed', href: '/portal', icon: Calendar },
+    { label: 'Results', detail: 'Latest lab files', href: '/documents', icon: FileText },
+    { label: 'Prescriptions', detail: 'Medication documents', href: '/documents', icon: CheckCircle2 },
+    { label: 'Wearables', detail: 'Apple Watch shared', href: '/portal/wearables', icon: Watch },
+    { label: 'Access', detail: 'Sharing and helpers', href: '/portal/security', icon: ShieldCheck }
+  ];
+
+  return (
+    <MedicPanel className='overflow-hidden'>
+      <div className='grid gap-0 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]'>
+        <div className='border-b border-border p-4 md:p-5 lg:border-b-0 lg:border-r'>
+          <div className='flex flex-col gap-4 md:flex-row md:items-start md:justify-between'>
+            <div>
+              <div className='text-sm font-medium text-muted-foreground'>Bonjour, {patientName}</div>
+              <h2 className='mt-1 text-2xl font-semibold tracking-tight text-balance'>Your patient hub is ready</h2>
+              <p className='mt-2 max-w-2xl text-sm leading-6 text-muted-foreground'>
+                Results, appointments, wearable sharing, access controls, and patient-visible updates stay together in
+                the portal without exposing clinic operations.
+              </p>
+            </div>
+            <div className='rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm'>
+              <div className='flex items-center justify-between gap-4'>
+                <span className='text-muted-foreground'>Health score</span>
+                <Badge variant='green'>+3</Badge>
+              </div>
+              <div className='mt-2 flex items-end gap-2'>
+                <span className='text-3xl font-semibold tabular-nums'>78</span>
+                <span className='pb-1 text-sm text-muted-foreground'>/100</span>
+              </div>
+              <div className='mt-1 text-xs text-muted-foreground'>Based on Apple Watch signals and record review.</div>
+            </div>
+          </div>
+
+          <div className='mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
+            {quickTiles.map((tile) => {
+              const Icon = tile.icon;
+
+              return (
+                <Link
+                  key={tile.label}
+                  href={tile.href}
+                  className='group rounded-lg border border-border bg-card p-3 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                >
+                  <div className='flex items-start justify-between gap-3'>
+                    <span className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-primary'>
+                      <Icon aria-hidden='true' className='size-4' />
+                    </span>
+                    <span className='text-xs font-medium text-muted-foreground group-hover:text-foreground'>Open</span>
+                  </div>
+                  <div className='mt-3 text-sm font-semibold'>{tile.label}</div>
+                  <div className='mt-1 text-xs leading-5 text-muted-foreground'>{tile.detail}</div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className='grid gap-3 p-4 md:p-5'>
+          <div className='rounded-lg border border-border bg-muted/15 p-4'>
+            <div className='flex items-center justify-between gap-3'>
+              <div className='flex min-w-0 items-center gap-2'>
+                <Calendar className='size-4 shrink-0 text-primary' />
+                <div className='truncate text-sm font-semibold'>Next appointment</div>
+              </div>
+              <Badge variant='green'>Confirmed</Badge>
+            </div>
+            <div className='mt-3 text-xl font-semibold'>10:30</div>
+            <div className='mt-1 text-sm text-muted-foreground'>Dr. Benali - Cardiology · Thursday June 5</div>
+            <Button asChild size='sm' className='mt-4'>
+              <Link href='/portal'>Book appointment</Link>
+            </Button>
+          </div>
+
+          <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-1'>
+            <div className='rounded-lg border border-border bg-card p-4'>
+              <div className='flex items-center gap-2 text-sm font-semibold'>
+                <Bell className='size-4 text-primary' />
+                Notifications
+              </div>
+              <div className='mt-3 grid gap-2 text-sm text-muted-foreground'>
+                <div className='rounded-md border border-border bg-muted/20 p-2'>Blood results are available.</div>
+                <div className='rounded-md border border-border bg-muted/20 p-2'>Prescription renewed by Dr. Benali.</div>
+              </div>
+            </div>
+
+            <div className='rounded-lg border border-border bg-card p-4'>
+              <div className='flex items-center gap-2 text-sm font-semibold'>
+                <HeartPulse className='size-4 text-primary' />
+                Recent vitals
+              </div>
+              <div className='mt-3 space-y-3 text-sm'>
+                <VitalProgress label='Blood pressure' value='132/84' width='72%' tone='amber' />
+                <VitalProgress label='Blood sugar' value='1.28 g/L' width='55%' tone='primary' />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </MedicPanel>
+  );
+};
+
+const VitalProgress = ({
+  label,
+  value,
+  width,
+  tone
+}: {
+  label: string;
+  value: string;
+  width: string;
+  tone: 'amber' | 'primary';
+}) => (
+  <div>
+    <div className='flex items-center justify-between gap-3'>
+      <span className='text-muted-foreground'>{label}</span>
+      <span className={cn('font-medium', tone === 'amber' ? 'text-amber-600' : 'text-primary')}>{value}</span>
+    </div>
+    <div className='mt-2 h-2 overflow-hidden rounded-full bg-muted'>
+      <div className={cn('h-full rounded-full', tone === 'amber' ? 'bg-amber-500' : 'bg-primary')} style={{ width }} />
+    </div>
+  </div>
+);
 
 const SectionRows = ({ children, emptyLabel }: { children: React.ReactNode; emptyLabel?: string }) => {
   const rows = Array.isArray(children) ? children.filter(Boolean) : children;

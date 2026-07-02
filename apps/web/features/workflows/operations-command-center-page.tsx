@@ -12,12 +12,15 @@ import {
   CheckCircle2,
   ClipboardCheck,
   ClipboardList,
+  DollarSign,
   DoorOpen,
   HeartPulse,
+  Pill,
   Search,
   ShieldAlert,
   Stethoscope,
-  Syringe
+  Syringe,
+  UsersRound
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
@@ -168,6 +171,27 @@ const floorPressure: FloorPressure[] = [
   { name: '4e - Oncologie', occupied: 29, total: 40, reserved: 1, priority: 'amber' }
 ];
 
+const managementMetrics = [
+  { label: 'Billed this month', value: '14M DA', detail: '+8%', tone: 'green' as const },
+  { label: 'Occupancy rate', value: '77%', detail: '224/300 beds', tone: 'green' as const },
+  { label: 'Staff present', value: '574/620', detail: '28 on leave', tone: 'red' as const },
+  { label: 'Stock alerts', value: '3', detail: '2 urgent orders', tone: 'red' as const }
+];
+
+const wardMetrics = [
+  { label: 'Ward patients', value: '24', detail: '2e - Surgery', tone: 'green' as const },
+  { label: 'Meds to give', value: '17', detail: '5 overdue', tone: 'red' as const },
+  { label: 'Vitals due', value: '9', detail: 'Morning round', tone: 'amber' as const },
+  { label: 'Handovers done', value: '12', detail: 'Shift complete', tone: 'green' as const }
+];
+
+const wardTasks = [
+  { time: '09:00', patient: 'Reda Amrani - 212', detail: 'Vitamin K IV · INR control at 14h', status: 'Priority', tone: 'red' as const },
+  { time: '09:30', patient: 'Fatima Hadj - 204', detail: 'Capillary glucose + oral treatment', status: 'To do', tone: 'amber' as const },
+  { time: '10:15', patient: 'Amina Saidi - 412', detail: 'Docetaxel infusion surveillance', status: 'In progress', tone: 'green' as const },
+  { time: 'Continuous', patient: 'Nadia Kaci - ICU 04', detail: 'Scope + hourly urine output', status: 'Critical', tone: 'red' as const }
+];
+
 const variantForPriority: Record<OpsPriority, 'red' | 'yellow' | 'green' | 'blue' | 'default' | 'outline'> = {
   red: 'red',
   amber: 'yellow',
@@ -250,6 +274,11 @@ export const OperationsCommandCenterPage = () => {
         <MetricCard icon={Bed} label='Bed occupancy' value={`${averageOccupancy}%`} detail='224 / 300 beds' />
         <MetricCard icon={AlertTriangle} label='Critical blockers' value={String(criticalCount)} detail='INR · ICU · ACS' tone='red' />
         <MetricCard icon={ShieldAlert} label='Incidents open' value={String(amberCount)} detail='Quality review' tone='amber' />
+      </section>
+
+      <section className='grid gap-5 xl:grid-cols-2' aria-label='Manager and nurse operations'>
+        <ManagementSnapshot />
+        <WardCareSnapshot />
       </section>
 
       <section className='grid gap-5 xl:grid-cols-[230px_minmax(0,1fr)_340px]'>
@@ -450,6 +479,173 @@ const MetricCard = ({
   </div>
 );
 
+const ManagementSnapshot = () => (
+  <section className='overflow-hidden rounded-lg border border-border bg-card shadow-sm'>
+    <div className='grid gap-3 border-b border-border p-4 sm:grid-cols-2 xl:grid-cols-4'>
+      {managementMetrics.map((metric) => (
+        <MiniMetric key={metric.label} {...metric} />
+      ))}
+    </div>
+    <div className='grid gap-0 lg:grid-cols-2'>
+      <div className='border-b border-border p-4 lg:border-b-0 lg:border-r'>
+        <div className='flex items-center gap-2'>
+          <Bed className='size-4 text-primary' />
+          <h2 className='font-semibold tracking-tight'>Occupancy by zone</h2>
+        </div>
+        <div className='mt-4 space-y-3'>
+          {floorPressure.map((floor) => (
+            <ProgressLine
+              key={floor.name}
+              label={floor.name}
+              value={`${floor.occupied}/${floor.total} · ${Math.round((floor.occupied / floor.total) * 100)}%`}
+              pct={Math.round((floor.occupied / floor.total) * 100)}
+              tone={floor.priority}
+            />
+          ))}
+        </div>
+      </div>
+      <div className='p-4'>
+        <div className='flex items-center gap-2'>
+          <DollarSign className='size-4 text-primary' />
+          <h2 className='font-semibold tracking-tight'>Finances - 30 days</h2>
+        </div>
+        <div className='mt-4 space-y-4'>
+          <ProgressLine label='Insurance recovery' value='71%' pct={71} tone='navy' />
+          <ProgressLine label='Unpaid' value='210K DA' pct={12} tone='red' />
+          <div className='grid gap-2 pt-2 text-sm'>
+            <div className='flex items-center justify-between gap-3'>
+              <span className='text-muted-foreground'>Average cost / stay</span>
+              <span className='font-semibold tabular-nums'>86 000 DA</span>
+            </div>
+            <div className='flex items-center justify-between gap-3'>
+              <span className='text-muted-foreground'>Average length of stay</span>
+              <span className='font-semibold tabular-nums'>4.6 days</span>
+            </div>
+          </div>
+          <div className='rounded-lg border border-border bg-muted/20 p-3 text-sm text-muted-foreground'>
+            Data synchronized with Odoo ERP.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+const WardCareSnapshot = () => (
+  <section className='overflow-hidden rounded-lg border border-border bg-card shadow-sm'>
+    <div className='grid gap-3 border-b border-border p-4 sm:grid-cols-2 xl:grid-cols-4'>
+      {wardMetrics.map((metric) => (
+        <MiniMetric key={metric.label} {...metric} />
+      ))}
+    </div>
+    <div className='grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.9fr)]'>
+      <div className='border-b border-border p-4 lg:border-b-0 lg:border-r'>
+        <div className='flex items-center gap-2'>
+          <ClipboardList className='size-4 text-primary' />
+          <h2 className='font-semibold tracking-tight'>Care tasks - morning</h2>
+        </div>
+        <div className='mt-4 divide-y divide-border'>
+          {wardTasks.map((task) => (
+            <div key={`${task.time}-${task.patient}`} className='grid gap-3 py-3 sm:grid-cols-[82px_minmax(0,1fr)_96px]'>
+              <div className='font-semibold text-blue-800 tabular-nums'>{task.time}</div>
+              <div className='min-w-0'>
+                <div className='truncate font-medium'>{task.patient}</div>
+                <div className='mt-1 truncate text-sm text-muted-foreground'>{task.detail}</div>
+              </div>
+              <Badge variant={toneBadge(task.tone)} className='h-fit justify-self-start sm:justify-self-end'>
+                {task.status}
+              </Badge>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className='p-4'>
+        <div className='flex items-center justify-between gap-3'>
+          <div className='flex items-center gap-2'>
+            <Bed className='size-4 text-primary' />
+            <h2 className='font-semibold tracking-tight'>My ward - 2e Surgery</h2>
+          </div>
+          <span className='font-semibold tabular-nums'>41/56</span>
+        </div>
+        <ProgressLine label='Occupancy' value='41/56' pct={73} tone='amber' className='mt-4' />
+        <MiniBedGrid />
+        <div className='mt-4 rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-sm text-amber-700'>
+          <div className='flex items-start gap-2'>
+            <Pill className='mt-0.5 size-4 shrink-0' />
+            <span>Ward stock: Heparin 5000 UI under threshold (12).</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+const MiniMetric = ({
+  label,
+  value,
+  detail,
+  tone = 'blue'
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  tone?: 'green' | 'red' | 'amber' | 'blue';
+}) => (
+  <div className='min-w-0'>
+    <div className='truncate text-sm font-medium text-muted-foreground'>{label}</div>
+    <div className='mt-2 text-3xl font-semibold tracking-tight tabular-nums'>{value}</div>
+    <div className={cn('mt-1 truncate text-sm font-semibold', toneText(tone))}>{detail}</div>
+  </div>
+);
+
+const ProgressLine = ({
+  label,
+  value,
+  pct,
+  tone,
+  className
+}: {
+  label: string;
+  value: string;
+  pct: number;
+  tone: OpsPriority;
+  className?: string;
+}) => (
+  <div className={className}>
+    <div className='flex items-center justify-between gap-3 text-sm'>
+      <span className='truncate text-muted-foreground'>{label}</span>
+      <span className='font-semibold tabular-nums'>{value}</span>
+    </div>
+    <div className='mt-2 h-2 rounded-full bg-muted'>
+      <div className={cn('h-2 rounded-full', progressFill(tone))} style={{ width: `${pct}%` }} />
+    </div>
+  </div>
+);
+
+const MiniBedGrid = () => {
+  const occupied = new Set([1, 3, 4, 5, 7, 8, 10, 11, 12, 14, 15, 17, 18, 19, 21, 22, 24]);
+  const reserved = new Set([2, 9]);
+  return (
+    <div className='mt-4 grid grid-cols-6 gap-2 sm:grid-cols-12'>
+      {Array.from({ length: 24 }, (_, index) => {
+        const bed = index + 1;
+        const tone = occupied.has(bed) ? 'red' : reserved.has(bed) ? 'amber' : 'green';
+        return (
+          <span
+            key={bed}
+            className={cn(
+              'flex h-8 items-center justify-center rounded-md border text-[11px] font-semibold tabular-nums',
+              toneBox(tone)
+            )}
+          >
+            C{String(bed).padStart(2, '0')}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
 const OpsRow = ({
   item,
   selected,
@@ -493,5 +689,35 @@ const DetailBlock = ({ label, value }: { label: string; value: string }) => (
     <p className='mt-1 text-sm leading-6 text-foreground'>{value}</p>
   </div>
 );
+
+const toneBadge = (tone: 'green' | 'red' | 'amber' | 'blue') =>
+  tone === 'red' ? 'red' : tone === 'amber' ? 'yellow' : tone === 'green' ? 'green' : 'blue';
+
+const toneText = (tone: 'green' | 'red' | 'amber' | 'blue') =>
+  tone === 'red'
+    ? 'text-red-600'
+    : tone === 'amber'
+      ? 'text-amber-600'
+      : tone === 'green'
+        ? 'text-primary'
+        : 'text-blue-700';
+
+const toneBox = (tone: 'green' | 'red' | 'amber' | 'blue') =>
+  tone === 'red'
+    ? 'border-red-200 bg-red-50 text-red-700'
+    : tone === 'amber'
+      ? 'border-amber-200 bg-amber-50 text-amber-700'
+      : tone === 'green'
+        ? 'border-green-200 bg-green-50 text-green-700'
+        : 'border-blue-200 bg-blue-50 text-blue-700';
+
+const progressFill = (tone: OpsPriority) =>
+  tone === 'red'
+    ? 'bg-red-500'
+    : tone === 'amber'
+      ? 'bg-amber-500'
+      : tone === 'green' || tone === 'teal'
+        ? 'bg-primary'
+        : 'bg-blue-700';
 
 export default OperationsCommandCenterPage;

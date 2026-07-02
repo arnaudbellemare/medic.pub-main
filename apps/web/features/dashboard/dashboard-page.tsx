@@ -22,6 +22,7 @@ import {
   ClipboardList,
   FileText,
   FileUpIcon,
+  FlaskConical,
   HeartPulse,
   Inbox,
   Monitor,
@@ -258,6 +259,26 @@ export const DashboardPage = () => {
           href: '/medical-data/specialty-forms',
           icon: ClipboardList,
           badge: 'Structured care',
+          roles: clinicalDashboardRoles,
+          hidden: currentMember?.diagnosisAccessLevel === 'NONE'
+        },
+        {
+          key: 'laboratory',
+          title: 'Laboratory',
+          detail: 'Critical values, OCR lab panels, pending validations, and AI-assisted result review.',
+          href: '/medical-data/laboratory',
+          icon: FlaskConical,
+          badge: 'Results',
+          roles: clinicalDashboardRoles,
+          hidden: currentMember?.documentAccessLevel === 'NONE' && currentMember?.diagnosisAccessLevel === 'NONE'
+        },
+        {
+          key: 'prescriptions',
+          title: 'Prescriptions',
+          detail: 'Medication safety, active prescriptions, renewals, and pharmacy validation workflow.',
+          href: '/medical-data/prescriptions',
+          icon: Pill,
+          badge: 'Medication',
           roles: clinicalDashboardRoles,
           hidden: currentMember?.diagnosisAccessLevel === 'NONE'
         },

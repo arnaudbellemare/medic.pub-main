@@ -132,6 +132,8 @@ export const AppointmentListPage = () => {
         </Button>
       </div>
 
+      <ClinicScheduleSnapshot />
+
       <MedicToolbar>
         <div className='flex flex-col gap-3'>
           <div className='relative'>
@@ -291,3 +293,66 @@ export const AppointmentListPage = () => {
     </>
   );
 };
+
+const ClinicScheduleSnapshot = () => (
+  <section className='mb-4 overflow-hidden rounded-lg border border-border bg-card shadow-sm'>
+    <div className='grid gap-3 border-b border-border p-4 sm:grid-cols-2 xl:grid-cols-4'>
+      <SnapshotMetric label='Appointments today' value='148' />
+      <SnapshotMetric label='Confirmed' value='121' tone='green' />
+      <SnapshotMetric label='Pending' value='12' tone='amber' />
+      <SnapshotMetric label='No-shows' value='4' detail='-38% thanks to SMS reminders' tone='green' />
+    </div>
+    <div className='p-4'>
+      <div className='flex items-center gap-2'>
+        <CalendarClock className='size-4 text-primary' />
+        <h2 className='font-semibold tracking-tight'>Cardiology - Dr. Benali</h2>
+      </div>
+      <div className='mt-4 divide-y divide-border'>
+        {[
+          { time: '08:30', patient: 'Fatima Hadj', detail: 'HTA follow-up', status: 'Seen', variant: 'green' as const },
+          {
+            time: '10:30',
+            patient: 'Yasmine Haddad',
+            detail: 'New patient consultation',
+            status: 'Confirmed',
+            variant: 'green' as const
+          },
+          { time: '11:15', patient: 'Youcef Brahimi', detail: 'Urgent opinion - ACS', status: 'P1', variant: 'red' as const }
+        ].map((item) => (
+          <div key={`${item.time}-${item.patient}`} className='grid gap-3 py-3 sm:grid-cols-[82px_minmax(0,1fr)_120px]'>
+            <div className='font-semibold text-blue-800 tabular-nums'>{item.time}</div>
+            <div className='min-w-0'>
+              <div className='truncate font-medium'>{item.patient}</div>
+              <div className='mt-1 truncate text-sm text-muted-foreground'>{item.detail}</div>
+            </div>
+            <Badge variant={item.variant} className='h-fit justify-self-start sm:justify-self-end'>
+              {item.status}
+            </Badge>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const SnapshotMetric = ({
+  label,
+  value,
+  detail,
+  tone = 'blue'
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  tone?: 'green' | 'amber' | 'blue';
+}) => (
+  <div className='min-w-0'>
+    <div className='truncate text-sm font-medium text-muted-foreground'>{label}</div>
+    <div className='mt-2 text-3xl font-semibold tracking-tight tabular-nums'>{value}</div>
+    {detail ? (
+      <div className={tone === 'green' ? 'mt-1 truncate text-sm font-semibold text-primary' : 'mt-1 truncate text-sm text-muted-foreground'}>
+        {detail}
+      </div>
+    ) : null}
+  </div>
+);

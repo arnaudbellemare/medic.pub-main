@@ -41,8 +41,10 @@ import {
   CalendarClock,
   ClipboardList,
   FileStack,
+  FlaskConical,
   PanelLeftClose,
   PanelLeftOpen,
+  Pill,
   RadioTower,
   ShieldCheck,
   Sparkles,
@@ -222,6 +224,21 @@ export const Sidebar = () => {
             href: '/medical-data/specialty-forms',
             hidden: !isMemberReady || isPatientRole || currentMember?.diagnosisAccessLevel === 'NONE',
             icon: () => <ClipboardList className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Laboratory',
+            href: '/medical-data/laboratory',
+            hidden:
+              !isMemberReady ||
+              isPatientRole ||
+              (currentMember?.documentAccessLevel === 'NONE' && currentMember?.diagnosisAccessLevel === 'NONE'),
+            icon: () => <FlaskConical className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Prescriptions',
+            href: '/medical-data/prescriptions',
+            hidden: !isMemberReady || isPatientRole || currentMember?.diagnosisAccessLevel === 'NONE',
+            icon: () => <Pill className='text-primary h-5 w-5' />
           },
           {
             name: 'Device imports',

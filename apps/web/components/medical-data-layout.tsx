@@ -9,8 +9,10 @@ import {
   CalendarDays,
   ClipboardList,
   FileStack,
+  FlaskConical,
   FolderKanban,
   LayoutDashboard,
+  Pill,
   Stethoscope,
   UserRound,
   Watch
@@ -49,6 +51,18 @@ export const MedicalDataLayout = ({ children }: PropsWithChildren) => {
       label: 'Specialty forms',
       icon: ClipboardList,
       detail: 'Workflow packs'
+    },
+    {
+      href: `/medical-data/laboratory`,
+      label: 'Laboratory',
+      icon: FlaskConical,
+      detail: 'Results review'
+    },
+    {
+      href: `/medical-data/prescriptions`,
+      label: 'Prescriptions',
+      icon: Pill,
+      detail: 'Medication safety'
     },
     {
       href: `/medical-data/device-imports`,

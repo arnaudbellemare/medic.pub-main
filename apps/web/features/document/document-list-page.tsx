@@ -21,7 +21,7 @@ import { Button } from '@repo/ui/components/button';
 import { FileSystemBlock } from '@repo/ui/components/blocks/file-system-block';
 import type { FileSystemItem } from '@repo/ui/components/file-system';
 import { H3 } from '@repo/ui/components/typography';
-import { FileText, Filter } from 'lucide-react';
+import { ClipboardCheck, FileText, Filter, FlaskConical, Pill } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -327,6 +327,8 @@ export const DocumentListPage = () => {
         </div>
       </div>
 
+      <DocumentOcrSnapshot />
+
       <MedicExpandableToolbar
         className='mb-3'
         title='Document filters'
@@ -473,3 +475,40 @@ export const DocumentListPage = () => {
     </>
   );
 };
+
+const DocumentOcrSnapshot = () => (
+  <section className='mb-4 rounded-lg border border-border bg-card p-4 shadow-sm'>
+    <div className='rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm text-primary'>
+      <div className='flex items-start gap-2'>
+        <ClipboardCheck className='mt-0.5 size-4 shrink-0' />
+        <span>
+          Automatic OCR + AI reads and classifies documents as prescriptions, results, reports, or certificates, then
+          pre-fills key data for medical-team validation.
+        </span>
+      </div>
+    </div>
+    <div className='mt-5 flex items-center gap-2'>
+      <FileText className='size-4 text-primary' />
+      <h2 className='font-semibold tracking-tight'>Recent documents</h2>
+    </div>
+    <div className='mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
+      {[
+        { title: 'Pulmonology report', date: '12/05/2025', icon: ClipboardCheck },
+        { title: 'Blood panel', date: '12/05/2025', icon: FlaskConical },
+        { title: 'Prescription', date: '12/05/2025', icon: Pill },
+        { title: 'Chest X-ray', date: '05/03/2024', icon: FileText },
+        { title: 'Certificate', date: '03/02/2025', icon: FileText },
+        { title: 'Vaccination card', date: 'Imported (OCR)', icon: ClipboardCheck }
+      ].map((document) => {
+        const Icon = document.icon;
+        return (
+          <div key={document.title} className='rounded-lg border border-border bg-muted/15 p-4'>
+            <Icon className='size-5 text-primary' />
+            <div className='mt-4 font-semibold'>{document.title}</div>
+            <div className='mt-1 text-sm text-muted-foreground'>{document.date}</div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+);
