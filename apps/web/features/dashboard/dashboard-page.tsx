@@ -266,6 +266,16 @@ export const DashboardPage = () => {
           hidden: currentMember?.diagnosisAccessLevel === 'NONE'
         },
         {
+          key: 'sessions-treatments',
+          title: 'Sessions / treatments',
+          detail: 'Full guided treatment sessions with required steps, sign-off, and evidence.',
+          href: '/sessions-treatments',
+          icon: Stethoscope,
+          badge: 'Care pathway',
+          roles: dashboardRolesForDemoModule('seances'),
+          hidden: currentMember?.diagnosisAccessLevel === 'NONE'
+        },
+        {
           key: 'laboratory',
           title: 'Laboratory',
           detail: 'Critical values, OCR lab panels, pending validations, and AI-assisted result review.',
@@ -273,6 +283,16 @@ export const DashboardPage = () => {
           icon: FlaskConical,
           badge: 'Results',
           roles: dashboardRolesForDemoModule('laboratoire'),
+          hidden: currentMember?.documentAccessLevel === 'NONE' && currentMember?.diagnosisAccessLevel === 'NONE'
+        },
+        {
+          key: 'radiology-pacs',
+          title: 'Radiology / PACS',
+          detail: 'Imaging orders, PACS sync, critical report call-backs, and document handoff.',
+          href: '/radiology-pacs',
+          icon: Monitor,
+          badge: 'Imaging',
+          roles: dashboardRolesForDemoModule('radiologie'),
           hidden: currentMember?.documentAccessLevel === 'NONE' && currentMember?.diagnosisAccessLevel === 'NONE'
         },
         {
@@ -313,6 +333,16 @@ export const DashboardPage = () => {
           icon: Watch,
           badge: 'Device data',
           roles: dashboardRolesForDemoModule('vitals', true),
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'vitals-monitoring',
+          title: 'Vitals monitoring',
+          detail: 'Staff board for abnormal vitals, nurse rounds, device feeds, and escalation evidence.',
+          href: '/vitals-monitoring',
+          icon: HeartPulse,
+          badge: 'Clinical board',
+          roles: dashboardRolesForDemoModule('vitals'),
           hidden: currentMember?.profileAccessLevel === 'NONE'
         },
         {
@@ -382,6 +412,42 @@ export const DashboardPage = () => {
           badge: 'Finance',
           roles: dashboardRolesForDemoModule('facturation'),
           hidden: !currentMember?.clinicRole || !['ADMIN', 'FINANCE', 'STOCK_MANAGER', 'RECEPTIONIST'].includes(currentMember.clinicRole)
+        },
+        {
+          key: 'insurance',
+          title: 'Insurance reimbursement',
+          detail: 'Eligibility checks, claim packets, payer denials, reimbursement state, and patient balance handoff.',
+          href: '/insurance',
+          icon: ShieldCheck,
+          badge: 'Revenue cycle',
+          roles: dashboardRolesForDemoModule('assurance')
+        },
+        {
+          key: 'quality-incidents',
+          title: 'Quality / incidents',
+          detail: 'Dedicated incident governance, CAPA ownership, review board evidence, and audit readiness.',
+          href: '/quality-incidents',
+          icon: AlertTriangle,
+          badge: 'Governance',
+          roles: dashboardRolesForDemoModule('qualite')
+        },
+        {
+          key: 'audit-access-log',
+          title: 'Audit / access log',
+          detail: 'Patient-visible access events, unusual staff access review, and export audit receipts.',
+          href: '/audit-access-log',
+          icon: Activity,
+          badge: 'Trust evidence',
+          roles: dashboardRolesForDemoModule('audit', true)
+        },
+        {
+          key: 'forms-protocols',
+          title: 'Forms / protocols',
+          detail: 'Configurable protocol builder for forms, required fields, publication, and version control.',
+          href: '/forms-protocols',
+          icon: FileText,
+          badge: 'Protocol builder',
+          roles: dashboardRolesForDemoModule('formulaires')
         },
         {
           key: 'hr-payroll',

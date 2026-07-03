@@ -39,6 +39,7 @@ import { useIsMobile } from '@repo/ui/hooks/use-is-mobile';
 import { cn } from '@repo/ui/lib/utils';
 import {
   Activity,
+  AlertTriangle,
   Building,
   Building2,
   CalendarClock,
@@ -239,6 +240,18 @@ export const Sidebar = () => {
             icon: () => <ClipboardList className='text-primary h-5 w-5' />
           },
           {
+            name: 'Sessions / treatments',
+            href: '/sessions-treatments',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'seances'),
+            icon: () => <Stethoscope className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Forms / protocols',
+            href: '/forms-protocols',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'formulaires'),
+            icon: () => <ClipboardList className='text-primary h-5 w-5' />
+          },
+          {
             name: 'Laboratory',
             href: '/medical-data/laboratory',
             hidden:
@@ -246,6 +259,12 @@ export const Sidebar = () => {
               isPatientRole ||
               (currentMember?.documentAccessLevel === 'NONE' && currentMember?.diagnosisAccessLevel === 'NONE'),
             icon: () => <FlaskConical className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Radiology / PACS',
+            href: '/radiology-pacs',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'radiologie'),
+            icon: () => <RadioTower className='text-primary h-5 w-5' />
           },
           {
             name: 'Prescriptions',
@@ -296,6 +315,12 @@ export const Sidebar = () => {
             icon: () => <Activity className='text-primary h-5 w-5' />
           },
           {
+            name: 'Vitals monitoring',
+            href: '/vitals-monitoring',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'vitals'),
+            icon: () => <Activity className='text-primary h-5 w-5' />
+          },
+          {
             name: 'Patient portal',
             href: '/portal',
             hidden: !isMemberReady || currentMember?.profileAccessLevel === 'NONE',
@@ -323,6 +348,12 @@ export const Sidebar = () => {
             href: '/portal/security',
             hidden: !isPatientRole || currentMember?.profileAccessLevel === 'NONE',
             icon: () => <ShieldCheck className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Access log',
+            href: '/audit-access-log',
+            hidden: !isMemberReady || (isPatientRole ? currentMember?.profileAccessLevel === 'NONE' : !canAccessDemoModule(currentMember?.clinicRole, 'audit')),
+            icon: () => <Activity className='text-primary h-5 w-5' />
           },
           {
             name: 'Patient bills',
@@ -362,6 +393,18 @@ export const Sidebar = () => {
               ) : (
                 <PresentationChartLineIconOutline className='text-primary h-5 w-5' />
               )
+          },
+          {
+            name: 'Insurance',
+            href: '/insurance',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'assurance'),
+            icon: () => <ShieldCheck className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Quality / incidents',
+            href: '/quality-incidents',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'qualite'),
+            icon: () => <AlertTriangle className='text-primary h-5 w-5' />
           },
           {
             name: 'HR / payroll',

@@ -4,21 +4,26 @@ import { Badge, BadgeProps } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
 import { cn } from '@repo/ui/lib/utils';
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
   Bed,
   Building,
   Building2,
+  CalendarClock,
   CheckCircle2,
   ClipboardCheck,
   ClipboardList,
   CreditCard,
   Droplets,
   FileClock,
+  FileText,
   HeartPulse,
   MessageCircle,
+  Monitor,
   PackageCheck,
   PlugZap,
+  RadioTower,
   Recycle,
   Salad,
   Search,
@@ -40,6 +45,13 @@ type DepartmentModuleKey =
   | 'sterilization'
   | 'nutrition'
   | 'biomedical'
+  | 'sessions-treatments'
+  | 'radiology-pacs'
+  | 'vitals-monitoring'
+  | 'insurance'
+  | 'quality-incidents'
+  | 'audit-access-log'
+  | 'forms-protocols'
   | 'hr-payroll'
   | 'purchasing'
   | 'multi-facility'
@@ -332,6 +344,398 @@ const moduleConfigs: Record<DepartmentModuleKey, ModuleConfig> = {
     connectedRoutes: [
       { label: 'Device imports', href: '/medical-data/device-imports' },
       { label: 'Operations', href: '/operations' }
+    ]
+  },
+  'sessions-treatments': {
+    title: 'Guided sessions and treatments',
+    badge: 'Care pathway',
+    description: 'Coordinate guided treatment sessions, required clinical steps, approvals, and session evidence.',
+    icon: Stethoscope,
+    metrics: [
+      { label: 'Sessions today', value: '26', detail: '18 completed', tone: 'green' },
+      { label: 'Blocked steps', value: '4', detail: 'Needs clinician', tone: 'red' },
+      { label: 'Treatment plans', value: '12', detail: 'Active protocols', tone: 'blue' },
+      { label: 'Unsigned notes', value: '7', detail: 'Before discharge', tone: 'amber' }
+    ],
+    lanes: [
+      { id: 'planned', label: 'Planned sessions', icon: CalendarClock },
+      { id: 'treatment', label: 'Treatment steps', icon: Stethoscope },
+      { id: 'signoff', label: 'Sign-off', icon: ClipboardCheck }
+    ],
+    items: [
+      {
+        id: 'sess-dialysis',
+        lane: 'planned',
+        title: 'Dialysis session bundle',
+        detail: 'Karim Bouzid has a dialysis session ready with weight, vascular access, and heparin checks.',
+        owner: 'Nephrology',
+        status: 'Ready',
+        priority: 'blue',
+        nextAction: 'Start guided dialysis checklist and capture pre-session vitals.',
+        evidence: 'Dialysis order, dry weight, access note, medication check.'
+      },
+      {
+        id: 'sess-opht',
+        lane: 'treatment',
+        title: 'Ophthalmology injection pathway',
+        detail: 'Anti-VEGF visit is waiting for consent confirmation and lot trace.',
+        owner: 'Ophthalmology',
+        status: 'Consent',
+        priority: 'amber',
+        nextAction: 'Confirm consent, attach medication lot, and open procedure note.',
+        evidence: 'Consent status, drug lot, previous OCT, procedure checklist.'
+      },
+      {
+        id: 'sess-note',
+        lane: 'signoff',
+        title: 'Cardiology session note unsigned',
+        detail: 'Structured follow-up note is complete but still needs physician sign-off.',
+        owner: 'Cardiology',
+        status: 'Unsigned',
+        priority: 'red',
+        nextAction: 'Review changes and sign note before it is published to portal.',
+        evidence: 'Session form, medication changes, patient instructions.'
+      }
+    ],
+    connectedRoutes: [
+      { label: 'Specialty forms', href: '/medical-data/specialty-forms' },
+      { label: 'Consultations', href: '/medical-data/consultations' }
+    ]
+  },
+  'radiology-pacs': {
+    title: 'Radiology and PACS',
+    badge: 'Imaging workflow',
+    description: 'Track imaging orders, PACS study status, report validation, and document handoff.',
+    icon: Monitor,
+    metrics: [
+      { label: 'Studies today', value: '48', detail: '9 pending report', tone: 'blue' },
+      { label: 'Critical findings', value: '2', detail: 'Needs call-back', tone: 'red' },
+      { label: 'PACS sync', value: '99.4%', detail: '24h success', tone: 'green' },
+      { label: 'Missing metadata', value: '3', detail: 'Modality mapping', tone: 'amber' }
+    ],
+    lanes: [
+      { id: 'orders', label: 'Orders', icon: ClipboardList },
+      { id: 'pacs', label: 'PACS studies', icon: Monitor },
+      { id: 'reports', label: 'Reports', icon: FileText }
+    ],
+    items: [
+      {
+        id: 'rad-ct',
+        lane: 'orders',
+        title: 'Urgent CT abdomen order',
+        detail: 'Emergency patient has contrast screening complete and needs scanner slot assignment.',
+        owner: 'Radiology desk',
+        status: 'Urgent',
+        priority: 'red',
+        nextAction: 'Assign CT slot and notify emergency team.',
+        evidence: 'Order, allergy screen, creatinine result, triage note.'
+      },
+      {
+        id: 'rad-pacs',
+        lane: 'pacs',
+        title: 'MRI study metadata repair',
+        detail: 'Two MRI studies reached PACS but need modality and accession mapping before publish.',
+        owner: 'PACS admin',
+        status: 'Repair',
+        priority: 'amber',
+        nextAction: 'Map missing metadata and replay study event.',
+        evidence: 'PACS UID, accession number, failed payload, retry log.'
+      },
+      {
+        id: 'rad-report',
+        lane: 'reports',
+        title: 'Critical chest X-ray report',
+        detail: 'Radiologist flagged pneumothorax result and requires documented clinician call-back.',
+        owner: 'Radiology',
+        status: 'Critical',
+        priority: 'red',
+        nextAction: 'Record call-back and route report to clinical inbox.',
+        evidence: 'Preliminary report, call-back timestamp, clinician acknowledgement.'
+      }
+    ],
+    connectedRoutes: [
+      { label: 'Documents', href: '/documents' },
+      { label: 'Integrations', href: '/integrations' }
+    ]
+  },
+  'vitals-monitoring': {
+    title: 'Vitals monitoring',
+    badge: 'Clinical board',
+    description: 'Staff board for abnormal vitals, wearable feeds, nurse checks, and escalation evidence.',
+    icon: HeartPulse,
+    metrics: [
+      { label: 'Active feeds', value: '37', detail: '12 wearables', tone: 'green' },
+      { label: 'Escalations', value: '5', detail: '2 high risk', tone: 'red' },
+      { label: 'Due checks', value: '14', detail: 'Next hour', tone: 'amber' },
+      { label: 'Reviewed', value: '86%', detail: 'Today', tone: 'blue' }
+    ],
+    lanes: [
+      { id: 'alerts', label: 'Alerts', icon: AlertTriangle },
+      { id: 'rounds', label: 'Nurse rounds', icon: HeartPulse },
+      { id: 'devices', label: 'Device feeds', icon: RadioTower }
+    ],
+    items: [
+      {
+        id: 'vit-sepsis',
+        lane: 'alerts',
+        title: 'Sepsis watch vitals drift',
+        detail: 'ICU 04 shows rising heart rate and temperature across the last three readings.',
+        owner: 'ICU nursing',
+        status: 'Escalate',
+        priority: 'red',
+        nextAction: 'Notify clinician and attach latest vitals trend to clinical inbox.',
+        evidence: 'Vitals trend, bed assignment, last nurse note.'
+      },
+      {
+        id: 'vit-round',
+        lane: 'rounds',
+        title: 'Post-op vitals check due',
+        detail: 'Four post-op patients need 30-minute observation vitals before ward transfer.',
+        owner: 'Surgery ward',
+        status: 'Due',
+        priority: 'amber',
+        nextAction: 'Complete observation round and close transfer readiness tasks.',
+        evidence: 'Post-op protocol, vitals schedule, transfer checklist.'
+      },
+      {
+        id: 'vit-device',
+        lane: 'devices',
+        title: 'Wearable oxygen feed paused',
+        detail: 'Patient wearable stopped sending SpO2 feed after battery warning.',
+        owner: 'Remote monitoring',
+        status: 'Paused',
+        priority: 'amber',
+        nextAction: 'Ask patient to recharge device and mark feed quality issue.',
+        evidence: 'Device feed, battery state, patient message.'
+      }
+    ],
+    connectedRoutes: [
+      { label: 'Patient signals', href: '/medical-data/wearables' },
+      { label: 'Clinical inbox', href: '/clinical-inbox' }
+    ]
+  },
+  insurance: {
+    title: 'Insurance reimbursement',
+    badge: 'Revenue cycle',
+    description: 'Manage payer eligibility, claim packets, reimbursement state, denials, and patient balance handoff.',
+    icon: ShieldCheck,
+    metrics: [
+      { label: 'Claims active', value: '34', detail: '9 submitted', tone: 'blue' },
+      { label: 'Denied', value: '3', detail: 'Needs appeal', tone: 'red' },
+      { label: 'Recovered', value: '71%', detail: 'Month to date', tone: 'green' },
+      { label: 'Missing docs', value: '6', detail: 'Clinical evidence', tone: 'amber' }
+    ],
+    lanes: [
+      { id: 'eligibility', label: 'Eligibility', icon: ShieldCheck },
+      { id: 'claims', label: 'Claims', icon: CreditCard },
+      { id: 'denials', label: 'Denials', icon: AlertTriangle }
+    ],
+    items: [
+      {
+        id: 'ins-elig',
+        lane: 'eligibility',
+        title: 'Surgery eligibility confirmation',
+        detail: 'Planned procedure needs payer eligibility lock before estimate is published.',
+        owner: 'Insurance desk',
+        status: 'Verify',
+        priority: 'amber',
+        nextAction: 'Confirm payer coverage and attach eligibility response to bill.',
+        evidence: 'Payer response, procedure estimate, patient coverage profile.'
+      },
+      {
+        id: 'ins-claim',
+        lane: 'claims',
+        title: 'Dialysis claim packet',
+        detail: 'Claim is missing physician session note and latest lab evidence.',
+        owner: 'Billing / Nephrology',
+        status: 'Missing docs',
+        priority: 'red',
+        nextAction: 'Attach session note and lab panel before claim submission.',
+        evidence: 'Claim packet, session note, lab result, payer checklist.'
+      },
+      {
+        id: 'ins-denial',
+        lane: 'denials',
+        title: 'Imaging denial appeal',
+        detail: 'Payer denied MRI reimbursement due to missing prior authorization reference.',
+        owner: 'Insurance desk',
+        status: 'Appeal',
+        priority: 'red',
+        nextAction: 'Attach authorization reference and resubmit appeal.',
+        evidence: 'Denial reason, authorization reference, radiology report.'
+      }
+    ],
+    connectedRoutes: [
+      { label: 'Patient bills', href: '/portal/bills' },
+      { label: 'Billing / Odoo', href: '/billing-odoo' }
+    ]
+  },
+  'quality-incidents': {
+    title: 'Quality and incidents',
+    badge: 'Governance',
+    description: 'Dedicated governance queue for incidents, corrective actions, audits, and quality review.',
+    icon: AlertTriangle,
+    metrics: [
+      { label: 'Open incidents', value: '11', detail: '2 severe', tone: 'red' },
+      { label: 'CAPA due', value: '5', detail: 'This week', tone: 'amber' },
+      { label: 'Closed 30 days', value: '28', detail: 'Avg 4.1 days', tone: 'green' },
+      { label: 'Audit readiness', value: '92%', detail: 'Evidence complete', tone: 'blue' }
+    ],
+    lanes: [
+      { id: 'incidents', label: 'Incidents', icon: AlertTriangle },
+      { id: 'capa', label: 'CAPA', icon: ClipboardCheck },
+      { id: 'reviews', label: 'Review board', icon: ShieldCheck }
+    ],
+    items: [
+      {
+        id: 'qual-med',
+        lane: 'incidents',
+        title: 'Medication near miss',
+        detail: 'Pharmacy caught dose mismatch before administration; incident needs quality classification.',
+        owner: 'Quality / Pharmacy',
+        status: 'Classify',
+        priority: 'red',
+        nextAction: 'Classify severity, attach prescription evidence, and assign owner.',
+        evidence: 'Prescription, pharmacy validation note, medication safety checklist.'
+      },
+      {
+        id: 'qual-capa',
+        lane: 'capa',
+        title: 'Sterilization CAPA due',
+        detail: 'Autoclave failure corrective action is due for supervisor verification.',
+        owner: 'Quality / Sterilization',
+        status: 'Due',
+        priority: 'amber',
+        nextAction: 'Verify corrective action and close CAPA evidence.',
+        evidence: 'Cycle graph, CAPA record, supervisor sign-off.'
+      },
+      {
+        id: 'qual-board',
+        lane: 'reviews',
+        title: 'Monthly morbidity review',
+        detail: 'Three cases are ready for governance board review with evidence packets attached.',
+        owner: 'Clinical governance',
+        status: 'Ready',
+        priority: 'blue',
+        nextAction: 'Schedule review board and publish anonymized actions.',
+        evidence: 'Case packets, attendance list, action register.'
+      }
+    ],
+    connectedRoutes: [
+      { label: 'Operations', href: '/operations' },
+      { label: 'Surveillance', href: '/surveillance' }
+    ]
+  },
+  'audit-access-log': {
+    title: 'Audit and access log',
+    badge: 'Trust evidence',
+    description: 'Patient-visible access events and staff audit workflow for sensitive record activity.',
+    icon: Activity,
+    metrics: [
+      { label: 'Access events', value: '142', detail: 'Last 7 days', tone: 'blue' },
+      { label: 'Patient reviews', value: '6', detail: 'Shared views', tone: 'green' },
+      { label: 'Unusual access', value: '2', detail: 'Needs review', tone: 'red' },
+      { label: 'Exports', value: '9', detail: 'Audited', tone: 'amber' }
+    ],
+    lanes: [
+      { id: 'patient', label: 'Patient log', icon: Activity },
+      { id: 'staff', label: 'Staff review', icon: ShieldCheck },
+      { id: 'exports', label: 'Exports', icon: FileClock }
+    ],
+    items: [
+      {
+        id: 'audit-view',
+        lane: 'patient',
+        title: 'Patient viewed lab result',
+        detail: 'Patient opened latest lab result and shared it with family helper.',
+        owner: 'Patient portal',
+        status: 'Visible',
+        priority: 'green',
+        nextAction: 'Keep event visible in patient access log with share details.',
+        evidence: 'User identity, timestamp, document ID, share recipient.'
+      },
+      {
+        id: 'audit-unusual',
+        lane: 'staff',
+        title: 'Unusual after-hours chart access',
+        detail: 'Record was opened after-hours by a staff member outside assigned care team.',
+        owner: 'Privacy officer',
+        status: 'Review',
+        priority: 'red',
+        nextAction: 'Confirm treatment relationship or open privacy incident.',
+        evidence: 'Access event, staff role, care-team assignment, reason code.'
+      },
+      {
+        id: 'audit-export',
+        lane: 'exports',
+        title: 'Insurance export packet',
+        detail: 'Claim packet export includes documents, diagnosis, and session notes.',
+        owner: 'Billing audit',
+        status: 'Audited',
+        priority: 'amber',
+        nextAction: 'Retain export receipt and payer destination in audit trail.',
+        evidence: 'Export receipt, payer ID, included document list.'
+      }
+    ],
+    connectedRoutes: [
+      { label: 'History', href: '/history' },
+      { label: 'Security', href: '/portal/security' }
+    ]
+  },
+  'forms-protocols': {
+    title: 'Forms and protocols',
+    badge: 'Protocol builder',
+    description: 'Configure structured forms, care protocols, required fields, role access, and publication state.',
+    icon: FileText,
+    metrics: [
+      { label: 'Published forms', value: '18', detail: '6 specialties', tone: 'green' },
+      { label: 'Draft protocols', value: '5', detail: 'Needs review', tone: 'amber' },
+      { label: 'Required fields', value: '126', detail: 'Mapped', tone: 'blue' },
+      { label: 'Breaking changes', value: '1', detail: 'Admin review', tone: 'red' }
+    ],
+    lanes: [
+      { id: 'builder', label: 'Builder', icon: FileText },
+      { id: 'protocols', label: 'Protocols', icon: ClipboardList },
+      { id: 'publish', label: 'Publication', icon: ShieldCheck }
+    ],
+    items: [
+      {
+        id: 'form-dialysis',
+        lane: 'builder',
+        title: 'Dialysis session form version',
+        detail: 'New vascular access field is ready but requires mapping to session summary.',
+        owner: 'Clinical admin',
+        status: 'Draft',
+        priority: 'amber',
+        nextAction: 'Map field to summary output and test guided session.',
+        evidence: 'Form version, field schema, test patient output.'
+      },
+      {
+        id: 'form-sepsis',
+        lane: 'protocols',
+        title: 'Sepsis triage protocol',
+        detail: 'Protocol rule set is approved clinically and waiting for admin publication.',
+        owner: 'Clinical governance',
+        status: 'Approved',
+        priority: 'green',
+        nextAction: 'Publish protocol to emergency and inpatient departments.',
+        evidence: 'Approval record, rule set, impacted units.'
+      },
+      {
+        id: 'form-breaking',
+        lane: 'publish',
+        title: 'Ophthalmology breaking change',
+        detail: 'Removing old retinal field would affect two existing reports and needs migration approval.',
+        owner: 'System admin',
+        status: 'Review',
+        priority: 'red',
+        nextAction: 'Approve migration or keep deprecated field hidden from new sessions.',
+        evidence: 'Schema diff, impacted reports, migration preview.'
+      }
+    ],
+    connectedRoutes: [
+      { label: 'Specialty forms', href: '/medical-data/specialty-forms' },
+      { label: 'Facility setup', href: '/facility-setup' }
     ]
   },
   'hr-payroll': {
