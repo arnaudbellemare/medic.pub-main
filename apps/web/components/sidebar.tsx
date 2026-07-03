@@ -4,6 +4,7 @@ import { useCurrentProfile } from '../features/profile/use-current-profile';
 import { GlobalSearch } from './global-search';
 import { useCurrentUser } from '@/features/auth/use-current-user';
 import { useCurrentMember } from '@/features/member/use-current-member';
+import { canAccessDemoModule } from '@/features/workflows/demo-role-matrix';
 import { getActiveDemoMember, isDemoSessionActive } from '@/lib/demo-auth';
 import { useI18n } from '@/locales/client';
 import {
@@ -38,18 +39,30 @@ import { useIsMobile } from '@repo/ui/hooks/use-is-mobile';
 import { cn } from '@repo/ui/lib/utils';
 import {
   Activity,
+  Building,
+  Building2,
   CalendarClock,
   ClipboardList,
+  CreditCard,
+  Droplets,
   FileStack,
   FlaskConical,
+  MessageCircle,
   PanelLeftClose,
   PanelLeftOpen,
   Pill,
+  PlugZap,
   RadioTower,
+  Recycle,
+  Salad,
+  Search,
   ShieldCheck,
+  ShoppingCart,
   Sparkles,
   Stethoscope,
-  Watch
+  UserCog,
+  Watch,
+  Wrench
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -241,6 +254,30 @@ export const Sidebar = () => {
             icon: () => <Pill className='text-primary h-5 w-5' />
           },
           {
+            name: 'Blood bank',
+            href: '/blood-bank',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'sang'),
+            icon: () => <Droplets className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Sterilization',
+            href: '/sterilization',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'sterilisation'),
+            icon: () => <Recycle className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Nutrition / meals',
+            href: '/nutrition',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'nutrition'),
+            icon: () => <Salad className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Biomedical',
+            href: '/biomedical',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'biomedical'),
+            icon: () => <Wrench className='text-primary h-5 w-5' />
+          },
+          {
             name: 'Device imports',
             href: '/medical-data/device-imports',
             hidden: !isMemberReady || isPatientRole || currentMember?.profileAccessLevel === 'NONE',
@@ -288,13 +325,25 @@ export const Sidebar = () => {
             icon: () => <ShieldCheck className='text-primary h-5 w-5' />
           },
           {
+            name: 'Patient bills',
+            href: '/portal/bills',
+            hidden: !isMemberReady || currentMember?.profileAccessLevel === 'NONE',
+            icon: () => <CreditCard className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Messages',
+            href: '/portal/messages',
+            hidden: !isMemberReady || currentMember?.profileAccessLevel === 'NONE',
+            icon: () => <MessageCircle className='text-primary h-5 w-5' />
+          },
+          {
             name: 'Stock / pharmacy',
             href: '/stock-pharmacy',
             hidden:
-              !currentMember?.clinicRole ||
-              !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(
-                currentMember.clinicRole
-              ),
+              !isMemberReady ||
+              isPatientRole ||
+              (!canAccessDemoModule(currentMember?.clinicRole, 'pharmacie') &&
+                !canAccessDemoModule(currentMember?.clinicRole, 'inventaire')),
             icon: (isActive: boolean) =>
               isActive ? (
                 <ShoppingBagIconSolid className='text-primary h-5 w-5' />
@@ -306,13 +355,43 @@ export const Sidebar = () => {
             name: 'Billing / Odoo',
             href: '/billing-odoo',
             hidden:
-              !currentMember?.clinicRole || !['ADMIN', 'FINANCE'].includes(currentMember.clinicRole),
+              !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'facturation'),
             icon: (isActive: boolean) =>
               isActive ? (
                 <PresentationChartLineIconSolid className='text-primary h-5 w-5' />
               ) : (
                 <PresentationChartLineIconOutline className='text-primary h-5 w-5' />
               )
+          },
+          {
+            name: 'HR / payroll',
+            href: '/hr-payroll',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'rh'),
+            icon: () => <UserCog className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Purchasing',
+            href: '/purchasing',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'achats'),
+            icon: () => <ShoppingCart className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Multi-facility',
+            href: '/multi-facility',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'multisite'),
+            icon: () => <Building2 className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Integrations',
+            href: '/integrations',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'integrations'),
+            icon: () => <PlugZap className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Facility setup',
+            href: '/facility-setup',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'etablissement'),
+            icon: () => <Building className='text-primary h-5 w-5' />
           }
         ]
       },
@@ -386,11 +465,12 @@ export const Sidebar = () => {
     return sections;
   }, [homeHref, isPatientRole, isMemberReady, userQuery.data?.role, currentMember, t]);
 
+  const normalizedPathname = pathname.includes('/fr/') ? pathname.replace('/fr/', '/') : pathname;
+
   // Logique pour déterminer l'élément actuel avec la même approche que dans tabs.tsx
   const currentMenuItem = useMemo(() => {
     const allItems = menuSections.flatMap((section) => section.items);
-    const fullPathName = pathname.includes('/fr/') ? pathname.replace('/fr/', '/') : pathname;
-    const matchingItems = allItems.filter(({ href }) => fullPathName.startsWith(href));
+    const matchingItems = allItems.filter(({ href }) => normalizedPathname.startsWith(href));
 
     if (matchingItems.length === 1) {
       return matchingItems[0];
@@ -401,7 +481,61 @@ export const Sidebar = () => {
     }
 
     return allItems[0]; // Par défaut, retourne le premier élément
-  }, [menuSections, pathname]);
+  }, [menuSections, normalizedPathname]);
+
+  const mobilePrimaryTabs = isPatientRole
+    ? [
+        {
+          name: 'Home',
+          href: '/portal',
+          icon: <HomeIconOutline aria-hidden='true' className='h-5 w-5' />
+        },
+        {
+          name: 'RDV',
+          href: '/medical-data/appointments',
+          icon: <CalendarClock aria-hidden='true' className='h-5 w-5' />
+        },
+        {
+          name: 'Results',
+          href: '/documents',
+          icon: <DocumentTextIconOutline aria-hidden='true' className='h-5 w-5' />
+        },
+        {
+          name: 'Messages',
+          href: '/portal/messages',
+          icon: <MessageCircle aria-hidden='true' className='h-5 w-5' />
+        }
+      ]
+    : [
+        {
+          name: 'Home',
+          href: '/dashboard',
+          icon: <HomeIconOutline aria-hidden='true' className='h-5 w-5' />
+        },
+        {
+          name: 'Patients',
+          href: '/profiles',
+          icon: <UserGroupIconOutline aria-hidden='true' className='h-5 w-5' />
+        },
+        {
+          name: 'Agenda',
+          href: '/medical-data/appointments',
+          icon: <CalendarClock aria-hidden='true' className='h-5 w-5' />
+        },
+        {
+          name: 'Alerts',
+          href: '/clinical-inbox',
+          icon: <InboxStackIconOutline aria-hidden='true' className='h-5 w-5' />
+        }
+      ];
+
+  const isMobileTabActive = (href: string) => {
+    if (href === '/dashboard' || href === '/portal') {
+      return normalizedPathname === href;
+    }
+
+    return normalizedPathname.startsWith(href);
+  };
 
   const renderSidebarContent = () => (
     <div className='flex w-full flex-col gap-6'>
@@ -510,7 +644,7 @@ export const Sidebar = () => {
               </div>
             </div>
 
-            <div className='flex flex-grow flex-col justify-between'>
+            <div className='flex min-h-0 flex-grow flex-col justify-between overflow-y-auto pb-4'>
               {renderSidebarContent()}
               <div className='mt-auto w-full'>
                 <ProfileNavigation />
@@ -518,6 +652,45 @@ export const Sidebar = () => {
             </div>
           </div>
         )}
+        <nav
+          aria-label='Primary mobile navigation'
+          className='fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2 shadow-[0_-12px_28px_rgba(15,23,42,0.08)] backdrop-blur md:hidden'
+        >
+          <div className='mx-auto grid max-w-lg grid-cols-5 gap-1'>
+            {mobilePrimaryTabs.map((tab) => {
+              const isActive = isMobileTabActive(tab.href);
+
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'flex min-w-0 flex-col items-center justify-center rounded-md px-1 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                    isActive && 'bg-primary/10 text-primary'
+                  )}
+                >
+                  <span className='flex size-7 items-center justify-center'>{tab.icon}</span>
+                  <span className='mt-0.5 max-w-full truncate'>{tab.name}</span>
+                </Link>
+              );
+            })}
+
+            <button
+              type='button'
+              aria-label='Open module search hub'
+              aria-controls='mobile-sidebar-menu'
+              aria-expanded={isMobileMenuOpen}
+              onClick={() => setIsMobileMenuOpen(true)}
+              className='flex min-w-0 flex-col items-center justify-center rounded-md px-1 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring'
+            >
+              <span className='flex size-7 items-center justify-center'>
+                <Search aria-hidden='true' className='h-5 w-5' />
+              </span>
+              <span className='mt-0.5 max-w-full truncate'>Hub</span>
+            </button>
+          </div>
+        </nav>
         <div className='block h-16 w-full md:hidden'></div> {/* Spacer to prevent content from going under header */}
       </>
     );

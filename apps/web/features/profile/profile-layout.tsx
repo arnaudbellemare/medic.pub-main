@@ -65,7 +65,9 @@ export const ProfileLayout = ({ children }: PropsWithChildren) => {
             <LoadingSpinner />
           </div>
         ) : (
-          <div className={cn('mx-auto w-full max-w-[1720px] px-4 py-7 md:px-6')}>{children}</div>
+          <div className={cn('mx-auto w-full max-w-[1720px] px-4 pb-28 pt-7 md:px-6 md:pb-7')}>
+            {children}
+          </div>
         )}
       </div>
     </div>

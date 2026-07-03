@@ -4,6 +4,7 @@ import { useAppointments } from '../appointment/use-appointments';
 import { useDoctors } from '../doctor/use-doctors';
 import { useDocuments } from '../document/use-documents';
 import { useCurrentMember } from '../member/use-current-member';
+import { dashboardRoleFromClinicRole, dashboardRolesForDemoModule, MedicDashboardRole } from '../workflows/demo-role-matrix';
 import { useProfileDiagnoses } from '../profile-diagnosis/use-profile-diagnoses';
 import { MedicStatusBadge } from '@/components/medic-design-system';
 import { useCurrentProfile } from '@/features/profile/use-current-profile';
@@ -20,30 +21,41 @@ import {
   BarChart3,
   Calendar,
   ClipboardList,
+  CreditCard,
+  Droplets,
   FileText,
   FileUpIcon,
   FlaskConical,
   HeartPulse,
   Inbox,
+  MessageCircle,
   Monitor,
   PackageSearch,
   Pill,
+  PlugZap,
   RadioTower,
+  Recycle,
   ReceiptText,
+  Salad,
   Search,
   Settings,
   ShieldCheck,
+  ShoppingCart,
   Sparkles,
   Smartphone,
   Stethoscope,
   Users,
-  Watch
+  UserCog,
+  Watch,
+  Wrench,
+  Building2,
+  Building
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-type DashboardRole = 'PATIENT' | 'DOCTOR' | 'NURSE' | 'MANAGER' | 'ADMIN';
+type DashboardRole = MedicDashboardRole;
 type ViewMode = 'desktop' | 'mobile';
 
 type RouteCard = {
@@ -57,30 +69,21 @@ type RouteCard = {
   hidden?: boolean;
 };
 
-const allDashboardRoles: DashboardRole[] = ['PATIENT', 'DOCTOR', 'NURSE', 'MANAGER', 'ADMIN'];
-const clinicalDashboardRoles: DashboardRole[] = ['DOCTOR', 'NURSE', 'ADMIN'];
-const staffDashboardRoles: DashboardRole[] = ['DOCTOR', 'NURSE', 'MANAGER', 'ADMIN'];
-const operationsDashboardRoles: DashboardRole[] = ['MANAGER', 'ADMIN'];
-const patientOperationsDashboardRoles: DashboardRole[] = ['PATIENT', 'MANAGER', 'ADMIN'];
-const patientDeviceDashboardRoles: DashboardRole[] = ['PATIENT', 'DOCTOR', 'NURSE', 'ADMIN'];
+const allDashboardRoles: DashboardRole[] = ['PATIENT', 'MEDECIN', 'INFIRMIER', 'GESTIONNAIRE', 'ADMIN'];
+const clinicalDashboardRoles: DashboardRole[] = ['MEDECIN', 'INFIRMIER', 'ADMIN'];
+const staffDashboardRoles: DashboardRole[] = ['MEDECIN', 'INFIRMIER', 'GESTIONNAIRE', 'ADMIN'];
+const operationsDashboardRoles: DashboardRole[] = ['GESTIONNAIRE', 'ADMIN'];
+const patientOperationsDashboardRoles: DashboardRole[] = ['PATIENT', 'GESTIONNAIRE', 'ADMIN'];
+const patientDeviceDashboardRoles: DashboardRole[] = ['PATIENT', 'MEDECIN', 'INFIRMIER', 'ADMIN'];
 const adminDashboardRoles: DashboardRole[] = ['ADMIN'];
 
 const roleOptions: Array<{ id: DashboardRole; label: string; icon: LucideIcon }> = [
   { id: 'PATIENT', label: 'Patient', icon: Users },
-  { id: 'DOCTOR', label: 'Doctor', icon: Stethoscope },
-  { id: 'NURSE', label: 'Nurse', icon: HeartPulse },
-  { id: 'MANAGER', label: 'Manager', icon: BarChart3 },
+  { id: 'MEDECIN', label: 'Medecin', icon: Stethoscope },
+  { id: 'INFIRMIER', label: 'Infirmier', icon: HeartPulse },
+  { id: 'GESTIONNAIRE', label: 'Gestionnaire', icon: BarChart3 },
   { id: 'ADMIN', label: 'Admin', icon: ShieldCheck }
 ];
-
-const roleFromClinicRole = (clinicRole?: string | null): DashboardRole => {
-  if (clinicRole === 'PATIENT') return 'PATIENT';
-  if (clinicRole === 'DOCTOR') return 'DOCTOR';
-  if (clinicRole === 'NURSE') return 'NURSE';
-  if (clinicRole === 'ADMIN' || clinicRole === 'TECHNICIAN') return 'ADMIN';
-  if (clinicRole === 'FINANCE' || clinicRole === 'STOCK_MANAGER' || clinicRole === 'RECEPTIONIST') return 'MANAGER';
-  return 'DOCTOR';
-};
 
 const formatDate = (value?: string | Date | null) => {
   if (!value) return '-';
@@ -96,7 +99,7 @@ export const DashboardPage = () => {
   const diagnosesQuery = useProfileDiagnoses();
   const doctorsQuery = useDoctors();
   const currentMemberQuery = useCurrentMember();
-  const loggedRole = roleFromClinicRole(currentMemberQuery.data?.clinicRole);
+  const loggedRole = dashboardRoleFromClinicRole(currentMemberQuery.data?.clinicRole);
   const [activeRole, setActiveRole] = useState<DashboardRole>(loggedRole);
   const [viewMode, setViewMode] = useState<ViewMode>('desktop');
 
@@ -239,7 +242,7 @@ export const DashboardPage = () => {
           href: activeRole === 'PATIENT' ? '/portal' : '/medical-data/appointments',
           icon: Calendar,
           badge: 'Scheduling',
-          roles: allDashboardRoles,
+          roles: dashboardRolesForDemoModule('rdv', true),
           hidden: activeRole !== 'PATIENT' && currentMember?.appointmentAccessLevel === 'NONE'
         },
         {
@@ -249,7 +252,7 @@ export const DashboardPage = () => {
           href: '/medical-data/consultations',
           icon: ClipboardList,
           badge: 'Clinical workflow',
-          roles: clinicalDashboardRoles,
+          roles: dashboardRolesForDemoModule('consultations'),
           hidden: currentMember?.diagnosisAccessLevel === 'NONE'
         },
         {
@@ -259,7 +262,7 @@ export const DashboardPage = () => {
           href: '/medical-data/specialty-forms',
           icon: ClipboardList,
           badge: 'Structured care',
-          roles: clinicalDashboardRoles,
+          roles: dashboardRolesForDemoModule('seances'),
           hidden: currentMember?.diagnosisAccessLevel === 'NONE'
         },
         {
@@ -269,7 +272,7 @@ export const DashboardPage = () => {
           href: '/medical-data/laboratory',
           icon: FlaskConical,
           badge: 'Results',
-          roles: clinicalDashboardRoles,
+          roles: dashboardRolesForDemoModule('laboratoire'),
           hidden: currentMember?.documentAccessLevel === 'NONE' && currentMember?.diagnosisAccessLevel === 'NONE'
         },
         {
@@ -279,7 +282,7 @@ export const DashboardPage = () => {
           href: '/medical-data/prescriptions',
           icon: Pill,
           badge: 'Medication',
-          roles: clinicalDashboardRoles,
+          roles: dashboardRolesForDemoModule('prescriptions'),
           hidden: currentMember?.diagnosisAccessLevel === 'NONE'
         },
         {
@@ -309,7 +312,7 @@ export const DashboardPage = () => {
           href: activeRole === 'PATIENT' ? '/portal/wearables' : '/medical-data/wearables',
           icon: Watch,
           badge: 'Device data',
-          roles: patientDeviceDashboardRoles,
+          roles: dashboardRolesForDemoModule('vitals', true),
           hidden: currentMember?.profileAccessLevel === 'NONE'
         },
         {
@@ -329,10 +332,46 @@ export const DashboardPage = () => {
           href: '/stock-pharmacy',
           icon: PackageSearch,
           badge: 'Operations',
-          roles: staffDashboardRoles,
+          roles: Array.from(new Set([...dashboardRolesForDemoModule('pharmacie'), ...dashboardRolesForDemoModule('inventaire')])),
           hidden:
             !currentMember?.clinicRole ||
             !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(currentMember.clinicRole)
+        },
+        {
+          key: 'blood-bank',
+          title: 'Blood bank',
+          detail: 'Blood requests, compatibility checks, FEFO inventory, and transfusion evidence.',
+          href: '/blood-bank',
+          icon: Droplets,
+          badge: 'Blood products',
+          roles: dashboardRolesForDemoModule('sang')
+        },
+        {
+          key: 'sterilization',
+          title: 'Sterilization',
+          detail: 'Autoclave cycles, instrument set traceability, OR readiness, and release checks.',
+          href: '/sterilization',
+          icon: Recycle,
+          badge: 'Traceability',
+          roles: dashboardRolesForDemoModule('sterilisation')
+        },
+        {
+          key: 'nutrition',
+          title: 'Nutrition / meals',
+          detail: 'Diet orders, allergy checks, renal meals, tray delivery, and patient safety flags.',
+          href: '/nutrition',
+          icon: Salad,
+          badge: 'Meals',
+          roles: dashboardRolesForDemoModule('nutrition')
+        },
+        {
+          key: 'biomedical',
+          title: 'Biomedical equipment',
+          detail: 'Device tickets, preventive maintenance, replacement equipment, and uptime evidence.',
+          href: '/biomedical',
+          icon: Wrench,
+          badge: 'Maintenance',
+          roles: dashboardRolesForDemoModule('biomedical')
         },
         {
           key: 'billing',
@@ -341,8 +380,53 @@ export const DashboardPage = () => {
           href: '/billing-odoo',
           icon: ReceiptText,
           badge: 'Finance',
-          roles: operationsDashboardRoles,
-          hidden: !currentMember?.clinicRole || !['ADMIN', 'FINANCE'].includes(currentMember.clinicRole)
+          roles: dashboardRolesForDemoModule('facturation'),
+          hidden: !currentMember?.clinicRole || !['ADMIN', 'FINANCE', 'STOCK_MANAGER', 'RECEPTIONIST'].includes(currentMember.clinicRole)
+        },
+        {
+          key: 'hr-payroll',
+          title: 'HR / payroll',
+          detail: 'Staff coverage, leave, payroll exceptions, credentials, and shift risk.',
+          href: '/hr-payroll',
+          icon: UserCog,
+          badge: 'Administration',
+          roles: dashboardRolesForDemoModule('rh')
+        },
+        {
+          key: 'purchasing',
+          title: 'Purchasing',
+          detail: 'Requisitions, purchase orders, receiving scans, and Odoo approval state.',
+          href: '/purchasing',
+          icon: ShoppingCart,
+          badge: 'Supply chain',
+          roles: dashboardRolesForDemoModule('achats')
+        },
+        {
+          key: 'multi-facility',
+          title: 'Multi-facility',
+          detail: 'Network load, transfers, shared protocols, and cross-site governance.',
+          href: '/multi-facility',
+          icon: Building2,
+          badge: 'Network',
+          roles: dashboardRolesForDemoModule('multisite')
+        },
+        {
+          key: 'integrations',
+          title: 'Integrations',
+          detail: 'Odoo, PACS, lab, device, and sterilization interface status with retry logs.',
+          href: '/integrations',
+          icon: PlugZap,
+          badge: 'Admin',
+          roles: dashboardRolesForDemoModule('integrations')
+        },
+        {
+          key: 'facility-setup',
+          title: 'Facility setup',
+          detail: 'Facility identity, units, beds, services, and policy readiness.',
+          href: '/facility-setup',
+          icon: Building,
+          badge: 'Configuration',
+          roles: dashboardRolesForDemoModule('etablissement')
         },
         {
           key: 'members',
@@ -372,6 +456,26 @@ export const DashboardPage = () => {
           icon: Sparkles,
           badge: 'Transparency',
           roles: allDashboardRoles,
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'patient-bills',
+          title: 'Patient bills',
+          detail: 'Patient invoices, insurance status, receipts, and billing documents.',
+          href: '/portal/bills',
+          icon: CreditCard,
+          badge: 'Portal',
+          roles: ['PATIENT', 'GESTIONNAIRE', 'ADMIN'] as DashboardRole[],
+          hidden: currentMember?.profileAccessLevel === 'NONE'
+        },
+        {
+          key: 'patient-messages',
+          title: 'Patient messages',
+          detail: 'Secure care-team messages, attachments, and patient follow-up tasks.',
+          href: '/portal/messages',
+          icon: MessageCircle,
+          badge: 'Portal',
+          roles: ['PATIENT', 'MEDECIN', 'INFIRMIER', 'ADMIN'] as DashboardRole[],
           hidden: currentMember?.profileAccessLevel === 'NONE'
         },
         {
