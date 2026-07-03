@@ -1,5 +1,12 @@
 export type DemoStaffRole = 'medecin' | 'infirmier' | 'gestionnaire' | 'admin';
-export type MedicDashboardRole = 'PATIENT' | 'MEDECIN' | 'INFIRMIER' | 'GESTIONNAIRE' | 'ADMIN';
+export type MedicDashboardRole =
+  | 'PATIENT'
+  | 'MEDECIN'
+  | 'INFIRMIER'
+  | 'GESTIONNAIRE'
+  | 'ADMIN'
+  | 'SALLE_ATTENTE'
+  | 'BORNE';
 
 export const demoRoleAccess: Record<DemoStaffRole, string[]> = {
   medecin: [

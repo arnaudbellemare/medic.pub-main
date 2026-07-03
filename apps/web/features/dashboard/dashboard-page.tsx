@@ -76,13 +76,17 @@ const operationsDashboardRoles: DashboardRole[] = ['GESTIONNAIRE', 'ADMIN'];
 const patientOperationsDashboardRoles: DashboardRole[] = ['PATIENT', 'GESTIONNAIRE', 'ADMIN'];
 const patientDeviceDashboardRoles: DashboardRole[] = ['PATIENT', 'MEDECIN', 'INFIRMIER', 'ADMIN'];
 const adminDashboardRoles: DashboardRole[] = ['ADMIN'];
+const waitingRoomDashboardRoles: DashboardRole[] = ['SALLE_ATTENTE', 'GESTIONNAIRE', 'ADMIN'];
+const kioskDashboardRoles: DashboardRole[] = ['BORNE', 'GESTIONNAIRE', 'ADMIN'];
 
 const roleOptions: Array<{ id: DashboardRole; label: string; icon: LucideIcon }> = [
   { id: 'PATIENT', label: 'Patient', icon: Users },
   { id: 'MEDECIN', label: 'Medecin', icon: Stethoscope },
   { id: 'INFIRMIER', label: 'Infirmier', icon: HeartPulse },
   { id: 'GESTIONNAIRE', label: 'Gestionnaire', icon: BarChart3 },
-  { id: 'ADMIN', label: 'Admin', icon: ShieldCheck }
+  { id: 'ADMIN', label: 'Admin', icon: ShieldCheck },
+  { id: 'SALLE_ATTENTE', label: "Salle d'attente", icon: Monitor },
+  { id: 'BORNE', label: 'Borne', icon: Smartphone }
 ];
 
 const formatDate = (value?: string | Date | null) => {
@@ -212,6 +216,24 @@ export const DashboardPage = () => {
           badge: 'Patient flow',
           roles: staffDashboardRoles,
           hidden: !canUseOperations
+        },
+        {
+          key: 'waiting-room-public',
+          title: "Salle d'attente",
+          detail: 'Public waiting-room TV queue with called tickets, room assignment, previous calls, and wait time.',
+          href: '/waiting-room',
+          icon: Monitor,
+          badge: 'Public screen',
+          roles: waitingRoomDashboardRoles
+        },
+        {
+          key: 'kiosk-public',
+          title: 'Borne patient',
+          detail: 'Self check-in kiosk for card scan, appointment arrival, walk-in reason, and ticket creation.',
+          href: '/kiosk',
+          icon: Smartphone,
+          badge: 'Self check-in',
+          roles: kioskDashboardRoles
         },
         {
           key: 'profiles',

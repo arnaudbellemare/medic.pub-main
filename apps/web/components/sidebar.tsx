@@ -49,6 +49,7 @@ import {
   FileStack,
   FlaskConical,
   MessageCircle,
+  Monitor,
   PanelLeftClose,
   PanelLeftOpen,
   Pill,
@@ -59,6 +60,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingCart,
+  Smartphone,
   Sparkles,
   Stethoscope,
   UserCog,
@@ -98,6 +100,9 @@ export const Sidebar = () => {
   const isPatientRole = currentMember?.clinicRole === 'PATIENT';
   const isMemberReady = Boolean(currentMember);
   const homeHref = isPatientRole ? '/portal' : '/dashboard';
+  const canUsePublicAccessScreens = Boolean(
+    currentMember?.clinicRole && ['ADMIN', 'FINANCE', 'RECEPTIONIST', 'NURSE'].includes(currentMember.clinicRole)
+  );
 
   useEffect(() => {
     setIsMounted(true);
@@ -188,6 +193,18 @@ export const Sidebar = () => {
               ) : (
                 <ComputerDesktopIconOutline className='text-primary h-5 w-5' />
               )
+          },
+          {
+            name: "Salle d'attente",
+            href: '/waiting-room',
+            hidden: !isMemberReady || isPatientRole || !canUsePublicAccessScreens,
+            icon: () => <Monitor className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Borne',
+            href: '/kiosk',
+            hidden: !isMemberReady || isPatientRole || !canUsePublicAccessScreens,
+            icon: () => <Smartphone className='text-primary h-5 w-5' />
           }
         ]
       },
@@ -506,7 +523,7 @@ export const Sidebar = () => {
       });
     }
     return sections;
-  }, [homeHref, isPatientRole, isMemberReady, userQuery.data?.role, currentMember, t]);
+  }, [homeHref, isPatientRole, isMemberReady, canUsePublicAccessScreens, userQuery.data?.role, currentMember, t]);
 
   const normalizedPathname = pathname.includes('/fr/') ? pathname.replace('/fr/', '/') : pathname;
 
