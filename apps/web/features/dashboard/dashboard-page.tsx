@@ -19,9 +19,11 @@ import {
   AlertTriangle,
   ArrowRight,
   BarChart3,
+  Bed,
   Calendar,
   ClipboardList,
   CreditCard,
+  DoorOpen,
   Droplets,
   FileText,
   FileUpIcon,
@@ -30,6 +32,7 @@ import {
   Inbox,
   MessageCircle,
   Monitor,
+  PackageCheck,
   PackageSearch,
   Pill,
   PlugZap,
@@ -44,6 +47,7 @@ import {
   Sparkles,
   Smartphone,
   Stethoscope,
+  Syringe,
   Users,
   UserCog,
   Watch,
@@ -57,6 +61,8 @@ import { useEffect, useState } from 'react';
 
 type DashboardRole = MedicDashboardRole;
 type ViewMode = 'desktop' | 'mobile';
+type RoleSnapshotMetric = { label: string; value: string; detail: string; tone?: 'red' | 'amber' | 'green' | 'blue' | 'teal' };
+type RoleSnapshotFocus = { label: string; detail: string; status: string; tone?: 'red' | 'amber' | 'green' | 'blue' | 'teal' };
 
 type RouteCard = {
   key: string;
@@ -88,6 +94,130 @@ const roleOptions: Array<{ id: DashboardRole; label: string; icon: LucideIcon }>
   { id: 'SALLE_ATTENTE', label: "Salle d'attente", icon: Monitor },
   { id: 'BORNE', label: 'Borne', icon: Smartphone }
 ];
+
+const roleSnapshots: Record<
+  DashboardRole,
+  {
+    title: string;
+    detail: string;
+    icon: LucideIcon;
+    metrics: RoleSnapshotMetric[];
+    focus: RoleSnapshotFocus[];
+  }
+> = {
+  PATIENT: {
+    title: 'Patient mobile hub',
+    detail: 'Personal record, appointments, results, documents, devices, access log, bills, and messages.',
+    icon: Users,
+    metrics: [
+      { label: 'Health score', value: '78/100', detail: '+3 this week', tone: 'green' },
+      { label: 'Appointments', value: '1', detail: 'Next confirmed', tone: 'blue' },
+      { label: 'Messages', value: '2', detail: 'Care-team replies', tone: 'amber' },
+      { label: 'Access events', value: '23', detail: '30 days', tone: 'teal' }
+    ],
+    focus: [
+      { label: 'Wearable sharing', detail: 'Steps, HR, SpO2, sleep, BP, and activity controls.', status: 'Patient controlled', tone: 'green' },
+      { label: 'Secure sharing', detail: 'Time-limited outside doctor links with SMS verification.', status: 'Audited', tone: 'blue' },
+      { label: 'Bills and receipts', detail: 'Insurance state, open invoices, and downloadable receipts.', status: 'Portal', tone: 'amber' }
+    ]
+  },
+  MEDECIN: {
+    title: 'Medecin dashboard',
+    detail: 'Clinical day list, alerts, results to validate, sessions in progress, and patient record shortcuts.',
+    icon: Stethoscope,
+    metrics: [
+      { label: 'Patients today', value: '8', detail: '3 departments', tone: 'blue' },
+      { label: 'Critical alerts', value: '3', detail: 'INR, sepsis, ACS', tone: 'red' },
+      { label: 'Results to review', value: '6', detail: 'Lab and imaging', tone: 'amber' },
+      { label: 'Sessions ongoing', value: '2', detail: 'Dialysis and chemo', tone: 'teal' }
+    ],
+    focus: [
+      { label: '08:30 - Fatima Hadj', detail: 'Cardiology HTN follow-up with HbA1c review.', status: 'Confirmed', tone: 'green' },
+      { label: '13:45 - Youcef Brahimi', detail: 'Emergency suspected ACS and positive troponin.', status: 'P1', tone: 'red' },
+      { label: 'Karim Bouzid', detail: 'K+ 5.4 dialysis control after guided session.', status: 'Review', tone: 'amber' }
+    ]
+  },
+  INFIRMIER: {
+    title: 'Infirmier dashboard',
+    detail: 'Care tasks, medication rounds, vitals due, handovers, ward occupancy, and escalation flags.',
+    icon: HeartPulse,
+    metrics: [
+      { label: 'Ward patients', value: '24', detail: '2e Surgery', tone: 'blue' },
+      { label: 'Meds due', value: '17', detail: '5 overdue', tone: 'red' },
+      { label: 'Vitals due', value: '9', detail: 'Morning round', tone: 'amber' },
+      { label: 'Handovers done', value: '12', detail: 'Shift complete', tone: 'green' }
+    ],
+    focus: [
+      { label: 'Reda Amrani - 212', detail: 'Vitamin K IV and INR control at 14h.', status: 'Priority', tone: 'red' },
+      { label: 'Fatima Hadj - 204', detail: 'Capillary glucose and oral treatment.', status: 'To do', tone: 'amber' },
+      { label: 'Ward occupancy', detail: '41/56 beds occupied on surgery floor.', status: '73%', tone: 'blue' }
+    ]
+  },
+  GESTIONNAIRE: {
+    title: 'Gestionnaire dashboard',
+    detail: 'Occupancy, finance, staff presence, stock alerts, purchasing, and reimbursement operations.',
+    icon: BarChart3,
+    metrics: [
+      { label: 'Billed this month', value: '14M DA', detail: '+8%', tone: 'green' },
+      { label: 'Occupancy', value: '77%', detail: '224/300 beds', tone: 'amber' },
+      { label: 'Staff present', value: '574/620', detail: '28 on leave', tone: 'blue' },
+      { label: 'Stock alerts', value: '3', detail: '2 urgent', tone: 'red' }
+    ],
+    focus: [
+      { label: 'Emergency pressure', detail: '13/16 beds occupied with evening peak approaching.', status: '81%', tone: 'red' },
+      { label: 'Insurance recovery', detail: 'Claims are recovering at 71% month to date.', status: 'Synced', tone: 'green' },
+      { label: 'Purchasing queue', detail: 'Six Odoo purchase orders are waiting approval.', status: 'Approval', tone: 'amber' }
+    ]
+  },
+  ADMIN: {
+    title: 'Admin dashboard',
+    detail: 'System health, integrations, audit events, role matrix, facility setup, and security governance.',
+    icon: ShieldCheck,
+    metrics: [
+      { label: 'Active users', value: '412', detail: '620 accounts', tone: 'blue' },
+      { label: 'Uptime', value: '99.98%', detail: '30 days', tone: 'green' },
+      { label: 'Integrations', value: '4/5', detail: 'One configuring', tone: 'amber' },
+      { label: 'Security events', value: '2', detail: '24h', tone: 'red' }
+    ],
+    focus: [
+      { label: 'Odoo, PACS, Lab, MCP', detail: 'Core integrations connected and syncing.', status: 'Connected', tone: 'green' },
+      { label: 'Sterilization interface', detail: 'Trace API configured but not released.', status: 'Configuring', tone: 'amber' },
+      { label: 'Audit event', detail: 'Three rejected logins and one export event.', status: 'Review', tone: 'red' }
+    ]
+  },
+  SALLE_ATTENTE: {
+    title: "Salle d'attente screen",
+    detail: 'Public waiting-room queue with called tickets, room assignment, previous calls, and wait time.',
+    icon: Monitor,
+    metrics: [
+      { label: 'Waiting tickets', value: '6', detail: 'Live queue', tone: 'blue' },
+      { label: 'Called now', value: 'A-104', detail: 'Room 2', tone: 'green' },
+      { label: 'Avg wait', value: '12m', detail: 'Front desk', tone: 'amber' },
+      { label: 'Previous calls', value: '4', detail: 'Displayed', tone: 'teal' }
+    ],
+    focus: [
+      { label: 'Public-safe display', detail: 'No clinical details, only ticket and destination.', status: 'Privacy safe', tone: 'green' },
+      { label: 'Kiosk feed', detail: 'Reads tickets created from the borne self check-in.', status: 'Synced', tone: 'blue' },
+      { label: 'Reception override', detail: 'Staff can call or reset the displayed queue.', status: 'Controlled', tone: 'amber' }
+    ]
+  },
+  BORNE: {
+    title: 'Borne patient',
+    detail: 'Self check-in flow for card scan, appointment arrival, walk-in reason, and ticket creation.',
+    icon: Smartphone,
+    metrics: [
+      { label: 'Check-ins', value: '18', detail: 'Today', tone: 'green' },
+      { label: 'Walk-ins', value: '5', detail: 'Need triage', tone: 'amber' },
+      { label: 'ID scans', value: '96%', detail: 'Verified', tone: 'blue' },
+      { label: 'Queue tickets', value: '23', detail: 'Created', tone: 'teal' }
+    ],
+    focus: [
+      { label: 'Appointment arrival', detail: 'Patient confirms visit and receives a queue ticket.', status: 'Ready', tone: 'green' },
+      { label: 'Walk-in reason', detail: 'Reason is captured before routing to reception or triage.', status: 'Captured', tone: 'blue' },
+      { label: 'Waiting-room output', detail: 'Created ticket appears on the public screen queue.', status: 'Linked', tone: 'teal' }
+    ]
+  }
+};
 
 const formatDate = (value?: string | Date | null) => {
   if (!value) return '-';
@@ -208,6 +338,16 @@ export const DashboardPage = () => {
           hidden: !canUseSurveillance
         },
         {
+          key: 'analytics-stats',
+          title: 'Dashboards and stats',
+          detail: 'Consultation trends, occupancy, case mix, finance, and satisfaction graphs adapted from the demo.',
+          href: '/stats',
+          icon: BarChart3,
+          badge: 'Analytics',
+          roles: dashboardRolesForDemoModule('stats'),
+          hidden: !canUseSurveillance
+        },
+        {
           key: 'operations',
           title: 'Operations command center',
           detail: 'Admissions, beds, emergency triage, OR readiness, discharge tasks, and quality incidents.',
@@ -215,6 +355,56 @@ export const DashboardPage = () => {
           icon: Activity,
           badge: 'Patient flow',
           roles: staffDashboardRoles,
+          hidden: !canUseOperations
+        },
+        {
+          key: 'admissions-adt',
+          title: 'Admissions / ADT',
+          detail: 'Admission, discharge, transfer events, bed assignment, identity checks, and clinical handoff evidence.',
+          href: '/admissions',
+          icon: ClipboardList,
+          badge: 'Patient flow',
+          roles: dashboardRolesForDemoModule('admissions'),
+          hidden: !canUseOperations
+        },
+        {
+          key: 'bed-management',
+          title: 'Bed management',
+          detail: 'Occupancy pressure, reserved beds, isolation holds, transfers, and discharge opportunity signals.',
+          href: '/beds',
+          icon: Bed,
+          badge: 'Capacity',
+          roles: dashboardRolesForDemoModule('lits'),
+          hidden: !canUseOperations
+        },
+        {
+          key: 'emergency-triage',
+          title: 'Emergency / triage',
+          detail: 'Acuity queue, critical blockers, emergency diagnostics, and disposition handoff.',
+          href: '/emergency-triage',
+          icon: HeartPulse,
+          badge: 'Acuity board',
+          roles: dashboardRolesForDemoModule('urgences'),
+          hidden: !canUseOperations
+        },
+        {
+          key: 'or-planning',
+          title: 'OR planning',
+          detail: 'Operating-room schedule, WHO checklist, anesthesia blockers, sterile sets, and post-op beds.',
+          href: '/or-planning',
+          icon: Syringe,
+          badge: 'Surgery flow',
+          roles: dashboardRolesForDemoModule('bloc'),
+          hidden: !canUseOperations
+        },
+        {
+          key: 'discharge',
+          title: 'Discharge',
+          detail: 'Discharge readiness, prescriptions, patient education, billing handoff, and portal publication.',
+          href: '/discharge',
+          icon: DoorOpen,
+          badge: 'Exit readiness',
+          roles: dashboardRolesForDemoModule('sortie'),
           hidden: !canUseOperations
         },
         {
@@ -390,6 +580,15 @@ export const DashboardPage = () => {
             !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(currentMember.clinicRole)
         },
         {
+          key: 'inventory-supply',
+          title: 'Inventory / supply',
+          detail: 'Thresholds, FEFO expiry, purchase signals, barcode movements, and Odoo supply handoff.',
+          href: '/inventory-supply',
+          icon: PackageCheck,
+          badge: 'Supply readiness',
+          roles: dashboardRolesForDemoModule('inventaire')
+        },
+        {
           key: 'blood-bank',
           title: 'Blood bank',
           detail: 'Blood requests, compatibility checks, FEFO inventory, and transfusion evidence.',
@@ -515,6 +714,15 @@ export const DashboardPage = () => {
           icon: Building,
           badge: 'Configuration',
           roles: dashboardRolesForDemoModule('etablissement')
+        },
+        {
+          key: 'roles-permissions',
+          title: 'Roles and permissions',
+          detail: 'Exact demo role matrix mapped to Medic.pub sidebar, dashboard previews, and access evidence.',
+          href: '/roles-permissions',
+          icon: ShieldCheck,
+          badge: 'Role matrix',
+          roles: dashboardRolesForDemoModule('roles')
         },
         {
           key: 'members',
@@ -703,6 +911,8 @@ export const DashboardPage = () => {
         <MetricCard icon={Stethoscope} label='Care team' value={doctors.length} />
       </section>
 
+      <RoleSnapshot activeRole={activeRole} />
+
       {viewMode === 'mobile' ? (
         <section className='medic-dashboard-mobilehub' aria-label={`${activeRole.toLowerCase()} mobile modules`}>
           <div className='medic-dashboard-mobilehero'>
@@ -868,3 +1078,77 @@ const RouteCard = ({ item, compact }: { item: RouteCard; compact?: boolean }) =>
     </div>
   </Link>
 );
+
+const snapshotBadgeVariant = (tone?: RoleSnapshotFocus['tone']) =>
+  tone === 'red'
+    ? 'red'
+    : tone === 'amber'
+      ? 'yellow'
+      : tone === 'green'
+        ? 'green'
+        : tone === 'blue'
+          ? 'blue'
+          : 'default';
+
+const RoleSnapshot = ({ activeRole }: { activeRole: DashboardRole }) => {
+  const snapshot = roleSnapshots[activeRole];
+  const SnapshotIcon = snapshot.icon;
+
+  return (
+    <section className='rounded-lg border border-border bg-card p-4 shadow-sm md:p-5' aria-label={`${snapshot.title} snapshot`}>
+      <div className='flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between'>
+        <div className='min-w-0'>
+          <div className='flex flex-wrap items-center gap-2'>
+            <span className='inline-flex size-9 items-center justify-center rounded-lg border border-border bg-muted/35 text-primary'>
+              <SnapshotIcon aria-hidden='true' className='size-4' />
+            </span>
+            <div>
+              <h2 className='text-xl font-semibold tracking-tight'>{snapshot.title}</h2>
+              <p className='mt-1 max-w-3xl text-sm leading-6 text-muted-foreground'>{snapshot.detail}</p>
+            </div>
+          </div>
+        </div>
+        <Badge variant='outline'>Demo role surface</Badge>
+      </div>
+
+      <div className='mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
+        {snapshot.metrics.map((metric) => (
+          <div key={metric.label} className='rounded-lg border border-border bg-muted/15 p-3'>
+            <div className='text-xs font-medium text-muted-foreground'>{metric.label}</div>
+            <div className='mt-2 text-2xl font-semibold tabular-nums'>{metric.value}</div>
+            <div
+              className={cn(
+                'mt-1 text-xs font-semibold',
+                metric.tone === 'red'
+                  ? 'text-red-600'
+                  : metric.tone === 'amber'
+                    ? 'text-amber-600'
+                    : metric.tone === 'green'
+                      ? 'text-green-600'
+                      : 'text-muted-foreground'
+              )}
+            >
+              {metric.detail}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className='mt-4 grid gap-3 lg:grid-cols-3'>
+        {snapshot.focus.map((item) => (
+          <div key={item.label} className='rounded-lg border border-border bg-background p-3'>
+            <div className='flex items-start justify-between gap-3'>
+              <div className='min-w-0'>
+                <div className='truncate text-sm font-semibold'>{item.label}</div>
+                <p className='mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground'>{item.detail}</p>
+              </div>
+              <Badge variant={snapshotBadgeVariant(item.tone)} className='shrink-0'>
+                {item.status}
+              </Badge>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};

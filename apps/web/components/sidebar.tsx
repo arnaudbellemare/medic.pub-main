@@ -40,6 +40,8 @@ import { cn } from '@repo/ui/lib/utils';
 import {
   Activity,
   AlertTriangle,
+  BarChart3,
+  Bed,
   Building,
   Building2,
   CalendarClock,
@@ -50,6 +52,7 @@ import {
   FlaskConical,
   MessageCircle,
   Monitor,
+  PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
   Pill,
@@ -63,6 +66,8 @@ import {
   Smartphone,
   Sparkles,
   Stethoscope,
+  Syringe,
+  DoorOpen,
   UserCog,
   Watch,
   Wrench
@@ -178,6 +183,12 @@ export const Sidebar = () => {
               )
           },
           {
+            name: 'Dashboards / stats',
+            href: '/stats',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'stats'),
+            icon: () => <BarChart3 className='text-primary h-5 w-5' />
+          },
+          {
             name: 'Operations',
             href: '/operations',
             hidden:
@@ -193,6 +204,36 @@ export const Sidebar = () => {
               ) : (
                 <ComputerDesktopIconOutline className='text-primary h-5 w-5' />
               )
+          },
+          {
+            name: 'Admissions / ADT',
+            href: '/admissions',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'admissions'),
+            icon: () => <ClipboardList className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Bed management',
+            href: '/beds',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'lits'),
+            icon: () => <Bed className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Emergency / triage',
+            href: '/emergency-triage',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'urgences'),
+            icon: () => <Activity className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'OR planning',
+            href: '/or-planning',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'bloc'),
+            icon: () => <Syringe className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Discharge',
+            href: '/discharge',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'sortie'),
+            icon: () => <DoorOpen className='text-primary h-5 w-5' />
           },
           {
             name: "Salle d'attente",
@@ -400,6 +441,12 @@ export const Sidebar = () => {
               )
           },
           {
+            name: 'Inventory / supply',
+            href: '/inventory-supply',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'inventaire'),
+            icon: () => <PackageCheck className='text-primary h-5 w-5' />
+          },
+          {
             name: 'Billing / Odoo',
             href: '/billing-odoo',
             hidden:
@@ -452,6 +499,12 @@ export const Sidebar = () => {
             href: '/facility-setup',
             hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'etablissement'),
             icon: () => <Building className='text-primary h-5 w-5' />
+          },
+          {
+            name: 'Roles / permissions',
+            href: '/roles-permissions',
+            hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'roles'),
+            icon: () => <ShieldCheck className='text-primary h-5 w-5' />
           }
         ]
       },
