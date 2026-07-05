@@ -88,6 +88,42 @@ type CapabilityConfig = {
   connectedRoutes: Array<{ label: string; href: string }>;
 };
 
+const moduleLabels: Record<string, string> = {
+  dashboard: 'Dashboard',
+  patients: 'Patient records',
+  consultations: 'Consultations',
+  seances: 'Sessions / treatments',
+  prescriptions: 'Prescriptions',
+  laboratoire: 'Laboratory',
+  radiologie: 'Radiology / PACS',
+  vitals: 'Vitals monitoring',
+  admissions: 'Admissions / ADT',
+  lits: 'Bed management',
+  rdv: 'Appointments',
+  urgences: 'Emergency / triage',
+  bloc: 'OR planning',
+  sortie: 'Discharge',
+  pharmacie: 'Pharmacy',
+  sterilisation: 'Sterilization',
+  sang: 'Blood bank',
+  nutrition: 'Nutrition / meals',
+  biomedical: 'Biomedical equipment',
+  facturation: 'Billing',
+  assurance: 'Insurance',
+  inventaire: 'Inventory / supply',
+  rh: 'HR / payroll',
+  achats: 'Purchasing',
+  stats: 'Dashboards / stats',
+  epidemio: 'Epidemiology',
+  qualite: 'Quality / incidents',
+  audit: 'Audit logs',
+  multisite: 'Multi-facility',
+  roles: 'Roles / permissions',
+  formulaires: 'Forms / protocols',
+  integrations: 'Integrations',
+  etablissement: 'Facility setup'
+};
+
 const toneVariant = (tone: Tone): BadgeProps['variant'] =>
   tone === 'red' ? 'red' : tone === 'amber' ? 'yellow' : tone === 'green' ? 'green' : tone === 'blue' ? 'blue' : 'default';
 
@@ -233,7 +269,7 @@ const capabilityConfigs: Record<DemoCapabilityKey, CapabilityConfig> = {
     ],
     progress: {
       title: 'Occupancy by unit',
-      detail: 'Demo bed grid translated into Medic.pub progress rows',
+      detail: 'Unit pressure and reserved beds by service',
       values: [
         { label: 'Emergency', value: 81, detail: '13/16 occupied', tone: 'red' },
         { label: 'ICU', value: 85, detail: '17/20 occupied', tone: 'red' },
@@ -368,7 +404,7 @@ const capabilityConfigs: Record<DemoCapabilityKey, CapabilityConfig> = {
     ],
     progress: {
       title: 'Room readiness',
-      detail: 'Surgery planning translated into resource signals',
+      detail: 'Resource signals for today\'s surgical slate',
       values: [
         { label: 'OR 1', value: 100, detail: 'Running', tone: 'green' },
         { label: 'OR 2', value: 62, detail: 'Sterile set pending', tone: 'amber' },
@@ -450,7 +486,7 @@ const capabilityConfigs: Record<DemoCapabilityKey, CapabilityConfig> = {
   'analytics-stats': {
     title: 'Dashboards and stats',
     badge: 'Analytics',
-    description: 'Clinical activity, occupancy, case mix, finance, and satisfaction signals from the demo analytics board.',
+    description: 'Clinical activity, occupancy, case mix, finance, and satisfaction signals for managers and admins.',
     icon: BarChart3,
     metrics: [
       { label: 'Consultations', value: '6,400', detail: '+6% month', tone: 'green' },
@@ -500,7 +536,7 @@ const capabilityConfigs: Record<DemoCapabilityKey, CapabilityConfig> = {
     ],
     bars: {
       title: 'Consultations - six months',
-      detail: 'Demo bar chart adapted to the Medic.pub dashboard style',
+      detail: 'Monthly activity trend',
       values: [
         { label: 'Jan', value: 5400 },
         { label: 'Feb', value: 5100 },
@@ -512,7 +548,7 @@ const capabilityConfigs: Record<DemoCapabilityKey, CapabilityConfig> = {
     },
     progress: {
       title: 'Top case mix',
-      detail: 'Clinical distribution from the demo stats page',
+      detail: 'Clinical distribution across tracked problems',
       values: [
         { label: 'Hypertension', value: 81, detail: '18% of tracked problems', tone: 'blue' },
         { label: 'Type 2 diabetes', value: 63, detail: '14% of tracked problems', tone: 'amber' },
@@ -595,7 +631,7 @@ const capabilityConfigs: Record<DemoCapabilityKey, CapabilityConfig> = {
   'roles-permissions': {
     title: 'Roles and permissions',
     badge: 'Role matrix',
-    description: 'Exact demo role matrix adapted to Medic.pub roles, sidebar visibility, dashboard previews, and access evidence.',
+    description: 'Role access mapped to Medic.pub sidebar visibility, dashboard views, and audit evidence.',
     icon: ShieldCheck,
     metrics: [
       { label: 'Staff roles', value: '4', detail: 'Medecin to admin', tone: 'blue' },
@@ -617,7 +653,7 @@ const capabilityConfigs: Record<DemoCapabilityKey, CapabilityConfig> = {
         owner: 'Access control',
         status: 'Mapped',
         priority: 'green',
-        nextAction: 'Use the dashboard role preview to inspect each role surface.',
+        nextAction: 'Use the dashboard role lens to inspect each role surface.',
         evidence: 'demoRoleAccess, sidebar visibility, dashboard route cards.'
       },
       {
@@ -644,8 +680,8 @@ const capabilityConfigs: Record<DemoCapabilityKey, CapabilityConfig> = {
       }
     ],
     progress: {
-      title: 'Demo role coverage',
-      detail: 'Count of demo modules visible per staff role',
+      title: 'Role coverage',
+      detail: 'Module visibility by staff role',
       values: [
         { label: 'Medecin', value: 63, detail: `${demoRoleAccess.medecin.length} modules`, tone: 'blue' },
         { label: 'Infirmier', value: 53, detail: `${demoRoleAccess.infirmier.length} modules`, tone: 'green' },
@@ -738,7 +774,7 @@ export const DemoCapabilityPage = ({ moduleKey }: { moduleKey: DemoCapabilityKey
 
       <section className='grid gap-5 xl:grid-cols-[230px_minmax(0,1fr)_340px]'>
         <aside className='rounded-lg border border-border bg-card p-3 shadow-sm'>
-          <div className='text-xs font-semibold text-muted-foreground'>Capability lanes</div>
+          <div className='text-xs font-semibold text-muted-foreground'>Workflow lanes</div>
           <div className='mt-3 grid gap-1'>
             {lanes.map((lane) => {
               const Icon = lane.icon;
@@ -773,8 +809,8 @@ export const DemoCapabilityPage = ({ moduleKey }: { moduleKey: DemoCapabilityKey
         <section className='overflow-hidden rounded-lg border border-border bg-card shadow-sm'>
           <div className='flex flex-col gap-4 border-b border-border p-4 lg:flex-row lg:items-end lg:justify-between'>
             <div>
-              <h2 className='text-lg font-semibold tracking-tight'>Work queue</h2>
-              <p className='mt-1 text-sm text-muted-foreground'>Search, select, and close operational work.</p>
+              <h2 className='text-lg font-semibold tracking-tight'>Open work</h2>
+              <p className='mt-1 text-sm text-muted-foreground'>Select a case to review the next action and evidence.</p>
             </div>
             <div className='flex h-10 min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 lg:w-72'>
               <Search aria-hidden='true' className='size-4 shrink-0 text-muted-foreground' />
@@ -960,7 +996,7 @@ const RoleMatrixPanel = () => {
     <section className='rounded-lg border border-border bg-card p-4 shadow-sm lg:col-span-2'>
       <div className='flex items-center justify-between gap-3'>
         <div>
-          <h2 className='text-lg font-semibold tracking-tight'>Exact demo role matrix</h2>
+          <h2 className='text-lg font-semibold tracking-tight'>Role access matrix</h2>
           <p className='mt-1 text-sm text-muted-foreground'>Used by dashboard preview, sidebar visibility, and module entry points.</p>
         </div>
         <ShieldCheck aria-hidden='true' className='size-5 text-primary' />
@@ -975,7 +1011,7 @@ const RoleMatrixPanel = () => {
             <div className='mt-3 flex flex-wrap gap-1.5'>
               {row.access.map((moduleId) => (
                 <Badge key={`${row.role}-${moduleId}`} variant='outline' className='max-w-full'>
-                  {moduleId}
+                  {moduleLabels[moduleId] ?? moduleId}
                 </Badge>
               ))}
             </div>

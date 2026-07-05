@@ -95,6 +95,109 @@ const roleOptions: Array<{ id: DashboardRole; label: string; icon: LucideIcon }>
   { id: 'BORNE', label: 'Borne', icon: Smartphone }
 ];
 
+const priorityModuleKeysByRole: Record<DashboardRole, string[]> = {
+  PATIENT: ['patient-portal', 'appointments', 'documents', 'wearables', 'patient-messages', 'security-privacy'],
+  MEDECIN: ['clinical-inbox', 'profiles', 'appointments', 'consultations', 'laboratory', 'vitals-monitoring'],
+  INFIRMIER: ['clinical-inbox', 'vitals-monitoring', 'bed-management', 'sessions-treatments', 'prescriptions', 'nutrition'],
+  GESTIONNAIRE: ['operations', 'bed-management', 'inventory-supply', 'billing', 'insurance', 'purchasing'],
+  ADMIN: ['roles-permissions', 'integrations', 'facility-setup', 'audit-access-log', 'admin-users', 'multi-facility'],
+  SALLE_ATTENTE: ['waiting-room-public', 'kiosk-public'],
+  BORNE: ['kiosk-public', 'waiting-room-public']
+};
+
+const moduleGroups = [
+  {
+    id: 'core',
+    title: 'Core workspace',
+    detail: 'Patient context, documents, inbox, and daily clinical work.',
+    keys: [
+      'patient-portal',
+      'profiles',
+      'documents',
+      'clinical-inbox',
+      'diagnosis',
+      'appointments',
+      'consultations',
+      'care-team',
+      'timeline'
+    ]
+  },
+  {
+    id: 'clinical',
+    title: 'Clinical care',
+    detail: 'Treatment sessions, results, prescriptions, imaging, vitals, and device data.',
+    keys: [
+      'specialty-forms',
+      'sessions-treatments',
+      'laboratory',
+      'radiology-pacs',
+      'prescriptions',
+      'device-imports',
+      'wearables',
+      'vitals-monitoring'
+    ]
+  },
+  {
+    id: 'flow',
+    title: 'Patient flow',
+    detail: 'Admissions, beds, triage, OR planning, discharge, waiting-room, and kiosk screens.',
+    keys: [
+      'operations',
+      'admissions-adt',
+      'bed-management',
+      'emergency-triage',
+      'or-planning',
+      'discharge',
+      'waiting-room-public',
+      'kiosk-public'
+    ]
+  },
+  {
+    id: 'services',
+    title: 'Hospital services',
+    detail: 'Pharmacy, stock, blood bank, sterilization, nutrition, biomedical, and purchasing.',
+    keys: [
+      'stock',
+      'inventory-supply',
+      'blood-bank',
+      'sterilization',
+      'nutrition',
+      'biomedical',
+      'purchasing'
+    ]
+  },
+  {
+    id: 'governance',
+    title: 'Finance and governance',
+    detail: 'Billing, insurance, analytics, surveillance, quality, audit, network, roles, and setup.',
+    keys: [
+      'billing',
+      'insurance',
+      'analytics-stats',
+      'surveillance',
+      'quality-incidents',
+      'audit-access-log',
+      'forms-protocols',
+      'hr-payroll',
+      'multi-facility',
+      'integrations',
+      'facility-setup',
+      'roles-permissions',
+      'members',
+      'history',
+      'settings',
+      'admin-users',
+      'admin-diagnosis'
+    ]
+  },
+  {
+    id: 'portal',
+    title: 'Patient portal',
+    detail: 'Patient-facing bills, messages, security, helpers, and AI transparency.',
+    keys: ['ai-activity', 'patient-bills', 'patient-messages', 'security-privacy']
+  }
+];
+
 const roleSnapshots: Record<
   DashboardRole,
   {
@@ -236,6 +339,7 @@ export const DashboardPage = () => {
   const loggedRole = dashboardRoleFromClinicRole(currentMemberQuery.data?.clinicRole);
   const [activeRole, setActiveRole] = useState<DashboardRole>(loggedRole);
   const [viewMode, setViewMode] = useState<ViewMode>('desktop');
+  const [moduleQuery, setModuleQuery] = useState('');
 
   useEffect(() => {
     setActiveRole(loggedRole);
@@ -340,7 +444,7 @@ export const DashboardPage = () => {
         {
           key: 'analytics-stats',
           title: 'Dashboards and stats',
-          detail: 'Consultation trends, occupancy, case mix, finance, and satisfaction graphs adapted from the demo.',
+          detail: 'Consultation trends, occupancy, case mix, finance, and satisfaction graphs.',
           href: '/stats',
           icon: BarChart3,
           badge: 'Analytics',
@@ -718,7 +822,7 @@ export const DashboardPage = () => {
         {
           key: 'roles-permissions',
           title: 'Roles and permissions',
-          detail: 'Exact demo role matrix mapped to Medic.pub sidebar, dashboard previews, and access evidence.',
+          detail: 'Role access mapped to Medic.pub sidebar, dashboard views, and access evidence.',
           href: '/roles-permissions',
           icon: ShieldCheck,
           badge: 'Role matrix',
@@ -816,7 +920,21 @@ export const DashboardPage = () => {
         }
   ].filter((item) => !item.hidden && item.roles.includes(activeRole));
 
-  const workItems = modules.slice(0, viewMode === 'mobile' ? 6 : 4);
+  const priorityKeys = priorityModuleKeysByRole[activeRole];
+  const prioritizedModules = priorityKeys.map((key) => modules.find((item) => item.key === key)).filter((item): item is RouteCard => Boolean(item));
+  const workItems = [...prioritizedModules, ...modules.filter((item) => !priorityKeys.includes(item.key))].slice(0, viewMode === 'mobile' ? 6 : 4);
+  const normalizedModuleQuery = moduleQuery.trim().toLowerCase();
+  const filteredModules = modules.filter((item) => {
+    if (!normalizedModuleQuery) return true;
+
+    return [item.title, item.detail, item.badge ?? ''].some((value) => value.toLowerCase().includes(normalizedModuleQuery));
+  });
+  const groupedModules = moduleGroups
+    .map((group) => ({
+      ...group,
+      items: filteredModules.filter((item) => group.keys.includes(item.key))
+    }))
+    .filter((group) => group.items.length > 0);
   const isRolePreview = activeRole !== loggedRole;
   const accessRows = [
     { label: 'Documents', value: currentMember?.documentAccessLevel ?? 'NONE' },
@@ -838,9 +956,10 @@ export const DashboardPage = () => {
             <span aria-hidden='true'>/</span>
             <span>{loggedRole.toLowerCase()}</span>
           </div>
-          <h1 className='text-4xl font-semibold tracking-tight text-balance'>Patient operations</h1>
+          <h1 className='text-4xl font-semibold tracking-tight text-balance'>Clinical workspace</h1>
           <p className='mt-2 max-w-2xl text-base text-pretty text-muted-foreground'>
-            Medic UI with role-based access, real app modules, desktop workspace flow, and mobile hub flow.
+            Open the active patient workspace, handle role-specific work, and move between clinical, operations,
+            portal, and admin tools.
           </p>
         </div>
         {currentMember?.documentAccessLevel !== 'NONE' && (
@@ -855,7 +974,7 @@ export const DashboardPage = () => {
 
       <section className='medic-dashboard-controls' aria-label='Dashboard role and device view'>
         <div>
-          <div className='text-xs font-semibold text-muted-foreground'>Role view</div>
+          <div className='text-xs font-semibold text-muted-foreground'>Role lens</div>
           <div className='mt-2 flex flex-wrap gap-2'>
             {roleOptions.map((roleOption) => (
               <button
@@ -872,7 +991,7 @@ export const DashboardPage = () => {
           </div>
         </div>
         <div>
-          <div className='text-xs font-semibold text-muted-foreground'>Device view</div>
+          <div className='text-xs font-semibold text-muted-foreground'>Layout</div>
           <div className='mt-2 flex flex-wrap gap-2'>
             <button
               type='button'
@@ -898,8 +1017,8 @@ export const DashboardPage = () => {
           <ShieldCheck aria-hidden='true' className='size-4' />
           <span>
             {isRolePreview
-              ? `Previewing ${activeRole.toLowerCase()} modules. Real permissions still come from the signed-in member.`
-              : `${modules.length} available modules for this signed-in role.`}
+              ? `${roleOptions.find((item) => item.id === activeRole)?.label} lens active. Signed-in permissions still protect access.`
+              : `${modules.length} available modules for this role.`}
           </span>
         </div>
       </section>
@@ -920,13 +1039,25 @@ export const DashboardPage = () => {
               <div className='text-sm font-medium text-muted-foreground'>Mobile hub</div>
               <h2 className='mt-1 text-2xl font-semibold tracking-tight'>{roleOptions.find((item) => item.id === activeRole)?.label} apps</h2>
             </div>
-            <Badge variant='secondary'>{modules.length} modules</Badge>
+            <Badge variant='secondary'>
+              {filteredModules.length}/{modules.length}
+            </Badge>
+          </div>
+          <div className='flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-3'>
+            <Search aria-hidden='true' className='size-4 shrink-0 text-muted-foreground' />
+            <input
+              className='min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground'
+              placeholder='Search modules'
+              value={moduleQuery}
+              onChange={(event) => setModuleQuery(event.target.value)}
+            />
           </div>
           <div className='medic-dashboard-appgrid'>
-            {modules.map((item) => (
+            {filteredModules.map((item) => (
               <RouteCard key={item.key} item={item} compact />
             ))}
           </div>
+          {filteredModules.length === 0 ? <ModuleEmptyState onClear={() => setModuleQuery('')} /> : null}
         </section>
       ) : (
         <>
@@ -935,10 +1066,10 @@ export const DashboardPage = () => {
               <div className='medic-dashboard-list-head'>
                 <div>
                   <div className='font-medium'>{roleOptions.find((item) => item.id === activeRole)?.label} work queue</div>
-                  <div className='text-sm text-muted-foreground'>Same pattern as Clinical Inbox, scoped by role/access.</div>
+                  <div className='text-sm text-muted-foreground'>Most likely next places to work for this role.</div>
                 </div>
                 <Badge variant='secondary' className='tabular-nums'>
-                  {workItems.length} visible
+                  {workItems.length} next
                 </Badge>
               </div>
               <div className='divide-y divide-border'>
@@ -953,10 +1084,7 @@ export const DashboardPage = () => {
                 <ShieldCheck aria-hidden='true' className='size-5 text-primary' />
                 <h2 className='text-lg font-semibold tracking-tight'>Access map</h2>
               </div>
-              <p className='mt-1 text-sm text-pretty text-muted-foreground'>
-                Signed-in member access decides which sidebar items and dashboard cards appear. Role preview only changes the
-                module lens.
-              </p>
+              <p className='mt-1 text-sm text-pretty text-muted-foreground'>Signed-in member access decides which sidebar items and dashboard cards appear.</p>
               <div className='mt-4 grid grid-cols-2 gap-2'>
                 {accessRows.map((row) => (
                   <div key={row.label} className='rounded-lg border border-border bg-muted/20 px-3 py-2 text-sm'>
@@ -995,17 +1123,49 @@ export const DashboardPage = () => {
               <div>
                 <h2 className='text-2xl font-semibold tracking-tight'>Role modules</h2>
                 <p className='mt-1 max-w-2xl text-sm text-muted-foreground'>
-                  Real dashboard entry points using the same UI language as Documents and Clinical Inbox.
+                  Grouped entry points for the selected role.
                 </p>
               </div>
-              <MedicStatusBadge variant='outline'>{modules.length} visible</MedicStatusBadge>
+              <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
+                <div className='flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 sm:w-72'>
+                  <Search aria-hidden='true' className='size-4 shrink-0 text-muted-foreground' />
+                  <input
+                    className='min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground'
+                    placeholder='Search modules'
+                    value={moduleQuery}
+                    onChange={(event) => setModuleQuery(event.target.value)}
+                  />
+                </div>
+                <MedicStatusBadge variant='outline'>
+                  {filteredModules.length}/{modules.length} visible
+                </MedicStatusBadge>
+              </div>
             </div>
 
-            <div className='medic-dashboard-record-grid'>
-              {modules.map((item) => (
-                <RouteCard key={item.key} item={item} />
-              ))}
-            </div>
+            {filteredModules.length === 0 ? (
+              <ModuleEmptyState onClear={() => setModuleQuery('')} />
+            ) : (
+              <div className='space-y-5'>
+                {groupedModules.map((group) => (
+                  <section key={group.id} className='space-y-3'>
+                    <div className='flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between'>
+                      <div>
+                        <h3 className='text-base font-semibold tracking-tight'>{group.title}</h3>
+                        <p className='text-sm text-muted-foreground'>{group.detail}</p>
+                      </div>
+                      <Badge variant='secondary' className='w-fit tabular-nums'>
+                        {group.items.length}
+                      </Badge>
+                    </div>
+                    <div className='medic-dashboard-record-grid'>
+                      {group.items.map((item) => (
+                        <RouteCard key={item.key} item={item} />
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            )}
           </section>
         </>
       )}
@@ -1079,6 +1239,17 @@ const RouteCard = ({ item, compact }: { item: RouteCard; compact?: boolean }) =>
   </Link>
 );
 
+const ModuleEmptyState = ({ onClear }: { onClear: () => void }) => (
+  <div className='rounded-lg border border-dashed border-border bg-card p-6 text-center'>
+    <Search aria-hidden='true' className='mx-auto size-8 text-muted-foreground' />
+    <div className='mt-3 font-medium'>No modules found</div>
+    <p className='mt-1 text-sm text-muted-foreground'>Try another module name or clear the search.</p>
+    <Button type='button' variant='outline' size='sm' className='mt-4 rounded-lg' onClick={onClear}>
+      Clear search
+    </Button>
+  </div>
+);
+
 const snapshotBadgeVariant = (tone?: RoleSnapshotFocus['tone']) =>
   tone === 'red'
     ? 'red'
@@ -1108,7 +1279,7 @@ const RoleSnapshot = ({ activeRole }: { activeRole: DashboardRole }) => {
             </div>
           </div>
         </div>
-        <Badge variant='outline'>Demo role surface</Badge>
+        <Badge variant='outline'>Role snapshot</Badge>
       </div>
 
       <div className='mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
