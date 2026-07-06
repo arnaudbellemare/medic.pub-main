@@ -25,6 +25,7 @@ import {
   PlugZap,
   RadioTower,
   Recycle,
+  RotateCcw,
   Salad,
   Search,
   Settings,
@@ -1157,6 +1158,12 @@ export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentMod
   }, [config.items, query, selectedLane]);
 
   const selectedItem = filteredItems.find((item) => item.id === selectedItemId) ?? filteredItems[0] ?? config.items[0];
+  const hasActiveFilters = selectedLane !== 'all' || query.trim().length > 0;
+  const resetWorkFilters = () => {
+    setSelectedLane('all');
+    setQuery('');
+    setSelectedItemId(config.items[0]?.id ?? '');
+  };
 
   const toggleDone = () => {
     if (!selectedItem) return;
@@ -1259,6 +1266,12 @@ export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentMod
                   <ClipboardCheck aria-hidden='true' className='mx-auto size-8 text-muted-foreground' />
                   <div className='mt-3 font-medium'>No matching work items.</div>
                   <p className='mt-1 text-sm text-muted-foreground'>Clear the search or switch lanes.</p>
+                  {hasActiveFilters ? (
+                    <Button type='button' variant='outline' size='sm' className='mt-4' onClick={resetWorkFilters}>
+                      <RotateCcw aria-hidden='true' className='size-4' />
+                      Reset worklist
+                    </Button>
+                  ) : null}
                 </div>
               </div>
             ) : (
@@ -1266,6 +1279,7 @@ export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentMod
                 <button
                   key={item.id}
                   type='button'
+                  aria-pressed={selectedItem?.id === item.id}
                   className={cn(
                     'grid w-full gap-3 p-4 text-left transition-colors hover:bg-muted/35 md:grid-cols-[minmax(0,1fr)_120px]',
                     selectedItem?.id === item.id && 'bg-muted/45'

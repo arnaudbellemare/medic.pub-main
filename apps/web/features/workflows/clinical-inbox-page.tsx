@@ -12,6 +12,7 @@ import {
   Inbox,
   PackageSearch,
   RadioTower,
+  RotateCcw,
   Search,
   Sparkles,
   Stethoscope
@@ -181,6 +182,17 @@ export const ClinicalInboxPage = () => {
   const highPriority = items.filter((item) => item.priority === 'high').length;
   const clinicalCount = items.filter((item) => item.kind === 'clinical' || item.kind === 'device').length;
   const operationsCount = items.filter((item) => item.kind === 'stock' || item.kind === 'scheduling').length;
+  const hasActiveFilters = selectedKind !== 'all' || query.trim().length > 0;
+  const focusHighPriority = () => {
+    setSelectedKind('all');
+    setQuery('');
+    setSelectedItemId(items.find((item) => item.priority === 'high')?.id ?? items[0]?.id ?? null);
+  };
+  const resetFilters = () => {
+    setSelectedKind('all');
+    setQuery('');
+    setSelectedItemId(items[0]?.id ?? null);
+  };
 
   return (
     <main className='medic-inbox mx-auto w-full max-w-[1180px] space-y-5 pb-10'>
@@ -196,7 +208,7 @@ export const ClinicalInboxPage = () => {
           </p>
         </div>
         <div className='flex flex-wrap gap-2'>
-          <Button variant='secondary' className='rounded-lg'>
+          <Button type='button' variant='secondary' className='rounded-lg' onClick={focusHighPriority}>
             <Sparkles aria-hidden='true' className='size-4' />
             AI prioritize
           </Button>
@@ -287,6 +299,12 @@ export const ClinicalInboxPage = () => {
                   <CheckCircle2 aria-hidden='true' className='mx-auto size-8 text-green-600' />
                   <div className='mt-3 font-medium'>No inbox items match this view.</div>
                   <p className='mt-1 text-sm text-muted-foreground'>Clear the filter or search another source.</p>
+                  {hasActiveFilters ? (
+                    <Button type='button' variant='outline' size='sm' className='mt-4' onClick={resetFilters}>
+                      <RotateCcw aria-hidden='true' className='size-4' />
+                      Reset queue
+                    </Button>
+                  ) : null}
                 </div>
               </div>
             ) : (
@@ -298,6 +316,7 @@ export const ClinicalInboxPage = () => {
                   <button
                     key={item.id}
                     type='button'
+                    aria-pressed={selected}
                     className={cn('medic-inbox-row', selected && 'is-selected')}
                     onClick={() => setSelectedItemId(item.id)}
                   >

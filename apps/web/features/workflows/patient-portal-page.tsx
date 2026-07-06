@@ -15,6 +15,7 @@ import { H2 } from '@repo/ui/components/typography';
 import { cn } from '@repo/ui/lib/utils';
 import { format } from 'date-fns';
 import {
+  ArrowRight,
   Bell,
   Calendar,
   CheckCircle2,
@@ -26,6 +27,7 @@ import {
   Users,
   Watch
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
@@ -34,14 +36,22 @@ type PriorityItem = {
   id: string;
   title: string;
   detail: string;
-  href: string;
-  icon: typeof FileText;
+  icon: LucideIcon;
+  view?: PortalView;
+  href?: string;
+  actionLabel?: string;
 };
 
 const formatPortalDate = (date?: string | null) => {
   if (!date) return '-';
   const parsedDate = new Date(date);
   return Number.isNaN(parsedDate.getTime()) ? '-' : format(parsedDate, 'dd/MM/yyyy HH:mm');
+};
+
+const formatPortalTime = (date?: string | null) => {
+  if (!date) return '-';
+  const parsedDate = new Date(date);
+  return Number.isNaN(parsedDate.getTime()) ? '-' : format(parsedDate, 'HH:mm');
 };
 
 const sectionTitles: Record<PortalView, string> = {
@@ -108,46 +118,52 @@ export const PatientPortalPage = () => {
     { key: 'helpers' as const, label: 'Helpers', count: canManageHelpers ? 1 : 0, icon: Users }
   ];
 
-  const priorityItems: PriorityItem[] = [
-    documents.length > 0
-      ? {
-          id: 'documents',
-          title: 'Review shared documents',
-          detail: `${Math.min(documents.length, 4)} recent document${documents.length === 1 ? '' : 's'} available`,
-          href: '/documents',
-          icon: FileText
-        }
-      : null,
-    upcomingAppointments.length > 0
-      ? {
-          id: 'appointments',
-          title: 'Prepare for next appointment',
-          detail: `${upcomingAppointments[0]?.title ?? 'Upcoming appointment'} - ${formatPortalDate(
-            upcomingAppointments[0]?.startDate
-          )}`,
-          href: '/portal',
-          icon: Calendar
-        }
-      : null,
-    wearableConnections.length > 0
-      ? {
-          id: 'wearables',
-          title: 'Review wearable sharing',
-          detail: `${sharedWearables.length} of ${wearableConnections.length} source${
-            wearableConnections.length === 1 ? '' : 's'
-          } shared with clinic`,
-          href: '/portal/wearables',
-          icon: Watch
-        }
-      : null,
-    {
-      id: 'security',
-      title: 'Review privacy settings',
-      detail: 'See who can access this profile and what is shared.',
-      href: '/portal/security',
-      icon: ShieldCheck
-    }
-  ].filter((item): item is PriorityItem => Boolean(item));
+  const priorityItems = (
+    [
+      documents.length > 0
+        ? {
+            id: 'documents',
+            title: 'Review shared documents',
+            detail: `${Math.min(documents.length, 4)} recent document${documents.length === 1 ? '' : 's'} available`,
+            icon: FileText,
+            view: 'documents',
+            actionLabel: 'Review'
+          }
+        : null,
+      upcomingAppointments.length > 0
+        ? {
+            id: 'appointments',
+            title: 'Prepare for next appointment',
+            detail: `${upcomingAppointments[0]?.title ?? 'Upcoming appointment'} - ${formatPortalDate(
+              upcomingAppointments[0]?.startDate
+            )}`,
+            icon: Calendar,
+            view: 'appointments',
+            actionLabel: 'Prepare'
+          }
+        : null,
+      wearableConnections.length > 0
+        ? {
+            id: 'wearables',
+            title: 'Review wearable sharing',
+            detail: `${sharedWearables.length} of ${wearableConnections.length} source${
+              wearableConnections.length === 1 ? '' : 's'
+            } shared with clinic`,
+            icon: Watch,
+            view: 'wearables',
+            actionLabel: 'Review'
+          }
+        : null,
+      {
+        id: 'security',
+        title: 'Review privacy settings',
+        detail: 'See who can access this profile and what is shared.',
+        icon: ShieldCheck,
+        view: 'security',
+        actionLabel: 'Open'
+      }
+    ] as Array<PriorityItem | null>
+  ).filter((item): item is PriorityItem => Boolean(item));
 
   if (isLoading) {
     return (
@@ -188,7 +204,16 @@ export const PatientPortalPage = () => {
         </div>
       </div>
 
-      <PatientHomeSnapshot patientName={patientName} />
+      <PatientHomeSnapshot
+        patientName={patientName}
+        activeDiagnosisCount={activeDiagnoses.length}
+        documentCount={documents.length}
+        onSelectView={setSelectedView}
+        sharedWearableCount={sharedWearables.length}
+        upcomingAppointment={upcomingAppointments[0]}
+        wearableConnectionCount={wearableConnections.length}
+        wearableMetrics={wearableMetrics}
+      />
 
       <MedicPanel className='overflow-hidden'>
         <div className='grid lg:grid-cols-[220px_minmax(0,1fr)_320px]'>
@@ -238,12 +263,8 @@ export const PatientPortalPage = () => {
             <div className='divide-y divide-border'>
               {priorityItems.map((item) => {
                 const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className='group grid gap-3 p-4 transition-colors hover:bg-muted/20 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'
-                  >
+                const content = (
+                  <>
                     <div className='min-w-0'>
                       <div className='flex items-center gap-2'>
                         <Icon className='size-4 shrink-0 text-primary' />
@@ -251,7 +272,34 @@ export const PatientPortalPage = () => {
                       </div>
                       <p className='mt-1 truncate text-sm text-muted-foreground'>{item.detail}</p>
                     </div>
-                    <span className='text-sm font-medium text-muted-foreground group-hover:text-foreground'>Open</span>
+                    <span className='text-sm font-medium text-muted-foreground group-hover:text-foreground'>
+                      {item.actionLabel ?? 'Open'}
+                    </span>
+                  </>
+                );
+                const className =
+                  'group grid w-full gap-3 p-4 text-left transition-colors hover:bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center';
+
+                if (item.view) {
+                  return (
+                    <button
+                      key={item.id}
+                      type='button'
+                      className={className}
+                      onClick={() => setSelectedView(item.view!)}
+                    >
+                      {content}
+                    </button>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href ?? '/portal'}
+                    className={className}
+                  >
+                    {content}
                   </Link>
                 );
               })}
@@ -268,6 +316,7 @@ export const PatientPortalPage = () => {
                 activeDiagnoses={activeDiagnoses}
                 wearableConnections={wearableConnections}
                 canManageHelpers={canManageHelpers}
+                onSelectView={setSelectedView}
               />
             </div>
           </section>
@@ -317,7 +366,8 @@ const PortalSection = ({
   upcomingAppointments,
   activeDiagnoses,
   wearableConnections,
-  canManageHelpers
+  canManageHelpers,
+  onSelectView
 }: {
   selectedView: PortalView;
   profile: ReturnType<typeof useCurrentProfile>['data'];
@@ -327,10 +377,11 @@ const PortalSection = ({
   activeDiagnoses: NonNullable<ReturnType<typeof useProfileDiagnoses>['data']>;
   wearableConnections: NonNullable<ReturnType<typeof useWearableConnections>['data']>;
   canManageHelpers: boolean;
+  onSelectView: (view: PortalView) => void;
 }) => {
   if (selectedView === 'documents') {
     return (
-      <SectionRows emptyLabel='No documents shared yet.'>
+      <SectionRows emptyActionHref='/documents' emptyActionLabel='Open documents' emptyLabel='No documents shared yet.'>
         {documents.slice(0, 5).map((document) => (
           <PortalRow key={document.id} icon={FileText} title={document.title} detail={document.description || document.type} />
         ))}
@@ -340,7 +391,11 @@ const PortalSection = ({
 
   if (selectedView === 'appointments') {
     return (
-      <SectionRows emptyLabel='No upcoming appointments.'>
+      <SectionRows
+        emptyActionLabel='Review record'
+        emptyLabel='No upcoming appointments.'
+        onEmptyAction={() => onSelectView('overview')}
+      >
         {upcomingAppointments.slice(0, 5).map((appointment) => (
           <PortalRow
             key={appointment.id}
@@ -355,7 +410,11 @@ const PortalSection = ({
 
   if (selectedView === 'history') {
     return (
-      <SectionRows emptyLabel='No active health items recorded.'>
+      <SectionRows
+        emptyActionHref='/documents'
+        emptyActionLabel='Open documents'
+        emptyLabel='No active health items recorded.'
+      >
         {activeDiagnoses.slice(0, 5).map((diagnosis) => (
           <PortalRow
             key={diagnosis.id}
@@ -370,7 +429,11 @@ const PortalSection = ({
 
   if (selectedView === 'wearables') {
     return (
-      <SectionRows emptyLabel='No wearable connected yet.'>
+      <SectionRows
+        emptyActionHref='/portal/wearables'
+        emptyActionLabel='Manage wearables'
+        emptyLabel='No wearable connected yet.'
+      >
         {wearableConnections.slice(0, 5).map((connection) => (
           <PortalRow
             key={connection.id}
@@ -465,14 +528,78 @@ const PortalSection = ({
   );
 };
 
-const PatientHomeSnapshot = ({ patientName }: { patientName: string }) => {
+const PatientHomeSnapshot = ({
+  patientName,
+  activeDiagnosisCount,
+  documentCount,
+  onSelectView,
+  sharedWearableCount,
+  upcomingAppointment,
+  wearableConnectionCount,
+  wearableMetrics
+}: {
+  patientName: string;
+  activeDiagnosisCount: number;
+  documentCount: number;
+  onSelectView: (view: PortalView) => void;
+  sharedWearableCount: number;
+  upcomingAppointment?: NonNullable<ReturnType<typeof useAppointments>['data']>[number];
+  wearableConnectionCount: number;
+  wearableMetrics: NonNullable<ReturnType<typeof useWearableMetrics>['data']>;
+}) => {
+  const readyItemCount = [
+    documentCount > 0,
+    Boolean(upcomingAppointment),
+    activeDiagnosisCount > 0,
+    wearableConnectionCount > 0
+  ].filter(Boolean).length;
+  const latestMetrics = wearableMetrics
+    .slice()
+    .sort((a, b) => new Date(b.measuredOn || '').getTime() - new Date(a.measuredOn || '').getTime())
+    .slice(0, 2);
+  const notificationItems = [
+    documentCount > 0
+      ? `${documentCount} shared document${documentCount === 1 ? '' : 's'} available.`
+      : 'No new shared documents.',
+    upcomingAppointment
+      ? `Next visit: ${upcomingAppointment.title} at ${formatPortalDate(upcomingAppointment.startDate)}.`
+      : 'No upcoming appointment on this profile.',
+    wearableConnectionCount > 0
+      ? `${sharedWearableCount} of ${wearableConnectionCount} wearable source${
+          wearableConnectionCount === 1 ? '' : 's'
+        } shared with clinic.`
+      : 'Wearables can be connected from the portal.'
+  ];
   const quickTiles = [
-    { label: 'My record', detail: 'Profile and history', href: '/portal', icon: UserRound },
-    { label: 'Appointments', detail: 'Next visit confirmed', href: '/portal', icon: Calendar },
-    { label: 'Results', detail: 'Latest lab files', href: '/documents', icon: FileText },
-    { label: 'Prescriptions', detail: 'Medication documents', href: '/documents', icon: CheckCircle2 },
-    { label: 'Wearables', detail: 'Apple Watch shared', href: '/portal/wearables', icon: Watch },
-    { label: 'Access', detail: 'Sharing and helpers', href: '/portal/security', icon: ShieldCheck }
+    { label: 'My record', detail: 'Profile and permissions', view: 'overview' as const, icon: UserRound },
+    {
+      label: 'Appointments',
+      detail: upcomingAppointment ? formatPortalDate(upcomingAppointment.startDate) : 'No visit scheduled',
+      view: 'appointments' as const,
+      icon: Calendar
+    },
+    {
+      label: 'Results',
+      detail: `${documentCount} shared file${documentCount === 1 ? '' : 's'}`,
+      view: 'documents' as const,
+      icon: FileText
+    },
+    {
+      label: 'Health history',
+      detail: `${activeDiagnosisCount} active item${activeDiagnosisCount === 1 ? '' : 's'}`,
+      view: 'history' as const,
+      icon: HeartPulse
+    },
+    {
+      label: 'Wearables',
+      detail:
+        wearableConnectionCount > 0
+          ? `${sharedWearableCount}/${wearableConnectionCount} shared`
+          : 'Connect a source',
+      view: 'wearables' as const,
+      icon: Watch
+    },
+    { label: 'Access', detail: 'Sharing and helpers', view: 'security' as const, icon: ShieldCheck }
   ];
 
   return (
@@ -490,27 +617,22 @@ const PatientHomeSnapshot = ({ patientName }: { patientName: string }) => {
             </div>
             <div className='rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm'>
               <div className='flex items-center justify-between gap-4'>
-                <span className='text-muted-foreground'>Health score</span>
-                <Badge variant='green'>+3</Badge>
+                <span className='text-muted-foreground'>Care packet</span>
+                <Badge variant={readyItemCount >= 3 ? 'green' : 'outline'}>{readyItemCount} ready</Badge>
               </div>
               <div className='mt-2 flex items-end gap-2'>
-                <span className='text-3xl font-semibold tabular-nums'>78</span>
-                <span className='pb-1 text-sm text-muted-foreground'>/100</span>
+                <span className='text-3xl font-semibold tabular-nums'>{readyItemCount}</span>
+                <span className='pb-1 text-sm text-muted-foreground'>/4</span>
               </div>
-              <div className='mt-1 text-xs text-muted-foreground'>Based on Apple Watch signals and record review.</div>
+              <div className='mt-1 text-xs text-muted-foreground'>Documents, visits, history, and wearable sharing.</div>
             </div>
           </div>
 
           <div className='mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
             {quickTiles.map((tile) => {
               const Icon = tile.icon;
-
-              return (
-                <Link
-                  key={tile.label}
-                  href={tile.href}
-                  className='group rounded-lg border border-border bg-card p-3 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-                >
+              const content = (
+                <>
                   <div className='flex items-start justify-between gap-3'>
                     <span className='flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-primary'>
                       <Icon aria-hidden='true' className='size-4' />
@@ -519,7 +641,20 @@ const PatientHomeSnapshot = ({ patientName }: { patientName: string }) => {
                   </div>
                   <div className='mt-3 text-sm font-semibold'>{tile.label}</div>
                   <div className='mt-1 text-xs leading-5 text-muted-foreground'>{tile.detail}</div>
-                </Link>
+                </>
+              );
+              const className =
+                'group rounded-lg border border-border bg-card p-3 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+              return (
+                <button
+                  key={tile.label}
+                  type='button'
+                  className={className}
+                  onClick={() => onSelectView(tile.view)}
+                >
+                  {content}
+                </button>
               );
             })}
           </div>
@@ -532,12 +667,18 @@ const PatientHomeSnapshot = ({ patientName }: { patientName: string }) => {
                 <Calendar className='size-4 shrink-0 text-primary' />
                 <div className='truncate text-sm font-semibold'>Next appointment</div>
               </div>
-              <Badge variant='green'>Confirmed</Badge>
+              <Badge variant={upcomingAppointment ? 'green' : 'outline'}>
+                {upcomingAppointment?.status?.replaceAll('_', ' ').toLowerCase() ?? 'None'}
+              </Badge>
             </div>
-            <div className='mt-3 text-xl font-semibold'>10:30</div>
-            <div className='mt-1 text-sm text-muted-foreground'>Dr. Benali - Cardiology · Thursday June 5</div>
-            <Button asChild size='sm' className='mt-4'>
-              <Link href='/portal'>Book appointment</Link>
+            <div className='mt-3 text-xl font-semibold'>{formatPortalTime(upcomingAppointment?.startDate)}</div>
+            <div className='mt-1 text-sm text-muted-foreground'>
+              {upcomingAppointment
+                ? `${upcomingAppointment.title} - ${formatPortalDate(upcomingAppointment.startDate)}`
+                : 'No upcoming appointment on this profile.'}
+            </div>
+            <Button type='button' size='sm' className='mt-4' onClick={() => onSelectView('appointments')}>
+              {upcomingAppointment ? 'Prepare visit' : 'View appointments'}
             </Button>
           </div>
 
@@ -548,8 +689,11 @@ const PatientHomeSnapshot = ({ patientName }: { patientName: string }) => {
                 Notifications
               </div>
               <div className='mt-3 grid gap-2 text-sm text-muted-foreground'>
-                <div className='rounded-md border border-border bg-muted/20 p-2'>Blood results are available.</div>
-                <div className='rounded-md border border-border bg-muted/20 p-2'>Prescription renewed by Dr. Benali.</div>
+                {notificationItems.slice(0, 2).map((item) => (
+                  <div key={item} className='rounded-md border border-border bg-muted/20 p-2'>
+                    {item}
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -558,10 +702,23 @@ const PatientHomeSnapshot = ({ patientName }: { patientName: string }) => {
                 <HeartPulse className='size-4 text-primary' />
                 Recent vitals
               </div>
-              <div className='mt-3 space-y-3 text-sm'>
-                <VitalProgress label='Blood pressure' value='132/84' width='72%' tone='amber' />
-                <VitalProgress label='Blood sugar' value='1.28 g/L' width='55%' tone='primary' />
-              </div>
+              {latestMetrics.length > 0 ? (
+                <div className='mt-3 space-y-3 text-sm'>
+                  {latestMetrics.map((metric, index) => (
+                    <VitalProgress
+                      key={`${metric.kind}-${metric.measuredOn}`}
+                      label={formatMetricKind(metric.kind)}
+                      value={`${metric.value}${metric.unit ? ` ${metric.unit}` : ''}`}
+                      width={index === 0 ? '72%' : '55%'}
+                      tone={index === 0 ? 'primary' : 'amber'}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className='mt-3 rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground'>
+                  No wearable vitals shared yet.
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -592,12 +749,47 @@ const VitalProgress = ({
   </div>
 );
 
-const SectionRows = ({ children, emptyLabel }: { children: React.ReactNode; emptyLabel?: string }) => {
+const formatMetricKind = (kind: string) =>
+  kind
+    .replaceAll('_', ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+const SectionRows = ({
+  children,
+  emptyActionHref,
+  emptyActionLabel,
+  emptyLabel,
+  onEmptyAction
+}: {
+  children: React.ReactNode;
+  emptyActionHref?: string;
+  emptyActionLabel?: string;
+  emptyLabel?: string;
+  onEmptyAction?: () => void;
+}) => {
   const rows = Array.isArray(children) ? children.filter(Boolean) : children;
   const isEmpty = Array.isArray(rows) ? rows.length === 0 : !rows;
 
   if (isEmpty && emptyLabel) {
-    return <div className='rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground'>{emptyLabel}</div>;
+    return (
+      <div className='rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground'>
+        <div>{emptyLabel}</div>
+        {emptyActionHref ? (
+          <Button asChild variant='outline' size='sm' className='mt-3'>
+            <Link href={emptyActionHref}>
+              {emptyActionLabel ?? 'Open'}
+              <ArrowRight className='size-4' />
+            </Link>
+          </Button>
+        ) : onEmptyAction ? (
+          <Button type='button' variant='outline' size='sm' className='mt-3' onClick={onEmptyAction}>
+            {emptyActionLabel ?? 'Open'}
+            <ArrowRight className='size-4' />
+          </Button>
+        ) : null}
+      </div>
+    );
   }
 
   return <div className='grid gap-2'>{rows}</div>;
@@ -608,7 +800,7 @@ const PortalRow = ({
   title,
   detail
 }: {
-  icon: typeof FileText;
+  icon: LucideIcon;
   title: string;
   detail: string;
 }) => (
@@ -630,7 +822,7 @@ const PatientAction = ({
   primary
 }: {
   href: string;
-  icon: typeof FileText;
+  icon: LucideIcon;
   label: string;
   primary?: boolean;
 }) => (
