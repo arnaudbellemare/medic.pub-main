@@ -7,32 +7,6 @@ import { useCurrentMember } from '@/features/member/use-current-member';
 import { canAccessDemoModule } from '@/features/workflows/demo-role-matrix';
 import { getActiveDemoMember, isDemoSessionActive } from '@/lib/demo-auth';
 import { useI18n } from '@/locales/client';
-import {
-  Bars3Icon,
-  Cog6ToothIcon as Cog6ToothIconOutline,
-  ComputerDesktopIcon as ComputerDesktopIconOutline,
-  DocumentTextIcon as DocumentTextIconOutline,
-  HomeIcon as HomeIconOutline,
-  InboxStackIcon as InboxStackIconOutline,
-  PresentationChartLineIcon as PresentationChartLineIconOutline,
-  ShieldCheckIcon as ShieldCheckIconOutline,
-  ShoppingBagIcon as ShoppingBagIconOutline,
-  UserGroupIcon as UserGroupIconOutline,
-  UserIcon as UserIconOutline,
-  XMarkIcon
-} from '@heroicons/react/24/outline';
-import {
-  Cog6ToothIcon as Cog6ToothIconSolid,
-  ComputerDesktopIcon as ComputerDesktopIconSolid,
-  DocumentTextIcon as DocumentTextIconSolid,
-  HomeIcon as HomeIconSolid,
-  InboxStackIcon as InboxStackIconSolid,
-  PresentationChartLineIcon as PresentationChartLineIconSolid,
-  ShieldCheckIcon as ShieldCheckIconSolid,
-  ShoppingBagIcon as ShoppingBagIconSolid,
-  UserGroupIcon as UserGroupIconSolid,
-  UserIcon as UserIconSolid
-} from '@heroicons/react/24/solid';
 import { Logo } from '@repo/ui/components/logo';
 import { H4 } from '@repo/ui/components/typography';
 import { useIsMobile } from '@repo/ui/hooks/use-is-mobile';
@@ -45,12 +19,18 @@ import {
   Building,
   Building2,
   CalendarClock,
+  ChevronDown,
   ClipboardList,
   CreditCard,
   Droplets,
   FileStack,
+  FileText,
   FlaskConical,
+  History,
+  House,
+  Inbox,
   MessageCircle,
+  Menu,
   Monitor,
   PackageCheck,
   PanelLeftClose,
@@ -61,7 +41,9 @@ import {
   Recycle,
   Salad,
   Search,
+  Settings,
   ShieldCheck,
+  ShoppingBag,
   ShoppingCart,
   Smartphone,
   Sparkles,
@@ -69,8 +51,11 @@ import {
   Syringe,
   DoorOpen,
   UserCog,
+  UserRound,
+  UsersRound,
   Watch,
-  Wrench
+  Wrench,
+  X
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -82,6 +67,7 @@ type MenuItem = {
   href: string;
   icon: ReactNode | ((isActive: boolean) => ReactNode);
   hidden?: boolean;
+  children?: MenuItem[];
 };
 
 type MenuSection = {
@@ -96,6 +82,7 @@ export const Sidebar = () => {
   const isMobile = useIsMobile();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [isMounted, setIsMounted] = useState(false);
   const [demoMember, setDemoMember] = useState<Member | null>(null);
   const currentProfileQuery = useCurrentProfile();
@@ -141,12 +128,7 @@ export const Sidebar = () => {
             name: t('sidebar.items.dashboard'),
             href: homeHref,
             hidden: !isMemberReady,
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <HomeIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <HomeIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <House className='h-5 w-5' />
           },
           {
             name: 'Clinical inbox',
@@ -158,12 +140,7 @@ export const Sidebar = () => {
               currentMember?.diagnosisAccessLevel === 'NONE' &&
               currentMember?.appointmentAccessLevel === 'NONE' &&
               currentMember?.profileAccessLevel === 'NONE',
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <InboxStackIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <InboxStackIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <Inbox className='h-5 w-5' />
           },
           {
             name: 'Surveillance',
@@ -175,12 +152,7 @@ export const Sidebar = () => {
               !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN'].includes(
                 currentMember.clinicRole
               ),
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <PresentationChartLineIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <PresentationChartLineIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <BarChart3 className='h-5 w-5' />
           },
           {
             name: 'Dashboards / stats',
@@ -198,12 +170,7 @@ export const Sidebar = () => {
               !['ADMIN', 'DOCTOR', 'NURSE', 'FINANCE', 'STOCK_MANAGER', 'TECHNICIAN', 'RECEPTIONIST'].includes(
                 currentMember.clinicRole
               ),
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <ComputerDesktopIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <ComputerDesktopIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <Monitor className='h-5 w-5' />
           },
           {
             name: 'Admissions / ADT',
@@ -256,12 +223,7 @@ export const Sidebar = () => {
             name: t('sidebar.items.documents'),
             hidden: !isMemberReady || currentMember?.documentAccessLevel === 'NONE',
             href: '/documents',
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <DocumentTextIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <DocumentTextIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <FileText className='h-5 w-5' />
           },
           {
             name: t('sidebar.items.medicalData'),
@@ -272,12 +234,7 @@ export const Sidebar = () => {
               currentMember?.diagnosisAccessLevel === 'NONE' &&
               currentMember?.doctorAccessLevel === 'NONE' &&
               currentMember?.appointmentAccessLevel === 'NONE',
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <ComputerDesktopIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <ComputerDesktopIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <Monitor className='h-5 w-5' />
           },
           {
             name: 'Consultations',
@@ -382,12 +339,7 @@ export const Sidebar = () => {
             name: 'Patient portal',
             href: '/portal',
             hidden: !isMemberReady || currentMember?.profileAccessLevel === 'NONE',
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <InboxStackIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <InboxStackIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <Inbox className='h-5 w-5' />
           },
           {
             name: 'Wearables',
@@ -433,12 +385,7 @@ export const Sidebar = () => {
               isPatientRole ||
               (!canAccessDemoModule(currentMember?.clinicRole, 'pharmacie') &&
                 !canAccessDemoModule(currentMember?.clinicRole, 'inventaire')),
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <ShoppingBagIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <ShoppingBagIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <ShoppingBag className='h-5 w-5' />
           },
           {
             name: 'Inventory / supply',
@@ -461,12 +408,7 @@ export const Sidebar = () => {
             href: '/billing-odoo',
             hidden:
               !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'facturation'),
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <PresentationChartLineIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <PresentationChartLineIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <CreditCard className='h-5 w-5' />
           },
           {
             name: 'Insurance',
@@ -525,34 +467,19 @@ export const Sidebar = () => {
             name: t('sidebar.items.members'),
             href: '/members',
             hidden: !isMemberReady || currentMember?.memberAccessLevel === 'NONE',
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <UserGroupIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <UserGroupIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <UsersRound className='h-5 w-5' />
           },
           {
             name: t('sidebar.items.history'),
             href: '/history',
             hidden: !isMemberReady || currentMember?.historyAccessLevel === 'NONE',
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <ShieldCheckIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <ShieldCheckIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <History className='h-5 w-5' />
           },
           {
             name: t('sidebar.items.settings'),
             href: '/settings',
             hidden: !isMemberReady || currentMember?.profileAccessLevel === 'NONE',
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <Cog6ToothIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <Cog6ToothIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <Settings className='h-5 w-5' />
           }
         ]
       }
@@ -565,22 +492,12 @@ export const Sidebar = () => {
           {
             name: t('sidebar.items.users'),
             href: '/admin/users',
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <UserIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <UserIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <UserRound className='h-5 w-5' />
           },
           {
             name: t('sidebar.items.diagnosis'),
             href: '/admin/diagnosis',
-            icon: (isActive: boolean) =>
-              isActive ? (
-                <ShieldCheckIconSolid className='text-primary h-5 w-5' />
-              ) : (
-                <ShieldCheckIconOutline className='text-primary h-5 w-5' />
-              )
+            icon: () => <ShieldCheck className='h-5 w-5' />
           }
         ]
       });
@@ -588,11 +505,146 @@ export const Sidebar = () => {
     return sections;
   }, [homeHref, isPatientRole, isMemberReady, canUsePublicAccessScreens, userQuery.data?.role, currentMember, t]);
 
+  const compactMenuSections: MenuSection[] = useMemo(() => {
+    const allItems = menuSections.flatMap((section) => section.items);
+    const findItem = (href: string) => allItems.find((item) => item.href === href);
+    const pickItems = (hrefs: string[]) =>
+      hrefs
+        .map((href) => findItem(href))
+        .filter((item): item is MenuItem => Boolean(item && !item.hidden));
+    const compactSection = (title: string, items: MenuItem[]): MenuSection => ({
+      title,
+      items: items.filter((item) => !item.hidden)
+    });
+    const groupItem = (name: string, href: string, hrefs: string[], fallbackIcon: ReactNode): MenuItem => {
+      const children = pickItems(hrefs);
+
+      return {
+        name,
+        href,
+        hidden: children.length === 0,
+        icon: findItem(href)?.icon ?? (() => fallbackIcon),
+        children
+      };
+    };
+
+    const patientPortalRoutes =
+      homeHref === '/portal'
+        ? [
+            '/portal/wearables',
+            '/portal/ai-activity',
+            '/portal/security',
+            '/audit-access-log',
+            '/portal/bills',
+            '/portal/messages'
+          ]
+        : [
+            '/portal',
+            '/portal/wearables',
+            '/portal/ai-activity',
+            '/portal/security',
+            '/audit-access-log',
+            '/portal/bills',
+            '/portal/messages'
+          ];
+
+    const sections = [
+      compactSection(t('sidebar.sections.general'), [
+        ...pickItems([homeHref, '/clinical-inbox']),
+        groupItem(
+          'Command center',
+          '/operations',
+          ['/operations', '/surveillance', '/stats'],
+          <Monitor className='h-5 w-5' />
+        ),
+        groupItem(
+          'Patient flow',
+          '/admissions',
+          ['/admissions', '/beds', '/emergency-triage', '/or-planning', '/discharge', '/waiting-room', '/kiosk'],
+          <ClipboardList className='text-primary h-5 w-5' />
+        )
+      ]),
+      compactSection(t('sidebar.sections.healthData'), [
+        ...pickItems(['/documents']),
+        groupItem(
+          'Clinical record',
+          '/medical-data',
+          [
+            '/medical-data',
+            '/medical-data/consultations',
+            '/medical-data/appointments',
+            '/medical-data/specialty-forms',
+            '/sessions-treatments',
+            '/forms-protocols',
+            '/medical-data/laboratory',
+            '/radiology-pacs',
+            '/medical-data/prescriptions'
+          ],
+          <Monitor className='h-5 w-5' />
+        ),
+        groupItem(
+          'Patient portal',
+          patientPortalRoutes[0] ?? '/portal',
+          patientPortalRoutes,
+          <Inbox className='h-5 w-5' />
+        ),
+        groupItem(
+          'Signals & services',
+          '/medical-data/wearables',
+          [
+            '/medical-data/device-imports',
+            '/medical-data/timeline',
+            '/medical-data/wearables',
+            '/vitals-monitoring',
+            '/blood-bank',
+            '/sterilization',
+            '/nutrition',
+            '/biomedical'
+          ],
+          <Activity className='text-primary h-5 w-5' />
+        )
+      ]),
+      compactSection('Operations', [
+        groupItem(
+          'Hospital operations',
+          '/stock-pharmacy',
+          [
+            '/stock-pharmacy',
+            '/inventory-supply',
+            '/purchasing',
+            '/billing-odoo',
+            '/insurance',
+            '/quality-incidents',
+            '/hr-payroll',
+            '/implementation-roadmap',
+            '/multi-facility',
+            '/integrations',
+            '/facility-setup',
+            '/roles-permissions'
+          ],
+          <ShoppingBag className='h-5 w-5' />
+        )
+      ]),
+      compactSection(t('sidebar.sections.profile'), [
+        groupItem(
+          'Team & access',
+          '/members',
+          ['/members', '/history', '/settings', '/admin/users', '/admin/diagnosis'],
+          <UsersRound className='h-5 w-5' />
+        )
+      ])
+    ];
+
+    return sections.filter((section) => section.items.length > 0);
+  }, [homeHref, menuSections, t]);
+
   const normalizedPathname = pathname.includes('/fr/') ? pathname.replace('/fr/', '/') : pathname;
 
   // Logique pour déterminer l'élément actuel avec la même approche que dans tabs.tsx
   const currentMenuItem = useMemo(() => {
-    const allItems = menuSections.flatMap((section) => section.items);
+    const allItems = compactMenuSections.flatMap((section) =>
+      section.items.flatMap((item) => (item.children?.length ? item.children : [item]))
+    );
     const matchingItems = allItems.filter(({ href }) => normalizedPathname.startsWith(href));
 
     if (matchingItems.length === 1) {
@@ -604,14 +656,14 @@ export const Sidebar = () => {
     }
 
     return allItems[0]; // Par défaut, retourne le premier élément
-  }, [menuSections, normalizedPathname]);
+  }, [compactMenuSections, normalizedPathname]);
 
   const mobilePrimaryTabs = isPatientRole
     ? [
         {
           name: 'Home',
           href: '/portal',
-          icon: <HomeIconOutline aria-hidden='true' className='h-5 w-5' />
+          icon: <House aria-hidden='true' className='h-5 w-5' />
         },
         {
           name: 'RDV',
@@ -621,7 +673,7 @@ export const Sidebar = () => {
         {
           name: 'Results',
           href: '/documents',
-          icon: <DocumentTextIconOutline aria-hidden='true' className='h-5 w-5' />
+          icon: <FileText aria-hidden='true' className='h-5 w-5' />
         },
         {
           name: 'Messages',
@@ -633,12 +685,12 @@ export const Sidebar = () => {
         {
           name: 'Home',
           href: '/dashboard',
-          icon: <HomeIconOutline aria-hidden='true' className='h-5 w-5' />
+          icon: <House aria-hidden='true' className='h-5 w-5' />
         },
         {
           name: 'Patients',
           href: '/profiles',
-          icon: <UserGroupIconOutline aria-hidden='true' className='h-5 w-5' />
+          icon: <UsersRound aria-hidden='true' className='h-5 w-5' />
         },
         {
           name: 'Agenda',
@@ -648,7 +700,7 @@ export const Sidebar = () => {
         {
           name: 'Alerts',
           href: '/clinical-inbox',
-          icon: <InboxStackIconOutline aria-hidden='true' className='h-5 w-5' />
+          icon: <Inbox aria-hidden='true' className='h-5 w-5' />
         }
       ];
 
@@ -658,6 +710,114 @@ export const Sidebar = () => {
     }
 
     return normalizedPathname.startsWith(href);
+  };
+
+  const getMenuItemIcon = (item: MenuItem, isActive: boolean) =>
+    typeof item.icon === 'function' ? item.icon(isActive) : item.icon;
+
+  const renderMenuIcon = (item: MenuItem, isActive: boolean, compact = false) => (
+    <span
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-md border transition-colors duration-150 [&>svg]:text-current',
+        compact ? 'size-6 [&>svg]:size-3.5' : 'size-7 [&>svg]:size-4',
+        isActive
+          ? 'border-primary/25 bg-primary/10 text-primary'
+          : 'border-transparent bg-transparent text-muted-foreground group-hover/nav-item:border-sidebar-border group-hover/nav-item:bg-background group-hover/nav-item:text-foreground'
+      )}
+    >
+      {getMenuItemIcon(item, isActive)}
+    </span>
+  );
+
+  const isMenuItemActive = (item: MenuItem) =>
+    currentMenuItem?.href === item.href || Boolean(item.children?.some((child) => currentMenuItem?.href === child.href));
+
+  const renderMenuItem = (item: MenuItem, collapsed = false) => {
+    const hasChildren = Boolean(item.children?.length);
+    const childIsActive = Boolean(item.children?.some((child) => currentMenuItem?.href === child.href));
+    const isActive = isMenuItemActive(item);
+    const isHovered = hoveredItem === item.href;
+    const isOpen = childIsActive || Boolean(openGroups[item.href]);
+
+    if (item.hidden) {
+      return null;
+    }
+
+    if (hasChildren && !collapsed) {
+      return (
+        <div key={item.href} className='flex flex-col gap-1'>
+          <button
+            type='button'
+            aria-expanded={isOpen}
+            onClick={() => setOpenGroups((current) => ({ ...current, [item.href]: !current[item.href] }))}
+            onMouseEnter={() => setHoveredItem(item.href)}
+            onMouseLeave={() => setHoveredItem(null)}
+            className={cn(
+              'group/nav-item flex w-full items-center gap-3 rounded-md border border-transparent px-2 py-1.5 text-left text-sm transition-[background,border-color,color] hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+              isActive && 'bg-sidebar-accent text-foreground'
+            )}
+          >
+            {renderMenuIcon(item, isActive || isHovered)}
+            <span className='min-w-0 flex-1 truncate font-medium text-foreground'>{item.name}</span>
+            <span className='rounded-full border border-sidebar-border bg-background px-1.5 py-0.5 text-[10px] font-semibold leading-none text-muted-foreground'>
+              {item.children?.length}
+            </span>
+            <ChevronDown
+              aria-hidden='true'
+              className={cn('h-4 w-4 text-muted-foreground transition-transform duration-150', isOpen && 'rotate-180')}
+            />
+          </button>
+
+          {isOpen ? (
+            <div className='ml-5 flex flex-col gap-0.5 border-l border-sidebar-border/80 pl-2'>
+              {item.children?.map((child) => {
+                const isChildActive = currentMenuItem?.href === child.href;
+                const isChildHovered = hoveredItem === child.href;
+
+                return (
+                  <Link
+                    key={child.href}
+                    href={child.href}
+                    aria-current={isChildActive ? 'page' : undefined}
+                    className={cn(
+                      'group/nav-item flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-[background,color] hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                      isChildActive && 'bg-sidebar-accent text-foreground'
+                    )}
+                    onMouseEnter={() => setHoveredItem(child.href)}
+                    onMouseLeave={() => setHoveredItem(null)}
+                    onClick={() => isMobile && setIsMobileMenuOpen(false)}
+                  >
+                    {renderMenuIcon(child, isChildActive || isChildHovered, true)}
+                    <span className='min-w-0 truncate font-medium'>{child.name}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+      );
+    }
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={isActive ? 'page' : undefined}
+        aria-label={collapsed ? item.name : undefined}
+        title={collapsed ? item.name : undefined}
+        className={cn(
+          'group/nav-item flex items-center gap-3 rounded-md border border-transparent text-sm transition-[background,border-color,color] hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+          collapsed ? 'justify-center px-0 py-2' : 'px-2 py-1.5',
+          isActive && 'bg-sidebar-accent text-foreground'
+        )}
+        onMouseEnter={() => setHoveredItem(item.href)}
+        onMouseLeave={() => setHoveredItem(null)}
+        onClick={() => isMobile && setIsMobileMenuOpen(false)}
+      >
+        {renderMenuIcon(item, isActive || isHovered, collapsed)}
+        {!collapsed ? <span className='min-w-0 truncate font-medium text-foreground'>{item.name}</span> : null}
+      </Link>
+    );
   };
 
   const renderSidebarContent = () => (
@@ -677,38 +837,13 @@ export const Sidebar = () => {
       <GlobalSearch />
 
       <div className='flex flex-col gap-5'>
-        {menuSections.map((section, sectionIndex) => (
+        {compactMenuSections.map((section, sectionIndex) => (
           <div key={sectionIndex} className='flex flex-col gap-2'>
             <span className='px-2 text-xs font-semibold text-muted-foreground/85'>
               {section.title}
             </span>
             <div className='flex flex-col gap-1'>
-              {section.items.map((item, itemIndex) => {
-                const isActive = currentMenuItem?.href === item.href;
-                const isHovered = hoveredItem === item.href;
-
-                if (item.hidden) {
-                  return null;
-                }
-
-                return (
-                  <Link
-                    key={itemIndex}
-                    href={item.href}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={cn(
-                      'flex items-center gap-3 rounded-md border border-transparent px-3 py-2 text-sm transition-[background,border-color,color] hover:bg-sidebar-accent',
-                      isActive && 'bg-sidebar-accent text-foreground'
-                    )}
-                    onMouseEnter={() => setHoveredItem(item.href)}
-                    onMouseLeave={() => setHoveredItem(null)}
-                    onClick={() => isMobile && setIsMobileMenuOpen(false)}
-                  >
-                    {typeof item.icon === 'function' ? item.icon(isActive || isHovered) : item.icon}
-                    <span className='font-medium text-foreground'>{item.name}</span>
-                  </Link>
-                );
-              })}
+              {section.items.map((item) => renderMenuItem(item))}
             </div>
           </div>
         ))}
@@ -734,9 +869,9 @@ export const Sidebar = () => {
               aria-controls='mobile-sidebar-menu'
               aria-expanded={isMobileMenuOpen}
               onClick={() => setIsMobileMenuOpen(true)}
-              className='cursor-pointer rounded-lg p-1.5 text-muted-foreground hover:bg-muted'
+              className='flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring'
             >
-              <Bars3Icon aria-hidden='true' className='h-6 w-6' />
+              <Menu aria-hidden='true' className='h-5 w-5' />
             </button>
           </div>
         </div>
@@ -760,9 +895,9 @@ export const Sidebar = () => {
                   type='button'
                   aria-label='Close navigation menu'
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className='cursor-pointer rounded-lg p-1.5 text-muted-foreground hover:bg-muted'
+                  className='flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring'
                 >
-                  <XMarkIcon aria-hidden='true' className='h-6 w-6' />
+                  <X aria-hidden='true' className='h-5 w-5' />
                 </button>
               </div>
             </div>
@@ -823,12 +958,12 @@ export const Sidebar = () => {
   return (
     <div
       className={cn(
-        'hidden shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar transition-[width,padding] duration-200 ease-out md:flex',
+        'hidden h-screen shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar transition-[width,padding] duration-200 ease-out md:flex',
         isDesktopCollapsed ? 'w-[72px] p-3' : 'w-[300px] p-3'
       )}
       data-sidebar-collapsed={isDesktopCollapsed}
     >
-      <div className={cn('flex flex-col', isDesktopCollapsed ? 'gap-4' : 'gap-6')}>
+      <div className={cn('flex min-h-0 flex-1 flex-col', isDesktopCollapsed ? 'gap-4' : 'gap-6')}>
         <div
           className={cn(
             'flex w-full items-center gap-3 px-1',
@@ -863,8 +998,8 @@ export const Sidebar = () => {
 
         {!isDesktopCollapsed ? <GlobalSearch /> : null}
 
-        <div className={cn('flex flex-col', isDesktopCollapsed ? 'gap-3' : 'gap-5')}>
-          {menuSections.map((section, sectionIndex) => (
+        <div className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto pr-1', isDesktopCollapsed ? 'gap-3' : 'gap-5')}>
+          {compactMenuSections.map((section, sectionIndex) => (
             <div key={sectionIndex} className={cn('flex flex-col', isDesktopCollapsed ? 'gap-1' : 'gap-2')}>
               <span
                 className={cn(
@@ -875,34 +1010,7 @@ export const Sidebar = () => {
                 {section.title}
               </span>
               <div className='flex flex-col gap-1'>
-                {section.items.map((item, itemIndex) => {
-                  const isActive = currentMenuItem?.href === item.href;
-                  const isHovered = hoveredItem === item.href;
-
-                  if (item.hidden) {
-                    return null;
-                  }
-
-                  return (
-                    <Link
-                      key={itemIndex}
-                      href={item.href}
-                      aria-current={isActive ? 'page' : undefined}
-                      aria-label={isDesktopCollapsed ? item.name : undefined}
-                      title={isDesktopCollapsed ? item.name : undefined}
-                      className={cn(
-                        'flex items-center gap-3 rounded-md border border-transparent text-sm transition-[background,border-color,color] hover:bg-sidebar-accent',
-                        isDesktopCollapsed ? 'justify-center px-0 py-2.5' : 'px-3 py-2',
-                        isActive && 'bg-sidebar-accent text-foreground'
-                      )}
-                      onMouseEnter={() => setHoveredItem(item.href)}
-                      onMouseLeave={() => setHoveredItem(null)}
-                    >
-                      {typeof item.icon === 'function' ? item.icon(isActive || isHovered) : item.icon}
-                      {!isDesktopCollapsed ? <span className='font-medium text-foreground'>{item.name}</span> : null}
-                    </Link>
-                  );
-                })}
+                {section.items.map((item) => renderMenuItem(item, isDesktopCollapsed))}
               </div>
             </div>
           ))}
