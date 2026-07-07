@@ -6,6 +6,7 @@ export * from './diagnosis';
 export * from './doctor';
 export * from './document';
 export * from './history';
+export * from './hospital-operations';
 export * from './profile';
 export * from './profile-diagnosis';
 export * from './member';

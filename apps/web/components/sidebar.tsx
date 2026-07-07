@@ -447,6 +447,16 @@ export const Sidebar = () => {
             icon: () => <PackageCheck className='text-primary h-5 w-5' />
           },
           {
+            name: 'Implementation roadmap',
+            href: '/implementation-roadmap',
+            hidden:
+              !isMemberReady ||
+              isPatientRole ||
+              !currentMember?.clinicRole ||
+              !['ADMIN', 'FINANCE', 'STOCK_MANAGER', 'RECEPTIONIST'].includes(currentMember.clinicRole),
+            icon: () => <ClipboardList className='text-primary h-5 w-5' />
+          },
+          {
             name: 'Billing / Odoo',
             href: '/billing-odoo',
             hidden:

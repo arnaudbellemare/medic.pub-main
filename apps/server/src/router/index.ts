@@ -6,6 +6,7 @@ import { doctorRouter } from './doctor';
 import { documentRouter } from './document';
 import { fileRouter } from './file';
 import { historyRouter } from './history';
+import { hospitalOperationsRouter } from './hospital-operations';
 import { invitationRouter } from './invitation';
 import { memberRouter } from './member';
 import { profileRouter } from './profile';
@@ -21,6 +22,7 @@ export const appRouter = {
   clinicalSession: clinicalSessionRouter,
   profile: profileRouter,
   history: historyRouter,
+  hospitalOperations: hospitalOperationsRouter,
   doctor: doctorRouter,
   appointment: appointmentRouter,
   profileDiagnosis: profileDiagnosisRouter,

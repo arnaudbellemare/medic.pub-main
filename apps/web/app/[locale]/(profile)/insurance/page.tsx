@@ -1,5 +1,5 @@
-import { DepartmentWorkflowPage } from '@/features/workflows/department-workflow-page';
+import { InsuranceWorkflowPage } from '@/features/workflows/insurance-workflow-page';
 
-const InsurancePage = () => <DepartmentWorkflowPage moduleKey='insurance' />;
+const InsurancePage = () => <InsuranceWorkflowPage />;
 
 export default InsurancePage;

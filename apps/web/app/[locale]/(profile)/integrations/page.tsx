@@ -1,5 +1,5 @@
-import { DepartmentWorkflowPage } from '@/features/workflows/department-workflow-page';
+import { IntegrationsWorkflowPage } from '@/features/workflows/integrations-workflow-page';
 
-const IntegrationsPage = () => <DepartmentWorkflowPage moduleKey='integrations' />;
+const IntegrationsPage = () => <IntegrationsWorkflowPage />;
 
 export default IntegrationsPage;

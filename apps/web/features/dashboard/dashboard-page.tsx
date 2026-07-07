@@ -99,8 +99,8 @@ const priorityModuleKeysByRole: Record<DashboardRole, string[]> = {
   PATIENT: ['patient-portal', 'appointments', 'documents', 'wearables', 'patient-messages', 'security-privacy'],
   MEDECIN: ['clinical-inbox', 'profiles', 'appointments', 'consultations', 'laboratory', 'vitals-monitoring'],
   INFIRMIER: ['clinical-inbox', 'vitals-monitoring', 'bed-management', 'sessions-treatments', 'prescriptions', 'nutrition'],
-  GESTIONNAIRE: ['operations', 'bed-management', 'inventory-supply', 'billing', 'insurance', 'purchasing'],
-  ADMIN: ['roles-permissions', 'integrations', 'facility-setup', 'audit-access-log', 'admin-users', 'multi-facility'],
+  GESTIONNAIRE: ['operations', 'bed-management', 'implementation-roadmap', 'billing', 'insurance', 'purchasing'],
+  ADMIN: ['roles-permissions', 'implementation-roadmap', 'integrations', 'facility-setup', 'audit-access-log', 'admin-users'],
   SALLE_ATTENTE: ['waiting-room-public', 'kiosk-public'],
   BORNE: ['kiosk-public', 'waiting-room-public']
 };
@@ -172,6 +172,7 @@ const moduleGroups = [
     detail: 'Billing, insurance, analytics, surveillance, quality, audit, network, roles, and setup.',
     keys: [
       'billing',
+      'implementation-roadmap',
       'insurance',
       'analytics-stats',
       'surveillance',
@@ -727,6 +728,18 @@ export const DashboardPage = () => {
           icon: Wrench,
           badge: 'Maintenance',
           roles: dashboardRolesForDemoModule('biomedical')
+        },
+        {
+          key: 'implementation-roadmap',
+          title: 'Implementation roadmap',
+          detail: 'Algeria rollout sequence: ADT, billing, TPA, ERP sync, stock, pharmacy, and purchasing.',
+          href: '/implementation-roadmap',
+          icon: ClipboardList,
+          badge: 'Deployment',
+          roles: ['GESTIONNAIRE', 'ADMIN'] as DashboardRole[],
+          hidden:
+            !currentMember?.clinicRole ||
+            !['ADMIN', 'FINANCE', 'STOCK_MANAGER', 'RECEPTIONIST'].includes(currentMember.clinicRole)
         },
         {
           key: 'billing',

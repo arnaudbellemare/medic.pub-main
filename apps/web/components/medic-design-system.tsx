@@ -84,14 +84,14 @@ export const MedicWorklistRow = ({
   className?: string;
 }) => {
   const rowClassName = cn(
-    'block w-full border-b border-border p-4 text-left transition-colors last:border-b-0 hover:bg-muted/40',
+    'block w-full border-b border-border p-4 text-left transition-colors last:border-b-0 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
     selected && 'bg-primary/5',
     className
   );
 
   if (onClick) {
     return (
-      <button type='button' className={rowClassName} onClick={onClick}>
+      <button type='button' aria-current={selected ? 'true' : undefined} className={rowClassName} onClick={onClick}>
         {children}
       </button>
     );

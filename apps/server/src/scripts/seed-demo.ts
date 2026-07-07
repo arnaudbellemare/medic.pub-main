@@ -7,11 +7,16 @@ import {
   doctor,
   document,
   eq,
+  erpSyncEvent,
+  hospitalAdmission,
+  hospitalInvoice,
   medicalDevice,
   medicalDeviceImport,
   member,
   profile,
   profileDiagnosis,
+  insuranceClaim,
+  purchaseRequest,
   stockItem,
   stockMovement,
   user
@@ -454,6 +459,214 @@ const seedStockData = async (profileId: string, userId: string) => {
   }
 };
 
+const seedHospitalOperationsData = async (profileId: string, userId: string) => {
+  let admission = await db.query.hospitalAdmission.findFirst({
+    where(fields, operators) {
+      return operators.and(
+        operators.eq(fields.profileId, profileId),
+        operators.eq(fields.encounterNumber, 'ENC-DEMO-2026-001')
+      );
+    }
+  });
+
+  if (!admission) {
+    [admission] = await db
+      .insert(hospitalAdmission)
+      .values({
+        profileId,
+        hospitalId: 'MPH-DEMO-0001',
+        nationalId: 'NIN-DEMO-0001',
+        insuranceId: 'INS-DEMO-0001',
+        encounterNumber: 'ENC-DEMO-2026-001',
+        visitNumber: 'VIS-DEMO-26001',
+        status: 'DISCHARGE_REVIEW',
+        identityStatus: 'VERIFIED',
+        unit: 'Cardiology',
+        bed: '2E-204',
+        source: 'Demo admission desk',
+        admittedAt: isoDaysFromNow(-1),
+        nextAction: 'Attach final billing packet and publish patient bill.',
+        notes: 'Seeded ADT record for hospital operations workflows.',
+        createdBy: userId
+      })
+      .returning();
+  }
+
+  let invoice = await db.query.hospitalInvoice.findFirst({
+    where(fields, operators) {
+      return operators.and(
+        operators.eq(fields.profileId, profileId),
+        operators.eq(fields.invoiceNumber, 'F-DEMO-2026-001')
+      );
+    }
+  });
+
+  if (!invoice) {
+    [invoice] = await db
+      .insert(hospitalInvoice)
+      .values({
+        profileId,
+        admissionId: admission?.id,
+        invoiceNumber: 'F-DEMO-2026-001',
+        serviceCatalogVersion: 'demo-2026',
+        medicalActCode: 'ACT-CARDIO-FU',
+        description: 'Demo admission, cardiology review, labs, and consumables.',
+        amountCents: 1800000,
+        patientShareCents: 450000,
+        payerShareCents: 1350000,
+        currency: 'DZD',
+        status: 'PAYMENT_PENDING',
+        odooInvoiceRef: 'ODOO-INV-DEMO-001',
+        erpInvoiceRef: 'ODOO-INV-DEMO-001',
+        visibleInPortal: true,
+        issuedAt: isoDaysFromNow(0),
+        notes: 'Seeded invoice for billing/Odoo workflow.',
+        createdBy: userId
+      })
+      .returning();
+  }
+
+  const existingClaim = await db.query.insuranceClaim.findFirst({
+    where(fields, operators) {
+      return operators.and(
+        operators.eq(fields.profileId, profileId),
+        operators.eq(fields.claimNumber, 'CLM-DEMO-2026-001')
+      );
+    }
+  });
+
+  if (!existingClaim) {
+    await db.insert(insuranceClaim).values({
+      profileId,
+      invoiceId: invoice?.id,
+      claimNumber: 'CLM-DEMO-2026-001',
+      payerName: 'CNAS / private complement',
+      tpaActor: 'Demo TPA desk',
+      status: 'PACKAGE_MISSING',
+      eligibilityStatus: 'Eligible',
+      preAuthorizationRef: 'PREAUTH-DEMO-22',
+      packageState: 'Procedure note and discharge summary missing.',
+      submissionStatus: 'Not submitted',
+      rejectionReason: '',
+      resubmissionCount: 0,
+      reimbursementStatus: 'Not started',
+      requestedAmountCents: 1350000,
+      reimbursedAmountCents: 0,
+      currency: 'DZD',
+      nextAction: 'Attach discharge summary and submit claim packet.',
+      metadata: {
+        source: 'seed-demo'
+      },
+      createdBy: userId
+    });
+  }
+
+  const syncSeeds = [
+    {
+      title: 'Demo patient/admission push',
+      kind: 'PATIENT_ADMISSION_PUSH' as const,
+      direction: 'PUSH' as const,
+      status: 'SUCCESS' as const,
+      aggregateType: 'hospitalAdmission',
+      aggregateId: admission?.id,
+      externalReference: 'ADT-DEMO-ODOO-001',
+      failureReason: '',
+      reconciliationNote: 'Patient and encounter snapshot accepted by Odoo.',
+      payload: {
+        encounterNumber: admission?.encounterNumber
+      }
+    },
+    {
+      title: 'Demo invoice status import',
+      kind: 'INVOICE_STATUS_IMPORT' as const,
+      direction: 'PULL' as const,
+      status: 'RETRYING' as const,
+      aggregateType: 'hospitalInvoice',
+      aggregateId: invoice?.id,
+      externalReference: 'ODOO-INV-DEMO-001',
+      failureReason: 'Payment reference not present in Odoo payload.',
+      reconciliationNote: 'Invoice exists in both systems, payment reference still missing.',
+      payload: {
+        invoiceNumber: invoice?.invoiceNumber
+      }
+    }
+  ];
+
+  for (const seed of syncSeeds) {
+    const existingSync = await db.query.erpSyncEvent.findFirst({
+      where(fields, operators) {
+        return operators.and(
+          operators.eq(fields.profileId, profileId),
+          operators.eq(fields.title, seed.title)
+        );
+      }
+    });
+
+    if (!existingSync) {
+      await db.insert(erpSyncEvent).values({
+        profileId,
+        system: 'ODOO',
+        direction: seed.direction,
+        kind: seed.kind,
+        status: seed.status,
+        aggregateType: seed.aggregateType,
+        aggregateId: seed.aggregateId,
+        externalReference: seed.externalReference,
+        title: seed.title,
+        ownerRole: seed.status === 'RETRYING' ? 'FINANCE' : 'ADMIN',
+        failureReason: seed.failureReason,
+        retryCount: seed.status === 'RETRYING' ? 1 : 0,
+        reconciliationNote: seed.reconciliationNote,
+        payload: seed.payload,
+        createdBy: userId
+      });
+    }
+  }
+
+  const seededStockItem = await db.query.stockItem.findFirst({
+    where(fields, operators) {
+      return operators.and(
+        operators.eq(fields.profileId, profileId),
+        operators.eq(fields.name, 'Demo saline 0.9%')
+      );
+    }
+  });
+
+  const existingPurchaseRequest = await db.query.purchaseRequest.findFirst({
+    where(fields, operators) {
+      return operators.and(
+        operators.eq(fields.profileId, profileId),
+        operators.eq(fields.requestNumber, 'REQ-DEMO-2026-001')
+      );
+    }
+  });
+
+  if (!existingPurchaseRequest) {
+    await db.insert(purchaseRequest).values({
+      profileId,
+      stockItemId: seededStockItem?.id,
+      requestNumber: 'REQ-DEMO-2026-001',
+      itemName: seededStockItem?.name ?? 'Demo saline 0.9%',
+      department: 'Pharmacy',
+      supplier: 'Demo supplier',
+      quantity: 120,
+      unit: 'bag',
+      status: 'REQUESTED',
+      urgency: 'Below reorder point',
+      stockTrigger: 'Seeded low-stock pharmacy item dropped below reorder threshold.',
+      requestState: 'Purchase request drafted from stock threshold.',
+      odooState: 'Not pushed',
+      receivingState: 'Not received',
+      reconciliationNote: 'Not reconciled until Odoo PO and receiving scan exist.',
+      estimatedAmountCents: 240000,
+      currency: 'DZD',
+      nextAction: 'Approve request and push purchase order to Odoo.',
+      notes: 'Seeded purchasing request for hospital operations workflows.',
+      requestedBy: userId
+    });
+  }
+};
+
 const main = async () => {
   requireLocalOnly();
 
@@ -463,6 +676,7 @@ const main = async () => {
   await seedClinicalData(profileId);
   await seedDeviceData(profileId);
   await seedStockData(profileId, userId);
+  await seedHospitalOperationsData(profileId, userId);
 
   console.log('Demo account ready:');
   console.log(`  Email: ${demoEmail}`);

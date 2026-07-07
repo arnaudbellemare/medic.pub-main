@@ -1,5 +1,5 @@
-import { DemoCapabilityPage } from '@/features/workflows/demo-capability-page';
+import { AdmissionsWorkflowPage } from '@/features/workflows/admissions-workflow-page';
 
-const AdmissionsPage = () => <DemoCapabilityPage moduleKey='admissions-adt' />;
+const AdmissionsPage = () => <AdmissionsWorkflowPage />;
 
 export default AdmissionsPage;
