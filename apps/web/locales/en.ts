@@ -11,12 +11,25 @@ export default {
   auth: {
     layout: {
       title: 'Medic.pub',
-      subtitle: 'Secure clinical workspace for clinics, patients, and trusted helpers.'
+      subtitle: 'Secure clinical workspace for clinics, patients, and trusted helpers.',
+      eyebrow: 'Secure clinical workspace',
+      heading: 'Welcome to Medic.pub.',
+      intro:
+        'Sign in to continue to the clinic workspace or patient portal. Demo accounts are available for quick local testing.',
+      values: {
+        clinicTitle: 'Clinic workspace',
+        clinicDetail: 'Profiles, documents, timelines, and appointments',
+        portalTitle: 'Patient portal',
+        portalDetail: 'Approved records for patients, helpers, and family',
+        evidenceTitle: 'Evidence trail',
+        evidenceDetail: 'Source files, device data, decisions, and audit history'
+      }
     }
   },
   login: {
     title: 'Login',
     subtitle: 'Sign in to continue to your clinic workspace or patient portal.',
+    welcomeBack: 'Welcome back',
     emailPlaceholder: 'Your email address',
     passwordPlaceholder: 'Your password',
     submitButton: 'Sign in',
@@ -25,7 +38,22 @@ export default {
     createAccountLink: 'Create an account',
     forgotPasswordText: 'Forgot your password?',
     resetPasswordLink: 'Reset my password',
-    googleButton: 'Login with Google'
+    googleButton: 'Login with Google',
+    genericError: 'Unable to sign in.',
+    validation: {
+      emailRequired: 'Your email address is required.',
+      emailInvalid: 'Your email address is invalid.',
+      passwordRequired: 'Your password is required.',
+      passwordMin: 'Your password must be at least 8 characters long.'
+    },
+    demo: {
+      title: 'Local demo accounts',
+      passwordHint: 'Password: Password123!',
+      clinicLabel: 'Clinic admin',
+      clinicDescription: 'Open the dashboard and clinical workspace',
+      patientLabel: 'Patient portal',
+      patientDescription: 'Open patient records and security views'
+    }
   },
   register: {
     title: 'Create an account',

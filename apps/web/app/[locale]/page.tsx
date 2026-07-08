@@ -1,162 +1,275 @@
+import { ProductLinesTabs } from '@/components/product-lines-tabs';
 import { Button } from '@repo/ui/components/button';
 import { Logo } from '@repo/ui/components/logo';
-import { ArrowRight, CheckCircle2, ClipboardList, FileText, HeartPulse, ShieldCheck } from 'lucide-react';
+import {
+  Activity,
+  ArrowRight,
+  BadgeDollarSign,
+  CheckCircle2,
+  ClipboardCheck,
+  FileSearch,
+  ReceiptText,
+  ShieldCheck,
+  Stethoscope,
+  UsersRound,
+  Warehouse
+} from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
-const trustPoints = ['Clinical teams', 'Patients and helpers', 'Device-ready workflows'];
-
-const workItems = [
-  ['Needs review', '8'],
-  ['Device imports', '3'],
-  ['Unsigned notes', '2'],
-  ['Patient portal', '4']
-] as const;
-
-const capabilities = [
+const coordinatedWork = [
   {
-    icon: FileText,
-    title: 'Patient records',
-    description: 'Profiles, documents, medical history, appointments, and patient access in one private workspace.'
+    title: 'Admissions',
+    detail: 'Identity, visit number, waiting room, kiosk, bed pressure',
+    icon: ClipboardCheck
   },
   {
-    icon: ClipboardList,
-    title: 'Clinical review',
-    description: 'Review documents, device imports, unsigned notes, and consultation prep from one calm queue.'
+    title: 'Clinical inbox',
+    detail: 'Documents, consult prep, specialty forms, staff routing',
+    icon: Stethoscope
   },
   {
-    icon: ShieldCheck,
-    title: 'Private by design',
-    description: 'Profile-scoped access, signed files, audit trails, and patient-facing transparency.'
+    title: 'Billing',
+    detail: 'Patient bills, invoices, tariffs, payment status',
+    icon: ReceiptText
+  },
+  {
+    title: 'TPA + insurance',
+    detail: 'Eligibility, pre-auth, claim package, reimbursement',
+    icon: ShieldCheck
+  },
+  {
+    title: 'ERP sync',
+    detail: 'Odoo handoff, retry queue, failure reason, reconciliation',
+    icon: BadgeDollarSign
+  },
+  {
+    title: 'Operations',
+    detail: 'Stock, purchasing, biomedical, nutrition, sterilization',
+    icon: Warehouse
+  },
+  {
+    title: 'Patient portal',
+    detail: 'Messages, wearable signals, access log, shared documents',
+    icon: UsersRound
+  },
+  {
+    title: 'Governance',
+    detail: 'Quality, incidents, protocols, audit trail, permissions',
+    icon: FileSearch
   }
 ] as const;
 
-const workflow = ['Choose a patient', 'Review incoming records', 'Prepare the appointment', 'Share approved documents'];
+const proofPoints = [
+  ['Role matrix', 'Medecin, infirmier, gestionnaire, admin, salle attente, borne'],
+  ['Mobile + desktop', 'Bottom-tab style mobile access and dense staff views'],
+  ['Canada experience', 'Clinical workspace patterns ready for Canadian rollout'],
+  ['Algeria mapping', 'Odoo-first HIS/ERP path, TPA workflow, facility setup']
+] as const;
 
 export default function Home() {
   return (
-    <main className='medic-entry-page'>
-      <header className='medic-entry-header'>
-        <Link href='/' className='medic-entry-brand' aria-label='Medic.pub home'>
-          <Logo size={118} />
-        </Link>
+    <main className='kaigo-front'>
+      <section className='kaigo-front-hero' aria-label='Medic.pub homepage'>
+        <div className='kaigo-front-hero-card'>
+          <Image
+            className='kaigo-front-hero-image'
+            src='/marketing/hero-care-ops-poster.jpg'
+            alt=''
+            fill
+            priority
+            sizes='100vw'
+            aria-hidden='true'
+          />
+          <div className='kaigo-front-hero-shade' aria-hidden='true' />
 
-        <nav className='medic-entry-nav' aria-label='Public navigation'>
-          <a href='#capabilities'>Capabilities</a>
-          <a href='#workflow'>Workflow</a>
-        </nav>
+          <div className='kaigo-front-hero-top'>
+            <Link href='/' className='kaigo-front-brand' aria-label='Medic.pub home'>
+              <Logo size={58} />
+              <span>Medic.pub</span>
+            </Link>
 
-        <div className='medic-entry-actions'>
-          <Button asChild variant='outline' className='medic-entry-secondary'>
-            <Link href='/login'>Login</Link>
-          </Button>
-          <Button asChild className='medic-entry-primary'>
-            <Link href='/register'>Create account</Link>
-          </Button>
-        </div>
-      </header>
-
-      <section className='medic-entry-hero'>
-        <div className='medic-entry-copy'>
-          <p className='medic-entry-eyebrow'>Private medical workspace</p>
-          <h1>One calm place for clinical records.</h1>
-          <p>
-            Medic.pub helps clinics organize patient profiles, documents, timelines, appointments, and patient portal
-            access without scattering care across tools.
-          </p>
-
-          <div className='medic-entry-buttons'>
-            <Button asChild size='lg' className='medic-entry-primary'>
-              <Link href='/login'>
-                Continue to login
-                <ArrowRight aria-hidden='true' className='size-4' />
-              </Link>
-            </Button>
-            <Button asChild size='lg' variant='outline' className='medic-entry-secondary'>
-              <Link href='/dashboard'>Open demo</Link>
-            </Button>
-          </div>
-
-          <div className='medic-entry-tags' aria-label='Who Medic.pub supports'>
-            {trustPoints.map((item) => (
-              <span key={item}>
-                <CheckCircle2 aria-hidden='true' className='size-4' />
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <aside className='medic-entry-preview' aria-label="Today's workspace preview">
-          <div className='medic-entry-preview-head'>
-            <div>
-              <p>Today&apos;s important work</p>
-              <h2>Clinical queue</h2>
-            </div>
-            <HeartPulse aria-hidden='true' className='size-5' />
-          </div>
-
-          <div className='medic-entry-metrics'>
-            {workItems.map(([label, count]) => (
-              <div key={label}>
-                <span>{label}</span>
-                <strong>{count}</strong>
-              </div>
-            ))}
-          </div>
-
-          <div className='medic-entry-detail'>
-            <ClipboardList aria-hidden='true' className='size-5' />
-            <div>
-              <h3>Next clinical step</h3>
-              <p>
-                Review new files, confirm patient context, prepare the consultation, then share only approved
-                information.
-              </p>
+            <div className='kaigo-front-hero-links'>
+              <Link href='/login'>Login</Link>
+              <Link href='/register'>Create account</Link>
             </div>
           </div>
-        </aside>
+
+          <div className='kaigo-front-hero-copy'>
+            <h1>
+              The operating layer for
+              <span>hospital</span>
+              <span>management</span>
+            </h1>
+
+            <div className='kaigo-front-announcement'>
+              <CheckCircle2 aria-hidden='true' />
+              <span>New: multi-role hospital operations layer for clinical, finance, and patient access.</span>
+            </div>
+
+            <p>
+              Medic.pub helps teams coordinate the high-stakes admissions, clinical handoffs, billing, insurance, ERP
+              sync, and patient access that hospitals depend on.
+            </p>
+
+            <div className='kaigo-front-hero-actions'>
+              <Button asChild size='lg' className='kaigo-front-button kaigo-front-button--ice'>
+                <Link href='/login'>Continue to login</Link>
+              </Button>
+              <Button asChild size='lg' variant='outline' className='kaigo-front-button kaigo-front-button--glass'>
+                <Link href='/dashboard'>
+                  Open demo
+                  <ArrowRight aria-hidden='true' className='size-4' />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section id='capabilities' className='medic-entry-capabilities' aria-label='Core capabilities'>
-        {capabilities.map((item) => (
-          <article key={item.title}>
-            <item.icon aria-hidden='true' className='size-5' />
-            <h2>{item.title}</h2>
-            <p>{item.description}</p>
-          </article>
-        ))}
-      </section>
-
-      <section id='workflow' className='medic-entry-flow'>
-        <div>
-          <p className='medic-entry-eyebrow'>From intake to patient portal</p>
-          <h2>One daily flow clinics can understand in minutes.</h2>
-          <p>
-            The workspace follows the path of care: select the patient, review the evidence, prepare the visit, and keep
-            patients informed.
-          </p>
+      <section className='kaigo-front-products' aria-label='Product lines'>
+        <div className='kaigo-front-section-heading'>
+          <p>Product lines</p>
+          <h2>Pick the environment your team works in</h2>
         </div>
 
-        <ol>
-          {workflow.map((item, index) => (
-            <li key={item}>
-              <span>{index + 1}</span>
-              {item}
-            </li>
+        <ProductLinesTabs />
+      </section>
+
+      <section className='kaigo-front-coordinates' aria-label='What Medic.pub coordinates'>
+        <div className='kaigo-front-section-heading'>
+          <p>What Medic.pub coordinates</p>
+          <h2>One operating map for clinical, financial, and patient work.</h2>
+        </div>
+
+        <div className='kaigo-front-coordinate-grid'>
+          {coordinatedWork.map((item) => (
+            <article key={item.title}>
+              <item.icon aria-hidden='true' />
+              <span>{item.title}</span>
+              <p>{item.detail}</p>
+            </article>
           ))}
-        </ol>
+        </div>
       </section>
 
-      <section className='medic-entry-cta'>
-        <div>
-          <p className='medic-entry-eyebrow'>Built for private medical data</p>
-          <h2>Ready to enter the workspace?</h2>
-          <p>Login to continue to the clinical dashboard, documents, patient timelines, and portal tools.</p>
+      <section className='kaigo-front-human' aria-label='Human care layer'>
+        <div className='kaigo-front-section-heading'>
+          <p>Human care layer</p>
+          <h2>Built around the people actually moving care forward</h2>
         </div>
-        <Button asChild className='medic-entry-primary'>
-          <Link href='/login'>Continue to login</Link>
+
+        <div className='kaigo-front-human-grid'>
+          <figure className='kaigo-front-human-photo'>
+            <Image
+              src='/marketing/patient-portal-care.jpg'
+              alt='A care coordinator reviewing information on a tablet with a patient and family member'
+              fill
+              sizes='(max-width: 960px) 50vw, 25vw'
+            />
+          </figure>
+
+          <div className='kaigo-front-human-note kaigo-front-human-note--lavender'>
+            <span>Patient access</span>
+            <strong>Records, bills, messages, and wearable signals shown with clear permission boundaries.</strong>
+          </div>
+
+          <figure className='kaigo-front-human-photo'>
+            <Image
+              src='/marketing/staff-operations-care.jpg'
+              alt='A hospital operations manager and clinician reviewing handoff information together'
+              fill
+              sizes='(max-width: 960px) 50vw, 25vw'
+            />
+          </figure>
+
+          <div className='kaigo-front-human-note kaigo-front-human-note--mint'>
+            <span>Staff coordination</span>
+            <strong>Admissions, clinical work, finance, and operations kept in one shared context.</strong>
+          </div>
+        </div>
+      </section>
+
+      <section className='kaigo-front-gap' aria-label='Hospital operations gap'>
+        <div>
+          <p className='kaigo-front-kicker'>The gap</p>
+          <h2>Hospital teams lose whole days to fragmented handoffs</h2>
+        </div>
+        <div className='kaigo-front-gap-copy'>
+          <h3>Handoffs are where hospital operations break down</h3>
+          <p>
+            Admissions teams need an answer quickly. Clinicians need the record. Finance needs coverage, tariffs,
+            claims, and payment state. Operations need stock, pharmacy, purchasing, and department context. Medic.pub
+            turns those moving parts into one operating layer: what to review, who needs to act, what risk is hiding,
+            and how the next step should be coordinated.
+          </p>
+        </div>
+      </section>
+
+      <section className='kaigo-front-commitment' aria-label='Medic.pub commitment'>
+        <div className='kaigo-front-commitment-title'>
+          <div className='kaigo-front-commitment-brandmark'>
+            <Logo size={36} aria-hidden='true' />
+            <span>Medic.pub</span>
+          </div>
+          <h2>Built for safer clinical moments and cleaner hospital operations</h2>
+        </div>
+
+        <article>
+          <p>To patients</p>
+          <h3>Transparent access without exposing what they should not see.</h3>
+        </article>
+
+        <article>
+          <p>To healthcare providers</p>
+          <h3>Fewer systems to check before acting, reviewing, billing, or proving what happened.</h3>
+        </article>
+      </section>
+
+      <section className='kaigo-front-proof' aria-label='Implementation proof'>
+        <div className='kaigo-front-section-heading'>
+          <p>Implementation proof</p>
+          <h2>Designed for real rollout constraints</h2>
+        </div>
+
+        <div className='kaigo-front-proof-grid'>
+          {proofPoints.map(([title, detail]) => (
+            <article key={title}>
+              <Activity aria-hidden='true' />
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className='kaigo-front-final'>
+        <div>
+          <p className='kaigo-front-kicker'>Ready to see the workspace?</p>
+          <h2>Walk through admissions, clinical records, billing, claims, and patient portal access.</h2>
+        </div>
+        <Button asChild size='lg' className='kaigo-front-button kaigo-front-button--dark'>
+          <Link href='/dashboard'>
+            Open demo
+            <ArrowRight aria-hidden='true' className='size-4' />
+          </Link>
         </Button>
       </section>
+
+      <footer className='kaigo-front-footer'>
+        <Link href='/' className='kaigo-front-brand' aria-label='Medic.pub home'>
+          <Logo size={40} />
+          <span>Medic.pub</span>
+        </Link>
+
+        <nav aria-label='Footer'>
+          <Link href='/login'>Login</Link>
+          <Link href='/register'>Create account</Link>
+          <Link href='/dashboard'>Open demo</Link>
+        </nav>
+
+        <small>Copyright © {new Date().getFullYear()} Medic.pub. All rights reserved.</small>
+      </footer>
     </main>
   );
 }

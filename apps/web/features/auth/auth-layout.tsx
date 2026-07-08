@@ -1,37 +1,40 @@
 'use client';
 
 import { ChangeLocale } from '@/components/change-locale';
+import { useI18n } from '@/locales/client';
 import { Logo } from '@repo/ui/components/logo';
 import { CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import type { PropsWithChildren } from 'react';
 
-const valueCards = [
-  ['Clinic workspace', 'Profiles, documents, timelines, and appointments'],
-  ['Patient portal', 'Approved records for patients, helpers, and family'],
-  ['Evidence trail', 'Source files, device data, decisions, and audit history']
-] as const;
-
 export const AuthLayout = ({ children }: PropsWithChildren) => {
+  const t = useI18n();
+
+  const valueCards = [
+    [t('auth.layout.values.clinicTitle'), t('auth.layout.values.clinicDetail')],
+    [t('auth.layout.values.portalTitle'), t('auth.layout.values.portalDetail')],
+    [t('auth.layout.values.evidenceTitle'), t('auth.layout.values.evidenceDetail')]
+  ] as const;
+
   return (
     <main className='medic-entry-page medic-auth-entry'>
       <header className='medic-entry-header'>
         <Link href='/' className='medic-entry-brand' aria-label='Medic.pub home'>
           <Logo size={118} />
         </Link>
-        <Link href='/' className='medic-auth-back'>
-          Back to home
-        </Link>
+        <div className='medic-auth-header-actions'>
+          <ChangeLocale />
+          <Link href='/' className='medic-auth-back'>
+            {t('common.backToHome')}
+          </Link>
+        </div>
       </header>
 
       <section className='medic-auth-shell'>
         <div className='medic-auth-copy'>
-          <p className='medic-entry-eyebrow'>Secure clinical workspace</p>
-          <h1>Welcome to Medic.pub.</h1>
-          <p>
-            Sign in to continue to the clinic workspace or patient portal. Demo accounts are available for quick local
-            testing.
-          </p>
+          <p className='medic-entry-eyebrow'>{t('auth.layout.eyebrow')}</p>
+          <h1>{t('auth.layout.heading')}</h1>
+          <p>{t('auth.layout.intro')}</p>
 
           <div className='medic-auth-values'>
             {valueCards.map(([label, detail]) => (

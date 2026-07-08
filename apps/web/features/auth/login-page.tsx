@@ -16,34 +16,37 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-const formSchema = z.object({
-  email: z.string().min(1, { message: 'Your email address is required.' }).email({
-    message: 'Your email address is invalid.'
-  }),
-  password: z.string().min(1, { message: 'Your password is required.' }).min(8, {
-    message: 'Your password must be at least 8 characters long.'
-  })
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-const demoAccounts = [
-  {
-    label: 'Clinic admin',
-    description: 'Open the dashboard and clinical workspace',
-    credentials: demoCredentials
-  },
-  {
-    label: 'Patient portal',
-    description: 'Open patient records and security views',
-    credentials: patientDemoCredentials
-  }
-] as const;
+type FormValues = {
+  email: string;
+  password: string;
+};
 
 export const LoginPage = () => {
   const t = useI18n();
   const loginMutation = useLoginWithPassword();
   const [showLocalDemo, setShowLocalDemo] = useState(false);
+
+  const formSchema = z.object({
+    email: z.string().min(1, { message: t('login.validation.emailRequired') }).email({
+      message: t('login.validation.emailInvalid')
+    }),
+    password: z.string().min(1, { message: t('login.validation.passwordRequired') }).min(8, {
+      message: t('login.validation.passwordMin')
+    })
+  });
+
+  const demoAccounts = [
+    {
+      label: t('login.demo.clinicLabel'),
+      description: t('login.demo.clinicDescription'),
+      credentials: demoCredentials
+    },
+    {
+      label: t('login.demo.patientLabel'),
+      description: t('login.demo.patientDescription'),
+      credentials: patientDemoCredentials
+    }
+  ] as const;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -71,7 +74,7 @@ export const LoginPage = () => {
     } catch (error) {
       toast({
         title: t('common.error'),
-        description: error instanceof Error ? error.message : 'Unable to sign in.',
+        description: error instanceof Error ? error.message : t('login.genericError'),
         variant: 'destructive'
       });
     }
@@ -90,7 +93,7 @@ export const LoginPage = () => {
   return (
     <div className='medic-auth-form'>
       <div className='medic-auth-form-header'>
-        <p>Welcome back</p>
+        <p>{t('login.welcomeBack')}</p>
         <h2>{t('login.title')}</h2>
         <span>{t('login.subtitle')}</span>
       </div>
@@ -158,8 +161,8 @@ export const LoginPage = () => {
           <div className='medic-demo-title'>
             <CheckCircle2Icon aria-hidden='true' className='size-4' />
             <div>
-              <h3>Local demo accounts</h3>
-              <p>Password: Password123!</p>
+              <h3>{t('login.demo.title')}</h3>
+              <p>{t('login.demo.passwordHint')}</p>
             </div>
           </div>
 

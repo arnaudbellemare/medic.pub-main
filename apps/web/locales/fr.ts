@@ -11,12 +11,25 @@ export default {
   auth: {
     layout: {
       title: 'Medic.pub',
-      subtitle: 'Votre santé, sécurisée et accessible partout.'
+      subtitle: 'Votre santé, sécurisée et accessible partout.',
+      eyebrow: 'Espace clinique sécurisé',
+      heading: 'Bienvenue sur Medic.pub.',
+      intro:
+        "Connectez-vous pour accéder à l'espace clinique ou au portail patient. Des comptes de démonstration sont disponibles pour tester en local.",
+      values: {
+        clinicTitle: 'Espace clinique',
+        clinicDetail: 'Profils, documents, chronologies et rendez-vous',
+        portalTitle: 'Portail patient',
+        portalDetail: 'Dossiers approuvés pour les patients, les aidants et la famille',
+        evidenceTitle: 'Traçabilité',
+        evidenceDetail: "Fichiers sources, données d'appareils, décisions et historique d'audit"
+      }
     }
   },
   login: {
     title: 'Se connecter',
     subtitle: 'Veuillez vous connecter pour accéder à votre compte.',
+    welcomeBack: 'Bon retour',
     emailPlaceholder: 'Votre adresse email',
     passwordPlaceholder: 'Votre mot de passe',
     submitButton: 'Se connecter',
@@ -25,7 +38,22 @@ export default {
     createAccountLink: 'Créer un compte',
     forgotPasswordText: 'Mot de passe oublié ?',
     resetPasswordLink: 'Réinitialiser mon mot de passe',
-    googleButton: 'Se connecter avec Google'
+    googleButton: 'Se connecter avec Google',
+    genericError: 'Connexion impossible.',
+    validation: {
+      emailRequired: 'Votre adresse email est requise.',
+      emailInvalid: 'Votre adresse email est invalide.',
+      passwordRequired: 'Votre mot de passe est requis.',
+      passwordMin: 'Votre mot de passe doit contenir au moins 8 caractères.'
+    },
+    demo: {
+      title: 'Comptes démo locaux',
+      passwordHint: 'Mot de passe : Password123!',
+      clinicLabel: 'Admin clinique',
+      clinicDescription: "Ouvrir le tableau de bord et l'espace clinique",
+      patientLabel: 'Portail patient',
+      patientDescription: 'Ouvrir les dossiers patients et les vues sécurité'
+    }
   },
   register: {
     title: 'Créer un compte',
