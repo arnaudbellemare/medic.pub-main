@@ -3758,7 +3758,11 @@
 
   .kaigo-front-hero-top {
     gap: 10px;
-    justify-content: flex-start;
+    justify-content: space-between;
+  }
+
+  .kaigo-front-hero-links {
+    margin-left: auto;
   }
 
   .kaigo-front-brand {
@@ -3778,7 +3782,7 @@
   }
 
   .kaigo-front-hero-links a {
-    padding: 8px 10px;
+    padding: 6px 11px;
     font-size: 13px;
   }
 
