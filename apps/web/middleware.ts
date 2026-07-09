@@ -2,8 +2,7 @@ import { createI18nMiddleware } from 'next-international/middleware';
 
 const I18nMiddleware = createI18nMiddleware({
   locales: ['en', 'fr'],
-  defaultLocale: 'en',
-  urlMappingStrategy: 'rewriteDefault'
+  defaultLocale: 'en'
 });
 
 export function middleware(request: any) {
