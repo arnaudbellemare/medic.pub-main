@@ -2759,7 +2759,23 @@
   gap: 24px;
   margin-top: auto;
   padding-top: 48px;
-  animation: kaigo-front-rise 640ms ease both;
+}
+
+/* Framer-style staggered reveal: each hero element fades + rises on load */
+.kaigo-front-hero-copy > * {
+  animation: kaigo-front-appear 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kaigo-front-hero-copy > .kaigo-front-announcement {
+  animation-delay: 0.12s;
+}
+
+.kaigo-front-hero-copy > p {
+  animation-delay: 0.22s;
+}
+
+.kaigo-front-hero-copy > .kaigo-front-hero-actions {
+  animation-delay: 0.32s;
 }
 
 .kaigo-front-hero-copy h1 {
@@ -3654,6 +3670,18 @@
   from {
     opacity: 0;
     transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kaigo-front-appear {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
   }
 
   to {
