@@ -3809,9 +3809,8 @@
   }
 
   .kaigo-front-gap-signal {
-    grid-template-columns: minmax(72px, 0.62fr) minmax(0, 1fr) auto;
-    gap: 8px;
-    padding: 10px 11px;
+    gap: 11px;
+    padding: 12px 14px;
   }
 
   .kaigo-front-gap-outcomes {
@@ -3847,14 +3846,6 @@
 @media (max-width: 360px) {
   .kaigo-front-hero-copy h1 {
     font-size: 38px;
-  }
-
-  .kaigo-front-gap-signal {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .kaigo-front-gap-signal strong {
-    grid-column: 1 / -1;
   }
 
   .kaigo-front-brand span {
