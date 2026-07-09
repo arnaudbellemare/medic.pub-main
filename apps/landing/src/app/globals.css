@@ -1,8 +1,9 @@
-@import 'tailwindcss';
 @import url('https://api.fontshare.com/v2/css?f[]=clash-grotesk@300,400,500,600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Petrona:wght@300;400;500&display=swap');
-@source "../../../../packages/ui";
+@import 'tailwindcss';
 @import 'tw-animate-css';
+
+@source "../../../../packages/ui";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -924,7 +925,7 @@
   }
 
   .kaigo-front-hero-image {
-    object-position: 58% center;
+    object-position: 34% center;
   }
 
   .kaigo-front-hero-shade {
@@ -935,6 +936,7 @@
 
   .kaigo-front-hero-top {
     gap: 10px;
+    justify-content: flex-start;
   }
 
   .kaigo-front-brand {
@@ -949,6 +951,7 @@
   }
 
   .kaigo-front-hero-links {
+    flex: 0 0 auto;
     gap: 6px;
   }
 
@@ -957,14 +960,21 @@
     font-size: 13px;
   }
 
+  .kaigo-front-hero-links a:first-child {
+    display: none;
+  }
+
   .kaigo-front-hero-copy h1 {
-    font-size: clamp(35px, 10.4vw, 46px);
-    line-height: 1.03;
+    max-width: 13ch;
+    font-size: clamp(34px, 9.8vw, 43px);
+    line-height: 1.02;
   }
 
   .kaigo-front-hero-copy {
     gap: 16px;
-    padding-top: 28px;
+    max-width: 22rem;
+    margin-top: clamp(58px, 9svh, 96px);
+    padding-top: 0;
   }
 
   .kaigo-front-announcement {
@@ -1033,6 +1043,12 @@
 
   .kaigo-front-footer {
     margin-top: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .kaigo-front-brand span {
+    display: none;
   }
 }
 
