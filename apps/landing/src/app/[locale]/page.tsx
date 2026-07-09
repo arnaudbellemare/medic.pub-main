@@ -1,4 +1,5 @@
 import { CoordinateGrid } from '@/components/coordinate-grid';
+import { GapHub } from '@/components/gap-hub';
 import { ProductLinesTabs } from '@/components/product-lines-tabs';
 import { Button } from '@repo/ui/components/button';
 import { Logo } from '@repo/ui/components/logo';
@@ -258,7 +259,9 @@ export default function Home() {
             waiting.
           </p>
         </div>
-        <div className='kaigo-front-gap-copy'>
+        <div className='kaigo-front-gap-right'>
+          <GapHub />
+          <div className='kaigo-front-gap-copy'>
           <div className='kaigo-front-gap-panel-top'>
             <span>Live handoff map</span>
             <strong>Now</strong>
@@ -286,6 +289,7 @@ export default function Home() {
                 {outcome}
               </span>
             ))}
+          </div>
           </div>
         </div>
       </section>
