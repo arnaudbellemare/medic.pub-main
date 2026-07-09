@@ -111,7 +111,8 @@ export default function Home() {
             alt=''
             fill
             priority
-            sizes='100vw'
+            quality={95}
+            sizes='(max-width: 640px) 1500px, 100vw'
             aria-hidden='true'
           />
           <div className='kaigo-front-hero-shade' aria-hidden='true' />
@@ -231,10 +232,7 @@ export default function Home() {
         <div className='kaigo-front-gap-copy'>
           <h3>Handoffs are where hospital operations break down</h3>
           <p>
-            Admissions teams need an answer quickly. Clinicians need the record. Finance needs coverage, tariffs,
-            claims, and payment state. Operations need stock, pharmacy, purchasing, and department context. Medic.pub
-            turns those moving parts into one operating layer: what to review, who needs to act, what risk is hiding,
-            and how the next step should be coordinated.
+            Medic.pub shows the next task, owner, and risk across admissions, care, billing, insurance, and operations.
           </p>
         </div>
       </section>

@@ -7,6 +7,9 @@ const workspaceRoot = join(__dirname, '../..');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ['@repo/ui'],
+  images: {
+    qualities: [75, 95]
+  },
   output: 'standalone',
   outputFileTracingRoot: workspaceRoot,
   turbopack: {
