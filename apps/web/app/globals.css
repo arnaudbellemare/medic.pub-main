@@ -3353,14 +3353,22 @@
 
 .kaigo-front-final {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.96fr) minmax(320px, 0.52fr);
+  align-items: end;
+  gap: clamp(30px, 5vw, 72px);
+  padding-top: clamp(36px, 4.8vw, 64px);
+  padding-bottom: clamp(36px, 4.8vw, 64px);
+}
+
+.kaigo-front-final-copy {
+  display: grid;
   align-items: start;
-  gap: 24px;
+  gap: 22px;
 }
 
 .kaigo-front-final h2 {
-  max-width: 900px;
-  margin-top: 14px;
+  max-width: 820px;
+  margin: 0;
   font-size: clamp(26px, 2.8vw, 36px);
   line-height: 1.12;
 }
@@ -3370,6 +3378,35 @@
   min-width: 174px;
   justify-self: start;
   padding-inline: 28px !important;
+}
+
+.kaigo-front-final-path {
+  display: grid;
+  width: min(100%, 430px);
+  justify-self: end;
+  border-top: 1px solid rgb(25 51 58 / 0.13);
+}
+
+.kaigo-front-final-step {
+  display: grid;
+  min-height: 54px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  border-bottom: 1px solid rgb(25 51 58 / 0.13);
+  color: var(--front-ink);
+}
+
+.kaigo-front-final-step span {
+  color: rgb(95 101 105 / 0.72);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.kaigo-front-final-step p {
+  margin: 0;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.2;
 }
 
 .kaigo-front-footer {
@@ -3457,6 +3494,12 @@
 
   .kaigo-front-final .kaigo-front-button {
     justify-self: start;
+  }
+
+  .kaigo-front-final-path {
+    width: 100%;
+    max-width: none;
+    justify-self: stretch;
   }
 }
 

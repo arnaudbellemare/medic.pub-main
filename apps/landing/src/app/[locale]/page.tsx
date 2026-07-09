@@ -67,6 +67,8 @@ const proofPoints = [
   ['Algeria mapping', 'Odoo-first HIS/ERP path, TPA workflow, facility setup']
 ] as const;
 
+const demoPath = ['Admissions intake', 'Clinical record', 'Coverage + claims', 'Patient portal'] as const;
+
 const HERO_BLUR_DATA_URL =
   'data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASoSAAoAPyV8tFIuJ6UisAgBwCSJZQC/OBLr3c9XAmlkAAD+58U+dEpKKPpb/PPAIchJoMG+XJsO4s2SEmYeGdHBs5QO2Ah5uD+Fo9vmlMeWAAAA';
 const HERO_IMAGE_SIZES = '100vw';
@@ -330,16 +332,25 @@ export default function Home() {
       </section>
 
       <section className='kaigo-front-final'>
-        <div>
+        <div className='kaigo-front-final-copy'>
           <p className='kaigo-front-kicker'>Ready to see the workspace?</p>
           <h2>Walk through admissions, clinical records, billing, claims, and patient portal access.</h2>
+          <Button asChild size='lg' className='kaigo-front-button kaigo-front-button--dark'>
+            <Link href='/login'>
+              Open demo
+              <ArrowRight aria-hidden='true' className='size-4' />
+            </Link>
+          </Button>
         </div>
-        <Button asChild size='lg' className='kaigo-front-button kaigo-front-button--dark'>
-          <Link href='/login'>
-            Open demo
-            <ArrowRight aria-hidden='true' className='size-4' />
-          </Link>
-        </Button>
+
+        <div className='kaigo-front-final-path' aria-label='Demo workspace path'>
+          {demoPath.map((item, index) => (
+            <div key={item} className='kaigo-front-final-step'>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <p>{item}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <footer className='kaigo-front-footer'>
