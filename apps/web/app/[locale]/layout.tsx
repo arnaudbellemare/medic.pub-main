@@ -7,11 +7,22 @@ import type { ReactNode } from 'react';
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://app.medic.pub';
 
 export const metadata: Metadata = {
-  title: 'Medic.pub',
-  description: 'Secure clinical workspace for patient records, documents, device imports, and patient portals.',
+  title: 'Medic.pub | Hospital Operating Layer',
+  description:
+    'Coordinate admissions, clinical handoffs, billing, insurance, ERP sync, and patient access in one hospital operations layer.',
   metadataBase: new URL(appUrl),
   openGraph: {
+    title: 'Medic.pub | Hospital Operating Layer',
+    description:
+      'Coordinate admissions, clinical handoffs, billing, insurance, ERP sync, and patient access in one hospital operations layer.',
     images: new URL('/opengraph-image.png', appUrl)
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Medic.pub | Hospital Operating Layer',
+    description:
+      'Coordinate admissions, clinical handoffs, billing, insurance, ERP sync, and patient access in one hospital operations layer.',
+    images: [new URL('/opengraph-image.png', appUrl)]
   },
   icons: {
     icon: '/favicon.ico'
