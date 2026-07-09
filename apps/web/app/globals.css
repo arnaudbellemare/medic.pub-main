@@ -3205,7 +3205,7 @@
   display: flex;
   min-height: 300px;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: space-between;
   border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 16px;
   background: var(--front-deep);
@@ -3223,27 +3223,22 @@
 .kaigo-front-commitment-card::before {
   content: '';
   position: absolute;
-  inset: auto 0 0;
+  inset: 0;
   z-index: 1;
-  height: 86%;
   background:
-    linear-gradient(180deg, rgb(9 18 20 / 0) 0%, rgb(9 18 20 / 0.2) 28%, rgb(9 18 20 / 0.78) 100%),
-    linear-gradient(90deg, rgb(9 18 20 / 0.68) 0%, rgb(9 18 20 / 0.38) 48%, rgb(9 18 20 / 0.1) 100%);
+    linear-gradient(180deg, rgb(9 18 20 / 0.18) 0%, rgb(9 18 20 / 0.28) 42%, rgb(9 18 20 / 0.78) 100%),
+    linear-gradient(90deg, rgb(9 18 20 / 0.55) 0%, rgb(9 18 20 / 0.28) 50%, rgb(9 18 20 / 0.08) 100%);
   pointer-events: none;
 }
 
 .kaigo-front-commitment-card-image {
   position: absolute;
+  inset: 0;
   z-index: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-}
-
-.kaigo-front-commitment-card--patients .kaigo-front-commitment-card-image {
-  object-position: center 58%;
-}
-
-.kaigo-front-commitment-card--providers .kaigo-front-commitment-card-image {
-  object-position: center 62%;
+  object-position: center;
 }
 
 .kaigo-front-commitment-card:hover {
@@ -3261,7 +3256,7 @@
 
 .kaigo-front-commitment article p {
   width: fit-content;
-  margin: 0 0 18px;
+  margin: 0;
   border: 1px solid rgb(255 255 255 / 0.2);
   border-radius: 999px;
   background: rgb(9 18 20 / 0.38);

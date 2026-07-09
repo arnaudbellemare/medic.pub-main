@@ -264,7 +264,7 @@ export default function Home() {
             alt=''
             fill
             sizes={COMMITMENT_IMAGE_SIZES}
-            quality={75}
+            quality={85}
             aria-hidden='true'
           />
           <p>To patients</p>
@@ -278,7 +278,7 @@ export default function Home() {
             alt=''
             fill
             sizes={COMMITMENT_IMAGE_SIZES}
-            quality={75}
+            quality={85}
             aria-hidden='true'
           />
           <p>To healthcare providers</p>
