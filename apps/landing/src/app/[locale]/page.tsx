@@ -73,6 +73,7 @@ const HERO_IMAGE_SIZES = '100vw';
 const HUMAN_IMAGE_SIZES =
   '(max-width: 640px) calc(50vw - 32px), (max-width: 980px) calc(50vw - 44px), calc(25vw - 42px)';
 const ADVISOR_IMAGE_SIZES = '(max-width: 640px) 86px, (max-width: 980px) 96px, 112px';
+const COMMITMENT_IMAGE_SIZES = '(max-width: 980px) calc(100vw - 62px), 28vw';
 
 const advisors = [
   {
@@ -257,11 +258,29 @@ export default function Home() {
         </div>
 
         <article className='kaigo-front-commitment-card kaigo-front-commitment-card--patients'>
+          <Image
+            className='kaigo-front-commitment-card-image'
+            src='/marketing/commitment-patients.jpg'
+            alt=''
+            fill
+            sizes={COMMITMENT_IMAGE_SIZES}
+            quality={75}
+            aria-hidden='true'
+          />
           <p>To patients</p>
           <h3>Transparent access without exposing what they should not see.</h3>
         </article>
 
         <article className='kaigo-front-commitment-card kaigo-front-commitment-card--providers'>
+          <Image
+            className='kaigo-front-commitment-card-image'
+            src='/marketing/commitment-providers.jpg'
+            alt=''
+            fill
+            sizes={COMMITMENT_IMAGE_SIZES}
+            quality={75}
+            aria-hidden='true'
+          />
           <p>To healthcare providers</p>
           <h3>Fewer systems to check before acting, reviewing, billing, or proving what happened.</h3>
         </article>
