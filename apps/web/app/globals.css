@@ -2867,6 +2867,7 @@
 .kaigo-front-human,
 .kaigo-front-gap,
 .kaigo-front-commitment,
+.kaigo-front-advisors,
 .kaigo-front-proof,
 .kaigo-front-final {
   width: min(1184px, calc(100% - 16px));
@@ -2886,6 +2887,10 @@
 
 .kaigo-front-human {
   background: var(--front-gray);
+}
+
+.kaigo-front-advisors {
+  background: #f7f8f8;
 }
 
 .kaigo-front-final {
@@ -3217,6 +3222,55 @@
   text-wrap: balance;
 }
 
+.kaigo-front-advisor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kaigo-front-advisor-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 28px);
+  min-height: 172px;
+  border-radius: 18px;
+  background: #ffffff;
+  padding: clamp(18px, 2.6vw, 26px);
+  box-shadow: 0 14px 34px rgb(31 36 38 / 0.05);
+}
+
+.kaigo-front-advisor-image {
+  position: relative;
+  overflow: hidden;
+  width: 112px;
+  border-radius: 18px;
+  background: var(--front-gray);
+  aspect-ratio: 1 / 1;
+}
+
+.kaigo-front-advisor-image img {
+  object-fit: cover;
+}
+
+.kaigo-front-advisor-card h3 {
+  margin: 0;
+  color: var(--front-ink);
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 400;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.kaigo-front-advisor-card p {
+  margin: 12px 0 0;
+  color: var(--front-muted);
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-style: italic;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
 .kaigo-front-proof-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3323,8 +3377,17 @@
 
   .kaigo-front-coordinate-grid,
   .kaigo-front-proof-grid,
-  .kaigo-front-human-grid {
+  .kaigo-front-human-grid,
+  .kaigo-front-advisor-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kaigo-front-advisor-card {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .kaigo-front-advisor-image {
+    width: 96px;
   }
 
   .kaigo-front-commitment article {
@@ -3384,6 +3447,7 @@
   .kaigo-front-human,
   .kaigo-front-gap,
   .kaigo-front-commitment,
+  .kaigo-front-advisors,
   .kaigo-front-proof,
   .kaigo-front-final {
     width: calc(100% - 14px);
@@ -3392,8 +3456,20 @@
   }
 
   .kaigo-front-coordinate-grid,
-  .kaigo-front-proof-grid {
+  .kaigo-front-proof-grid,
+  .kaigo-front-advisor-grid {
     grid-template-columns: 1fr;
+  }
+
+  .kaigo-front-advisor-card {
+    grid-template-columns: 86px minmax(0, 1fr);
+    min-height: 134px;
+    border-radius: 16px;
+  }
+
+  .kaigo-front-advisor-image {
+    width: 86px;
+    border-radius: 14px;
   }
 
   .kaigo-front-coordinate-grid article {

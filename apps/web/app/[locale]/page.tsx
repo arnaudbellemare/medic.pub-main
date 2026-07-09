@@ -67,6 +67,39 @@ const proofPoints = [
   ['Algeria mapping', 'Odoo-first HIS/ERP path, TPA workflow, facility setup']
 ] as const;
 
+const advisors = [
+  {
+    name: 'Dr. Adrian Vale, MD, MBA',
+    role: 'Former hospital network CEO, acute-care operations and governance advisor',
+    image: '/marketing/advisor-adrian-vale.jpg'
+  },
+  {
+    name: 'Omar Haddad, MPH',
+    role: 'Revenue-cycle operator, insurance claims and ERP transformation lead',
+    image: '/marketing/advisor-omar-haddad.jpg'
+  },
+  {
+    name: 'Mei Laurent, RN, DNP',
+    role: 'Nursing systems leader for patient access, staffing, and clinical handoffs',
+    image: '/marketing/advisor-mei-laurent.jpg'
+  },
+  {
+    name: 'Dr. Nadia Brooks, MD',
+    role: 'Emergency medicine advisor for triage, throughput, and care escalation',
+    image: '/marketing/advisor-nadia-brooks.jpg'
+  },
+  {
+    name: 'Claire Rousseau, PharmD',
+    role: 'Medication safety, pharmacy operations, and stock-control specialist',
+    image: '/marketing/advisor-claire-rousseau.jpg'
+  },
+  {
+    name: 'Marc Delacroix, MSc',
+    role: 'Hospital data architect for interoperability, audit trails, and reporting',
+    image: '/marketing/advisor-marc-delacroix.jpg'
+  }
+] as const;
+
 export default function Home() {
   return (
     <main className='kaigo-front'>
@@ -224,6 +257,32 @@ export default function Home() {
           <p>To healthcare providers</p>
           <h3>Fewer systems to check before acting, reviewing, billing, or proving what happened.</h3>
         </article>
+      </section>
+
+      <section className='kaigo-front-advisors' aria-labelledby='kaigo-front-advisors-title'>
+        <div className='kaigo-front-section-heading'>
+          <p>Advisors</p>
+          <h2 id='kaigo-front-advisors-title'>Guided by healthcare operators</h2>
+        </div>
+
+        <div className='kaigo-front-advisor-grid'>
+          {advisors.map((advisor) => (
+            <article key={advisor.name} className='kaigo-front-advisor-card'>
+              <div className='kaigo-front-advisor-image'>
+                <Image
+                  src={advisor.image}
+                  alt={`${advisor.name} portrait`}
+                  fill
+                  sizes='(max-width: 960px) 96px, 112px'
+                />
+              </div>
+              <div>
+                <h3>{advisor.name}</h3>
+                <p>{advisor.role}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className='kaigo-front-proof' aria-label='Implementation proof'>
