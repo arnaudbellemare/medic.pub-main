@@ -270,16 +270,23 @@
 .kaigo-front-hero-copy h1 {
   margin: 0;
   color: var(--front-ice);
-  font-size: clamp(44px, 5.6vw, 68px);
+  font-size: clamp(26px, 3.1vw, 40px);
   font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
   text-shadow: 0 2px 22px rgb(0 0 0 / 0.18);
   text-wrap: balance;
 }
 
 .kaigo-front-hero-copy h1 span {
   display: block;
+  font-size: 1.78em;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+
+.kaigo-front-hero-copy h1 span:first-of-type {
+  margin-top: 0.12em;
 }
 
 .kaigo-front-announcement {
@@ -684,14 +691,14 @@
 
 .kaigo-front-gap-copy {
   display: grid;
-  gap: 20px;
-  border: 1px solid rgb(255 255 255 / 0.86);
-  border-radius: 24px;
-  background: rgb(255 255 255 / 0.88);
-  padding: clamp(24px, 3.2vw, 40px);
+  gap: 22px;
+  border: 1px solid rgb(31 36 38 / 0.06);
+  border-radius: 28px;
+  background: #ffffff;
+  padding: clamp(24px, 3.2vw, 38px);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    0 22px 54px rgb(35 43 45 / 0.07);
+    0 1px 2px rgb(35 43 45 / 0.04),
+    0 20px 46px rgb(35 43 45 / 0.06);
 }
 
 .kaigo-front-gap-panel-top {
@@ -700,87 +707,112 @@
   justify-content: space-between;
   gap: 14px;
   color: var(--front-muted);
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   line-height: 1;
 }
 
 .kaigo-front-gap-panel-top strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border-radius: 999px;
-  background: var(--front-ice);
+  background: rgb(31 36 38 / 0.05);
   color: var(--front-ink);
-  padding: 8px 11px;
-  font-size: 14px;
+  padding: 6px 12px 6px 10px;
+  font-size: 12.5px;
   font-weight: 500;
+}
+
+.kaigo-front-gap-panel-top strong::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #37a06a;
+  box-shadow: 0 0 0 3px rgb(55 160 106 / 0.16);
 }
 
 .kaigo-front-gap-copy h3 {
   margin: 0;
-  font-size: clamp(23px, 2.4vw, 30px);
-  font-weight: 400;
-  line-height: 1.18;
+  font-size: clamp(23px, 2.4vw, 29px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.16;
   text-wrap: balance;
 }
 
 .kaigo-front-gap-copy p {
   margin: 0;
+  max-width: 46ch;
   color: var(--front-muted);
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 16px;
+  letter-spacing: -0.003em;
+  line-height: 1.5;
 }
 
 .kaigo-front-gap-signals {
   display: grid;
-  gap: 10px;
   margin-top: 2px;
-}
-
-.kaigo-front-gap-signal {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 13px;
-  border: 1px solid rgb(31 36 38 / 0.07);
-  border-radius: 14px;
-  background: #f7f8f8;
-  padding: 14px 16px;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.kaigo-front-gap-signal:hover {
-  border-color: rgb(31 36 38 / 0.12);
+  overflow: hidden;
+  border: 1px solid rgb(31 36 38 / 0.08);
+  border-radius: 18px;
   background: #fbfbfb;
 }
 
+.kaigo-front-gap-signal {
+  --sig-pad-x: 18px;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 15px var(--sig-pad-x);
+  transition: background 0.18s ease;
+}
+
+.kaigo-front-gap-signal:hover {
+  background: rgb(31 36 38 / 0.02);
+}
+
+.kaigo-front-gap-signal:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--sig-pad-x) + 21px);
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgb(31 36 38 / 0.07);
+}
+
 .kaigo-front-gap-signal-dot {
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  background: #b8862f;
-  box-shadow: 0 0 0 4px rgb(184 134 47 / 0.12);
+  background: #c08a2e;
 }
 
 .kaigo-front-gap-signal:nth-child(2) .kaigo-front-gap-signal-dot {
-  background: #c2544d;
-  box-shadow: 0 0 0 4px rgb(194 84 77 / 0.12);
+  background: #cf5b4e;
 }
 
 .kaigo-front-gap-signal:nth-child(3) .kaigo-front-gap-signal-dot {
-  background: #3f7f8c;
-  box-shadow: 0 0 0 4px rgb(63 127 140 / 0.12);
+  background: #3f8391;
 }
 
 .kaigo-front-gap-signal-body {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .kaigo-front-gap-signal-area {
   color: var(--front-muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   line-height: 1.1;
   text-transform: uppercase;
 }
@@ -788,21 +820,22 @@
 .kaigo-front-gap-signal strong {
   min-width: 0;
   color: var(--front-ink);
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 500;
-  line-height: 1.2;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
 .kaigo-front-gap-signal em {
   justify-self: end;
-  border: 1px solid rgb(31 36 38 / 0.06);
-  border-radius: 999px;
-  background: #ffffff;
-  color: var(--front-ink);
-  padding: 8px 12px;
-  font-size: 13px;
+  border-radius: 8px;
+  background: rgb(31 36 38 / 0.05);
+  color: var(--front-muted);
+  padding: 6px 10px;
+  font-size: 12.5px;
   font-style: normal;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
 }
@@ -817,19 +850,19 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid rgb(31 36 38 / 0.08);
   border-radius: 999px;
-  background: #ffffff;
+  background: rgb(31 36 38 / 0.04);
   color: var(--front-ink);
-  padding: 9px 11px;
-  font-size: 14px;
+  padding: 8px 13px 8px 11px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
 }
 
 .kaigo-front-gap-outcomes svg {
-  width: 14px;
-  height: 14px;
-  color: #3f7f8c;
+  width: 15px;
+  height: 15px;
+  color: #3f8391;
 }
 
 .kaigo-front-commitment {
@@ -1191,7 +1224,7 @@
   }
 
   .kaigo-front-hero-image {
-    object-position: 34% center;
+    object-position: 66% center;
   }
 
   .kaigo-front-hero-shade {
@@ -1231,42 +1264,42 @@
   }
 
   .kaigo-front-hero-copy h1 {
-    max-width: 13ch;
-    font-size: 42px;
-    line-height: 1.02;
+    max-width: none;
+    font-size: 25px;
+    line-height: 1.06;
   }
 
   .kaigo-front-hero-copy {
-    gap: 14px;
+    gap: 12px;
     max-width: min(100%, 23rem);
     margin-top: auto;
-    padding-top: 48px;
+    padding-top: 20px;
   }
 
   .kaigo-front-announcement {
     gap: 8px;
-    padding: 10px 0;
-    font-size: 13px;
+    padding: 6px 0;
+    font-size: 12.5px;
   }
 
   .kaigo-front-hero-copy > p {
     max-width: 21rem;
-    font-size: 15px;
-    line-height: 1.38;
+    font-size: 14px;
+    line-height: 1.34;
   }
 
   .kaigo-front-hero-actions {
     display: grid;
     width: 100%;
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 9px;
     margin-top: 0;
   }
 
   .kaigo-front-hero-actions .kaigo-front-button {
-    min-height: 52px !important;
-    padding: 14px 18px !important;
-    font-size: 16px !important;
+    min-height: 48px !important;
+    padding: 12px 18px !important;
+    font-size: 15px !important;
   }
 
   .kaigo-front-hero-actions .kaigo-front-button,
@@ -1314,8 +1347,10 @@
   }
 
   .kaigo-front-gap-signal {
-    gap: 11px;
-    padding: 12px 14px;
+    --sig-pad-x: 15px;
+    gap: 14px;
+    padding-top: 13px;
+    padding-bottom: 13px;
   }
 
   .kaigo-front-gap-outcomes {
@@ -1326,6 +1361,27 @@
   .kaigo-front-proof-grid,
   .kaigo-front-advisor-grid {
     grid-template-columns: 1fr;
+  }
+
+  .kaigo-front-human-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .kaigo-front-human-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .kaigo-front-human-note {
+    aspect-ratio: auto;
+    justify-content: flex-start;
+    padding: 20px 22px;
+  }
+
+  .kaigo-front-human-note strong {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 1.32;
   }
 
   .kaigo-front-advisor-card {
@@ -1350,7 +1406,7 @@
 
 @media (max-width: 360px) {
   .kaigo-front-hero-copy h1 {
-    font-size: 38px;
+    font-size: 22px;
   }
 
   .kaigo-front-brand span {

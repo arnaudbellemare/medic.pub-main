@@ -79,7 +79,10 @@ const gapOutcomes = ['Task owner', 'Shared record', 'Visible risk'] as const;
 
 const HERO_BLUR_DATA_URL =
   'data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASoSAAoAPyV8tFIuJ6UisAgBwCSJZQC/OBLr3c9XAmlkAAD+58U+dEpKKPpb/PPAIchJoMG+XJsO4s2SEmYeGdHBs5QO2Ah5uD+Fo9vmlMeWAAAA';
-const HERO_IMAGE_SIZES = '100vw';
+// The hero is a portrait crop of a landscape image (object-fit: cover), which
+// zooms it ~3-4x on phones. Declaring the true rendered width here makes Next
+// serve a large source variant instead of upscaling a viewport-width one.
+const HERO_IMAGE_SIZES = '(max-width: 640px) 300vw, 100vw';
 const HUMAN_IMAGE_SIZES =
   '(max-width: 640px) calc(50vw - 32px), (max-width: 980px) calc(50vw - 44px), calc(25vw - 42px)';
 const ADVISOR_IMAGE_SIZES = '(max-width: 640px) 86px, (max-width: 980px) 96px, 112px';
@@ -132,7 +135,7 @@ export default function Home() {
             fetchPriority='high'
             placeholder='blur'
             blurDataURL={HERO_BLUR_DATA_URL}
-            quality={85}
+            quality={95}
             sizes={HERO_IMAGE_SIZES}
             aria-hidden='true'
           />
