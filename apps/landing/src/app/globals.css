@@ -1446,7 +1446,7 @@
     min-height: 136px;
   }
 
-  .kaigo-front-coordinate-wrap:not(.is-expanded) .kaigo-front-coordinate-grid article:nth-child(n + 2) {
+  .kaigo-front-coordinate-wrap:not(.is-expanded) .kaigo-front-coordinate-grid article:nth-child(n + 4) {
     display: none;
   }
 
