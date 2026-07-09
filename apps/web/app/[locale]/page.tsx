@@ -69,6 +69,14 @@ const proofPoints = [
 
 const demoPath = ['Admissions intake', 'Clinical record', 'Coverage + claims', 'Patient portal'] as const;
 
+const gapSignals = [
+  ['Admissions', 'No single owner', '12 open'],
+  ['Clinical', 'Record waiting', '4 escalations'],
+  ['Finance', 'Coverage risk', '7 claims']
+] as const;
+
+const gapOutcomes = ['Task owner', 'Shared record', 'Visible risk'] as const;
+
 const HERO_BLUR_DATA_URL =
   'data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASoSAAoAPyV8tFIuJ6UisAgBwCSJZQC/OBLr3c9XAmlkAAD+58U+dEpKKPpb/PPAIchJoMG+XJsO4s2SEmYeGdHBs5QO2Ah5uD+Fo9vmlMeWAAAA';
 const HERO_IMAGE_SIZES = '100vw';
@@ -238,15 +246,43 @@ export default function Home() {
       </section>
 
       <section className='kaigo-front-gap' aria-label='Hospital operations gap'>
-        <div>
+        <div className='kaigo-front-gap-lede'>
           <p className='kaigo-front-kicker'>The gap</p>
           <h2>Hospital teams lose whole days to fragmented handoffs</h2>
+          <p>
+            Every delay usually starts as a small missing context: who owns it, what record matters, and what risk is
+            waiting.
+          </p>
         </div>
         <div className='kaigo-front-gap-copy'>
+          <div className='kaigo-front-gap-panel-top'>
+            <span>Live handoff map</span>
+            <strong>Now</strong>
+          </div>
           <h3>Handoffs are where hospital operations break down</h3>
           <p>
             Medic.pub shows the next task, owner, and risk across admissions, care, billing, insurance, and operations.
           </p>
+          <div className='kaigo-front-gap-signals' aria-label='Fragmented handoff examples'>
+            {gapSignals.map(([area, status, count]) => (
+              <div key={area} className='kaigo-front-gap-signal'>
+                <span className='kaigo-front-gap-signal-dot' aria-hidden='true' />
+                <span className='kaigo-front-gap-signal-body'>
+                  <span className='kaigo-front-gap-signal-area'>{area}</span>
+                  <strong>{status}</strong>
+                </span>
+                <em>{count}</em>
+              </div>
+            ))}
+          </div>
+          <div className='kaigo-front-gap-outcomes' aria-label='Medic.pub handoff outcomes'>
+            {gapOutcomes.map((outcome) => (
+              <span key={outcome}>
+                <CheckCircle2 aria-hidden='true' />
+                {outcome}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
