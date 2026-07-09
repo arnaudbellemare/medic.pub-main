@@ -8,7 +8,9 @@ const workspaceRoot = join(__dirname, '../..');
 const nextConfig = {
   transpilePackages: ['@repo/ui'],
   images: {
-    qualities: [75, 95]
+    formats: ['image/webp'],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+    qualities: [75, 85, 95]
   },
   output: 'standalone',
   outputFileTracingRoot: workspaceRoot,

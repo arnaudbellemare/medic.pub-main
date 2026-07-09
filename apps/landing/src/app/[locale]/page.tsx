@@ -67,6 +67,13 @@ const proofPoints = [
   ['Algeria mapping', 'Odoo-first HIS/ERP path, TPA workflow, facility setup']
 ] as const;
 
+const HERO_BLUR_DATA_URL =
+  'data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASoSAAoAPyV8tFIuJ6UisAgBwCSJZQC/OBLr3c9XAmlkAAD+58U+dEpKKPpb/PPAIchJoMG+XJsO4s2SEmYeGdHBs5QO2Ah5uD+Fo9vmlMeWAAAA';
+const HERO_IMAGE_SIZES = '100vw';
+const HUMAN_IMAGE_SIZES =
+  '(max-width: 640px) calc(50vw - 32px), (max-width: 980px) calc(50vw - 44px), calc(25vw - 42px)';
+const ADVISOR_IMAGE_SIZES = '(max-width: 640px) 86px, (max-width: 980px) 96px, 112px';
+
 const advisors = [
   {
     name: 'Dr. Adrian Vale, MD, MBA',
@@ -111,8 +118,11 @@ export default function Home() {
             alt=''
             fill
             priority
-            quality={95}
-            sizes='(max-width: 640px) 1500px, 100vw'
+            fetchPriority='high'
+            placeholder='blur'
+            blurDataURL={HERO_BLUR_DATA_URL}
+            quality={85}
+            sizes={HERO_IMAGE_SIZES}
             aria-hidden='true'
           />
           <div className='kaigo-front-hero-shade' aria-hidden='true' />
@@ -199,7 +209,7 @@ export default function Home() {
               src='/marketing/patient-portal-care.jpg'
               alt='A care coordinator reviewing information on a tablet with a patient and family member'
               fill
-              sizes='(max-width: 960px) 50vw, 25vw'
+              sizes={HUMAN_IMAGE_SIZES}
             />
           </figure>
 
@@ -213,7 +223,7 @@ export default function Home() {
               src='/marketing/staff-operations-care.jpg'
               alt='A hospital operations manager and clinician reviewing handoff information together'
               fill
-              sizes='(max-width: 960px) 50vw, 25vw'
+              sizes={HUMAN_IMAGE_SIZES}
             />
           </figure>
 
@@ -271,7 +281,7 @@ export default function Home() {
                   src={advisor.image}
                   alt={`${advisor.name} portrait`}
                   fill
-                  sizes='(max-width: 960px) 96px, 112px'
+                  sizes={ADVISOR_IMAGE_SIZES}
                 />
               </div>
               <div>
