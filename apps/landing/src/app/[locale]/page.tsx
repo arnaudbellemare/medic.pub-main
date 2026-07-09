@@ -150,7 +150,7 @@ export default function Home() {
                 <Link href='/login'>Continue to login</Link>
               </Button>
               <Button asChild size='lg' variant='outline' className='kaigo-front-button kaigo-front-button--glass'>
-                <Link href='/dashboard'>
+                <Link href='/login'>
                   Open demo
                   <ArrowRight aria-hidden='true' className='size-4' />
                 </Link>
@@ -308,7 +308,7 @@ export default function Home() {
           <h2>Walk through admissions, clinical records, billing, claims, and patient portal access.</h2>
         </div>
         <Button asChild size='lg' className='kaigo-front-button kaigo-front-button--dark'>
-          <Link href='/dashboard'>
+          <Link href='/login'>
             Open demo
             <ArrowRight aria-hidden='true' className='size-4' />
           </Link>
@@ -324,7 +324,7 @@ export default function Home() {
         <nav aria-label='Footer'>
           <Link href='/login'>Login</Link>
           <Link href='/register'>Create account</Link>
-          <Link href='/dashboard'>Open demo</Link>
+          <Link href='/login'>Open demo</Link>
         </nav>
 
         <small>Copyright © {new Date().getFullYear()} Medic.pub. All rights reserved.</small>

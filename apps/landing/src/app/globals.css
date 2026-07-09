@@ -273,7 +273,7 @@
   color: var(--front-ice);
   font-size: clamp(44px, 5.6vw, 68px);
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1;
   text-shadow: 0 2px 22px rgb(0 0 0 / 0.18);
   text-wrap: balance;
@@ -805,16 +805,23 @@
 
 .kaigo-front-final {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
 }
 
 .kaigo-front-final h2 {
-  max-width: 720px;
+  max-width: 900px;
   margin-top: 14px;
   font-size: clamp(26px, 2.8vw, 36px);
   line-height: 1.12;
+}
+
+.kaigo-front-final .kaigo-front-button {
+  width: fit-content;
+  min-width: 174px;
+  justify-self: start;
+  padding-inline: 28px !important;
 }
 
 .kaigo-front-footer {
@@ -913,7 +920,17 @@
   .kaigo-front-hero-card {
     min-height: calc(100svh - 14px);
     border-radius: 14px;
-    padding: 24px 18px 20px;
+    padding: 22px 17px 18px;
+  }
+
+  .kaigo-front-hero-image {
+    object-position: 58% center;
+  }
+
+  .kaigo-front-hero-shade {
+    background:
+      linear-gradient(90deg, rgb(10 20 20 / 0.7) 0%, rgb(10 20 20 / 0.42) 54%, rgb(10 20 20 / 0.22) 100%),
+      linear-gradient(180deg, rgb(10 20 20 / 0.38) 0%, rgb(10 20 20 / 0.12) 25%, rgb(10 20 20 / 0.78) 100%);
   }
 
   .kaigo-front-hero-top {
@@ -941,21 +958,38 @@
   }
 
   .kaigo-front-hero-copy h1 {
-    font-size: clamp(40px, 11vw, 56px);
+    font-size: clamp(35px, 10.4vw, 46px);
+    line-height: 1.03;
+  }
+
+  .kaigo-front-hero-copy {
+    gap: 16px;
+    padding-top: 28px;
   }
 
   .kaigo-front-announcement {
-    font-size: 14px;
+    gap: 8px;
+    padding: 10px 0;
+    font-size: 13px;
   }
 
   .kaigo-front-hero-copy > p {
-    font-size: 17px;
+    font-size: 16px;
+    line-height: 1.38;
   }
 
   .kaigo-front-hero-actions {
     display: grid;
     width: 100%;
     grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .kaigo-front-hero-actions .kaigo-front-button {
+    min-height: 52px !important;
+    padding: 14px 18px !important;
+    font-size: 16px !important;
   }
 
   .kaigo-front-hero-actions .kaigo-front-button,
