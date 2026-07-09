@@ -246,12 +246,12 @@ export default function Home() {
           <h2>Built for safer clinical moments and cleaner hospital operations</h2>
         </div>
 
-        <article>
+        <article className='kaigo-front-commitment-card kaigo-front-commitment-card--patients'>
           <p>To patients</p>
           <h3>Transparent access without exposing what they should not see.</h3>
         </article>
 
-        <article>
+        <article className='kaigo-front-commitment-card kaigo-front-commitment-card--providers'>
           <p>To healthcare providers</p>
           <h3>Fewer systems to check before acting, reviewing, billing, or proving what happened.</h3>
         </article>

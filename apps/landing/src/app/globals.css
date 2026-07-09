@@ -705,20 +705,105 @@
   text-wrap: balance;
 }
 
-.kaigo-front-commitment article {
+.kaigo-front-commitment-card {
+  --commitment-glow: rgb(209 228 242 / 0.88);
+  --commitment-soft: rgb(238 247 226 / 0.68);
+  --commitment-line: rgb(25 51 58 / 0.05);
+  --commitment-mark: rgb(25 51 58 / 0.16);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   min-height: 300px;
   flex-direction: column;
   justify-content: flex-end;
+  border: 1px solid rgb(25 51 58 / 0.06);
   border-radius: 16px;
-  background: #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcfc 100%);
   padding: clamp(22px, 2.6vw, 32px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 22px 56px rgb(31 36 38 / 0.045);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.kaigo-front-commitment-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0.7) 62%, #ffffff 100%),
+    radial-gradient(circle at 80% 18%, var(--commitment-glow) 0 18%, rgb(255 255 255 / 0) 42%),
+    radial-gradient(circle at 12% 10%, var(--commitment-soft) 0 16%, rgb(255 255 255 / 0) 36%),
+    linear-gradient(135deg, transparent 0 46%, rgb(25 51 58 / 0.055) 46% 47%, transparent 47% 100%),
+    repeating-linear-gradient(90deg, var(--commitment-line) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(0deg, var(--commitment-line) 0 1px, transparent 1px 34px);
+  opacity: 0.95;
+}
+
+.kaigo-front-commitment-card::after {
+  content: '';
+  position: absolute;
+  top: clamp(18px, 2vw, 28px);
+  right: clamp(18px, 2vw, 28px);
+  z-index: -1;
+  width: clamp(86px, 8vw, 118px);
+  aspect-ratio: 1;
+  border: 1px solid rgb(25 51 58 / 0.11);
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.82) 0 28%, rgb(255 255 255 / 0) 29%),
+    conic-gradient(from 135deg, transparent 0 15%, var(--commitment-mark) 15% 18%, transparent 18% 42%, var(--commitment-mark) 42% 45%, transparent 45% 100%);
+  box-shadow:
+    inset 0 0 0 16px rgb(255 255 255 / 0.52),
+    0 18px 48px var(--commitment-glow);
+}
+
+.kaigo-front-commitment-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(25 51 58 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.92),
+    0 24px 60px rgb(31 36 38 / 0.07);
+}
+
+.kaigo-front-commitment-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.kaigo-front-commitment-card--patients {
+  --commitment-glow: rgb(209 228 242 / 0.92);
+  --commitment-soft: rgb(238 247 226 / 0.75);
+  --commitment-line: rgb(65 156 165 / 0.075);
+  --commitment-mark: rgb(65 156 165 / 0.22);
+}
+
+.kaigo-front-commitment-card--providers {
+  --commitment-glow: rgb(242 240 255 / 0.96);
+  --commitment-soft: rgb(248 246 237 / 0.78);
+  --commitment-line: rgb(93 84 138 / 0.07);
+  --commitment-mark: rgb(93 84 138 / 0.2);
+}
+
+.kaigo-front-commitment-card--providers::after {
+  transform: rotate(-18deg);
 }
 
 .kaigo-front-commitment article p {
-  margin: 0 0 16px;
+  width: fit-content;
+  margin: 0 0 18px;
+  border: 1px solid rgb(25 51 58 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.68);
   color: var(--front-muted);
+  padding: 8px 11px;
   font-size: 16px;
+  line-height: 1;
 }
 
 .kaigo-front-commitment article h3 {
