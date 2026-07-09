@@ -1,3 +1,4 @@
+import { CoordinateGrid } from '@/components/coordinate-grid';
 import { ProductLinesTabs } from '@/components/product-lines-tabs';
 import { Button } from '@repo/ui/components/button';
 import { Logo } from '@repo/ui/components/logo';
@@ -200,7 +201,7 @@ export default function Home() {
           <h2>One operating map for clinical, financial, and patient work.</h2>
         </div>
 
-        <div className='kaigo-front-coordinate-grid'>
+        <CoordinateGrid>
           {coordinatedWork.map((item) => (
             <article key={item.title}>
               <item.icon aria-hidden='true' />
@@ -208,7 +209,7 @@ export default function Home() {
               <p>{item.detail}</p>
             </article>
           ))}
-        </div>
+        </CoordinateGrid>
       </section>
 
       <section className='kaigo-front-human' aria-label='Human care layer'>

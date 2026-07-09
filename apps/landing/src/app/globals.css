@@ -603,6 +603,21 @@
   line-height: 1.42;
 }
 
+/* "Show more" toggle — only rendered on mobile (see media query) */
+.kaigo-front-coordinate-more {
+  display: none;
+}
+
+.kaigo-front-coordinate-more svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.25s ease;
+}
+
+.kaigo-front-coordinate-wrap.is-expanded .kaigo-front-coordinate-more svg {
+  transform: rotate(180deg);
+}
+
 /* Square mosaic tiles: photos alternating with pastel statement cards. */
 .kaigo-front-human-grid {
   display: grid;
@@ -1429,6 +1444,28 @@
 
   .kaigo-front-coordinate-grid article {
     min-height: 136px;
+  }
+
+  .kaigo-front-coordinate-wrap:not(.is-expanded) .kaigo-front-coordinate-grid article:nth-child(n + 2) {
+    display: none;
+  }
+
+  .kaigo-front-coordinate-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 12px;
+    border: 1px solid rgb(31 36 38 / 0.1);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--front-ink);
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
   }
 
   .kaigo-front-footer {
