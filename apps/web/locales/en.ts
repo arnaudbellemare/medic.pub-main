@@ -45,14 +45,6 @@ export default {
       emailInvalid: 'Your email address is invalid.',
       passwordRequired: 'Your password is required.',
       passwordMin: 'Your password must be at least 8 characters long.'
-    },
-    demo: {
-      title: 'Local demo accounts',
-      passwordHint: 'Password: Password123!',
-      clinicLabel: 'Clinic admin',
-      clinicDescription: 'Open the dashboard and clinical workspace',
-      patientLabel: 'Patient portal',
-      patientDescription: 'Open patient records and security views'
     }
   },
   register: {

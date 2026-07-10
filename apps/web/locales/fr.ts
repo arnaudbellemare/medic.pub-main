@@ -45,14 +45,6 @@ export default {
       emailInvalid: 'Votre adresse email est invalide.',
       passwordRequired: 'Votre mot de passe est requis.',
       passwordMin: 'Votre mot de passe doit contenir au moins 8 caractères.'
-    },
-    demo: {
-      title: 'Comptes démo locaux',
-      passwordHint: 'Mot de passe : Password123!',
-      clinicLabel: 'Admin clinique',
-      clinicDescription: "Ouvrir le tableau de bord et l'espace clinique",
-      patientLabel: 'Portail patient',
-      patientDescription: 'Ouvrir les dossiers patients et les vues sécurité'
     }
   },
   register: {

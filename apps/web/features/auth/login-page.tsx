@@ -2,7 +2,6 @@
 
 import { useLoginWithPassword } from './use-login-with-password';
 import { LoginWithGoogleButton } from '@/features/auth/login-with-google-button';
-import { demoCredentials, isLocalDemoEnabled, patientDemoCredentials } from '@/lib/demo-auth';
 import { useI18n } from '@/locales/client';
 import { AtSymbolIcon, LockClosedIcon } from '@heroicons/react/24/solid';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,9 +9,8 @@ import { Button } from '@repo/ui/components/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@repo/ui/components/form';
 import { Input } from '@repo/ui/components/input';
 import { toast } from '@repo/ui/hooks/use-toast';
-import { ArrowRightIcon, CheckCircle2Icon } from 'lucide-react';
+import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -24,7 +22,6 @@ type FormValues = {
 export const LoginPage = () => {
   const t = useI18n();
   const loginMutation = useLoginWithPassword();
-  const [showLocalDemo, setShowLocalDemo] = useState(false);
 
   const formSchema = z.object({
     email: z.string().min(1, { message: t('login.validation.emailRequired') }).email({
@@ -35,19 +32,6 @@ export const LoginPage = () => {
     })
   });
 
-  const demoAccounts = [
-    {
-      label: t('login.demo.clinicLabel'),
-      description: t('login.demo.clinicDescription'),
-      credentials: demoCredentials
-    },
-    {
-      label: t('login.demo.patientLabel'),
-      description: t('login.demo.patientDescription'),
-      credentials: patientDemoCredentials
-    }
-  ] as const;
-
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -55,10 +39,6 @@ export const LoginPage = () => {
       password: ''
     }
   });
-
-  useEffect(() => {
-    setShowLocalDemo(isLocalDemoEnabled());
-  }, []);
 
   const submitCredentials = async (values: FormValues) => {
     try {
@@ -82,12 +62,6 @@ export const LoginPage = () => {
 
   const onSubmit = async (values: FormValues) => {
     await submitCredentials(values);
-  };
-
-  const signInWithDemo = async (credentials: FormValues) => {
-    form.setValue('email', credentials.email, { shouldValidate: true });
-    form.setValue('password', credentials.password, { shouldValidate: true });
-    await submitCredentials(credentials);
   };
 
   return (
@@ -155,33 +129,6 @@ export const LoginPage = () => {
       </Form>
 
       <LoginWithGoogleButton className='medic-google-button' />
-
-      {showLocalDemo && (
-        <div className='medic-demo-box'>
-          <div className='medic-demo-title'>
-            <CheckCircle2Icon aria-hidden='true' className='size-4' />
-            <div>
-              <h3>{t('login.demo.title')}</h3>
-              <p>{t('login.demo.passwordHint')}</p>
-            </div>
-          </div>
-
-          <div className='medic-demo-grid'>
-            {demoAccounts.map((account) => (
-              <button
-                key={account.credentials.email}
-                type='button'
-                className='medic-demo-account'
-                onClick={() => signInWithDemo(account.credentials)}
-              >
-                <strong>{account.label}</strong>
-                <span>{account.credentials.email}</span>
-                <small>{account.description}</small>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className='medic-auth-links'>
         <p>

@@ -1688,8 +1688,7 @@
 .medic-entry-flow h2,
 .medic-entry-cta h2,
 .medic-auth-form-header h2,
-.medic-auth-values h2,
-.medic-demo-title h3 {
+.medic-auth-values h2 {
   margin: 0;
   color: #20241f;
   font-weight: 740;
@@ -1755,9 +1754,7 @@
 .medic-entry-worklist p,
 .medic-entry-detail p,
 .medic-entry-capabilities p,
-.medic-auth-values p,
-.medic-demo-title p,
-.medic-demo-account small {
+.medic-auth-values p {
   margin: 4px 0 0;
   color: #667064;
   font-size: 13px;
@@ -1979,64 +1976,6 @@
   width: 100%;
 }
 
-.medic-demo-box {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 12px;
-  background: #f8f8f9;
-}
-
-.medic-demo-title {
-  display: flex;
-  gap: 10px;
-}
-
-.medic-demo-title svg {
-  margin-top: 2px;
-  color: #43523f;
-}
-
-.medic-demo-title h3 {
-  font-size: 14px;
-}
-
-.medic-demo-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.medic-demo-account {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  min-height: 88px;
-  padding: 12px;
-  border: 1px solid rgb(32 36 31 / 0.12);
-  border-radius: 8px;
-  background: #fff;
-  text-align: left;
-  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
-}
-
-.medic-demo-account:hover {
-  border-color: rgb(25 51 58 / 0.3);
-  background: #fafafa;
-  transform: translateY(-1px);
-}
-
-.medic-demo-account strong {
-  color: #20241f;
-  font-size: 14px;
-}
-
-.medic-demo-account span {
-  color: #19333a;
-  font-size: 13px;
-  font-weight: 500;
-}
-
 .medic-auth-links {
   display: grid;
   gap: 6px;
@@ -2114,8 +2053,7 @@
 
   .medic-entry-metrics,
   .medic-entry-capabilities,
-  .medic-auth-two-col,
-  .medic-demo-grid {
+  .medic-auth-two-col {
     grid-template-columns: 1fr;
   }
 
@@ -3139,7 +3077,7 @@
 .kaigo-front-human-note {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: space-between;
   border-radius: 16px;
   aspect-ratio: 1 / 1;
   padding: 24px;
