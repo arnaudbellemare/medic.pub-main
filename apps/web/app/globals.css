@@ -3093,12 +3093,18 @@
 }
 
 .kaigo-front-human-note span {
-  display: block;
-  color: var(--front-muted);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.72);
+  color: #3c454a;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
   line-height: 1;
+  text-transform: uppercase;
 }
 
 .kaigo-front-human-note strong {
