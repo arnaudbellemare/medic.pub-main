@@ -3078,9 +3078,10 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  border: 1px solid rgb(32 36 31 / 0.05);
   border-radius: 16px;
   aspect-ratio: 1 / 1;
-  padding: 24px;
+  padding: clamp(20px, 1.8vw, 28px);
 }
 
 .kaigo-front-human-note--lavender {
@@ -3094,16 +3095,19 @@
 .kaigo-front-human-note span {
   display: block;
   color: var(--front-muted);
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   line-height: 1;
 }
 
 .kaigo-front-human-note strong {
   display: block;
   margin-top: 12px;
-  font-size: clamp(18px, 1.7vw, 22px);
+  font-size: clamp(21px, 2.1vw, 31px);
   font-weight: 400;
-  line-height: 1.22;
+  letter-spacing: -0.02em;
+  line-height: 1.24;
   text-wrap: balance;
 }
 
