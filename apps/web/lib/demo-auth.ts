@@ -22,9 +22,11 @@ export const demoCredentials = {
 };
 
 export const patientDemoCredentials = {
-  email: 'patient@medic.pub',
+  email: 'client@medic.pub',
   password: 'Password123!'
 };
+
+const legacyPatientDemoEmail = 'patient@medic.pub';
 
 const demoSessionKey = 'medicpub-local-demo-session';
 const demoSelectedProfileKey = 'medicpub-local-demo-selected-profile';
@@ -58,7 +60,10 @@ export const getDemoPersonaForCredentials = ({
     return 'admin';
   }
 
-  if (normalizedEmail === patientDemoCredentials.email && password === patientDemoCredentials.password) {
+  if (
+    (normalizedEmail === patientDemoCredentials.email || normalizedEmail === legacyPatientDemoEmail) &&
+    password === patientDemoCredentials.password
+  ) {
     return 'patient';
   }
 
