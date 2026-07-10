@@ -43,7 +43,9 @@ export const isLocalDemoEnabled = () => {
     process.env.NEXT_PUBLIC_DEMO_LOGIN_ENABLED === 'true' ||
     ['localhost', '127.0.0.1', '::1'].includes(hostname) ||
     hostname.endsWith('.vercel.app') ||
-    hostname === 'app.medic.pub'
+    hostname === 'app.medic.pub' ||
+    hostname === 'medic.pub' ||
+    hostname === 'www.medic.pub'
   );
 };
 
