@@ -1,7 +1,7 @@
 // locales/fr.ts
 export default {
   common: {
-    email: 'Email',
+    email: 'Courriel',
     password: 'Mot de passe',
     confirmPassword: 'Confirmer le mot de passe',
     error: 'Erreur',
@@ -170,8 +170,8 @@ export default {
     columns: {
       avatar: 'Avatar',
       name: 'Nom',
-      email: 'Email',
-      role: 'Role',
+      email: 'Courriel',
+      role: 'Rôle',
       createdAt: 'Créé le'
     },
     roles: {
@@ -180,17 +180,17 @@ export default {
     },
     filters: {
       name: 'Nom',
-      email: 'Email',
-      role: 'Role',
+      email: 'Courriel',
+      role: 'Rôle',
       createdAt: 'Créé le'
     }
   },
   sidebar: {
     sections: {
-      general: 'GENERAL',
+      general: 'GÉNÉRAL',
       healthData: 'DONNEES SANTE',
       profile: 'PROFIL',
-      admin: 'ADMIN'
+      admin: 'ADMINISTRATION'
     },
     items: {
       dashboard: 'Tableau de bord',
@@ -275,7 +275,7 @@ export default {
       fastRetrievalDescription: 'Rechercher, téléverser, revoir et ouvrir la timeline patient depuis un espace plus calme.',
       shortcuts: {
         documents: 'Documents',
-        timeline: 'Timeline',
+        timeline: 'Chronologie',
         inbox: 'Boîte',
         portal: 'Portail'
       }
@@ -292,7 +292,7 @@ export default {
         fullName: 'Nom complet',
         dateOfBirth: 'Date de naissance',
         gender: 'Genre',
-        email: 'Email',
+        email: 'Courriel',
         phone: 'Téléphone',
         address: 'Adresse',
         notes: 'Notes'
@@ -373,7 +373,7 @@ export default {
         codingSystemPlaceholder: 'Sélectionner un système',
         codingSystemVersion: 'Version du système',
         codingSystemVersionPlaceholder: 'ex: 2025',
-        blockId: 'Block ID',
+        blockId: 'Identifiant du bloc',
         blockIdPlaceholder: 'ex: BlockA00-A09',
         parentCode: 'Code parent',
         parentCodePlaceholder: 'ex: 1A0',
@@ -451,7 +451,7 @@ export default {
         zipCodePlaceholder: 'ex: 75001',
         phoneNumber: 'Téléphone',
         phoneNumberPlaceholder: 'ex: 01 23 45 67 89',
-        email: 'Email',
+        email: 'Courriel',
         emailPlaceholder: 'ex: docteur@exemple.com',
         website: 'Site web',
         websitePlaceholder: 'ex: https://www.cabinet-exemple.com',
@@ -477,7 +477,7 @@ export default {
       columns: {
         fullName: 'Nom complet',
         specialty: 'Spécialité',
-        email: 'Email',
+        email: 'Courriel',
         createdAt: 'Créé le',
         actions: 'Actions'
       },
@@ -660,7 +660,7 @@ export default {
       READ: 'Lecture',
       UPDATE: 'Modification',
       DELETE: 'Suppression',
-      EXPORT: 'Export',
+      EXPORT: 'Exporter',
       PRINT: 'Impression',
       SHARE: 'Partage',
       LOGIN: 'Connexion',
@@ -723,7 +723,7 @@ export default {
     },
     form: {
       fields: {
-        email: 'Email',
+        email: 'Courriel',
         emailPlaceholder: 'exemple@email.com',
         relation: 'Relation',
         relationPlaceholder: 'Sélectionner une relation',
