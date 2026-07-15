@@ -3,17 +3,18 @@ import { o } from '../lib/orpc';
 import { authMiddleware } from '../middlewares/auth-middleware';
 import { profileMiddleware } from '../middlewares/profile-middleware';
 import { ORPCError } from '@orpc/server';
-import { and, db, eq, isNull } from '@repo/database';
+import { and, clinic, db, eq, isNull, or, organizationMember } from '@repo/database';
 import { insertProfileSchema, member, profile, updateProfileSchema, user } from '@repo/database';
 import { z } from 'zod';
 
 const createProfileInputSchema = insertProfileSchema.omit({
   id: true,
-  organizationId: true,
-  clinicId: true,
   createdAt: true,
   updatedAt: true,
   deletedAt: true
+}).extend({
+  organizationId: z.string().uuid().optional(),
+  clinicId: z.string().uuid().optional()
 });
 
 const updateProfileInputSchema = updateProfileSchema.omit({
@@ -56,7 +57,37 @@ const create = o
   .use(authMiddleware)
   .input(createProfileInputSchema)
   .handler(async ({ input, context }) => {
-    const [inserted] = await db.insert(profile).values(input).returning();
+    const clinicAccess = await db
+      .select({ clinicId: clinic.id, organizationId: clinic.organizationId })
+      .from(clinic)
+      .innerJoin(
+        organizationMember,
+        and(
+          eq(organizationMember.organizationId, clinic.organizationId),
+          eq(organizationMember.userId, context.session.user.id),
+          isNull(organizationMember.deletedAt),
+          or(isNull(organizationMember.clinicId), eq(organizationMember.clinicId, clinic.id))
+        )
+      )
+      .where(
+        and(
+          input.clinicId ? eq(clinic.id, input.clinicId) : undefined,
+          input.organizationId ? eq(clinic.organizationId, input.organizationId) : undefined
+        )
+      )
+      .limit(2);
+
+    if (clinicAccess.length !== 1) {
+      throw new ORPCError('FORBIDDEN', {
+        message: clinicAccess.length === 0
+          ? 'You are not authorized to create patients in a clinic.'
+          : 'Select one clinic before creating a patient.'
+      });
+    }
+
+    const selectedClinic = clinicAccess[0]!;
+    const { organizationId: _organizationId, clinicId: _clinicId, ...profileInput } = input;
+    const [inserted] = await db.insert(profile).values({ ...profileInput, ...selectedClinic }).returning();
 
     if (!inserted) {
       throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'Error while creating profile' });
@@ -64,6 +95,8 @@ const create = o
 
     await db.insert(member).values({
       profileId: inserted.id,
+      organizationId: inserted.organizationId,
+      clinicId: inserted.clinicId,
       userId: context.session.user.id,
       clinicRole: 'ADMIN',
       documentAccessLevel: 'WRITE',

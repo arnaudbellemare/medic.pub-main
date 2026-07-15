@@ -1,6 +1,7 @@
 import {
   account,
   appointment,
+  clinic,
   clinicalSession,
   db,
   diagnosis,
@@ -13,6 +14,8 @@ import {
   medicalDevice,
   medicalDeviceImport,
   member,
+  organization,
+  organizationMember,
   profile,
   profileDiagnosis,
   insuranceClaim,
@@ -27,6 +30,49 @@ import 'dotenv/config';
 const demoEmail = 'demo@medic.pub';
 const demoPassword = 'Password123!';
 const demoUserId = 'demo-user-local';
+
+const getOrCreateDemoTenant = async (userId: string) => {
+  let demoOrganization = await db.query.organization.findFirst({
+    where: eq(organization.slug, 'medic-pub-demo')
+  });
+  if (!demoOrganization) {
+    [demoOrganization] = await db.insert(organization).values({
+      name: 'Medic.pub Demo Organization',
+      slug: 'medic-pub-demo',
+      status: 'ACTIVE',
+      region: 'local'
+    }).returning();
+  }
+  if (!demoOrganization) throw new Error('Failed to create demo organization.');
+
+  let demoClinic = await db.query.clinic.findFirst({
+    where(fields, operators) {
+      return operators.and(
+        operators.eq(fields.organizationId, demoOrganization!.id),
+        operators.eq(fields.slug, 'demo-clinic')
+      );
+    }
+  });
+  if (!demoClinic) {
+    [demoClinic] = await db.insert(clinic).values({
+      organizationId: demoOrganization.id,
+      name: 'Medic.pub Demo Clinic',
+      slug: 'demo-clinic',
+      timezone: 'America/Toronto',
+      status: 'ACTIVE'
+    }).returning();
+  }
+  if (!demoClinic) throw new Error('Failed to create demo clinic.');
+
+  await db.insert(organizationMember).values({
+    organizationId: demoOrganization.id,
+    clinicId: demoClinic.id,
+    userId,
+    role: 'CLINIC_ADMIN'
+  }).onConflictDoNothing();
+
+  return { organizationId: demoOrganization.id, clinicId: demoClinic.id };
+};
 
 const requireLocalOnly = () => {
   if (process.env.NODE_ENV === 'production') {
@@ -140,12 +186,17 @@ const getOrCreateDemoUser = async () => {
   return demoUserId;
 };
 
-const getOrCreateDemoProfile = async (userId: string) => {
+const getOrCreateDemoProfile = async (
+  userId: string,
+  tenant: { organizationId: string; clinicId: string }
+) => {
   const existingMember = await db.query.member.findFirst({
     where: eq(member.userId, userId)
   });
 
   if (existingMember) {
+    await db.update(profile).set(tenant).where(eq(profile.id, existingMember.profileId));
+    await db.update(member).set(tenant).where(eq(member.id, existingMember.id));
     await db
       .update(user)
       .set({
@@ -166,7 +217,8 @@ const getOrCreateDemoProfile = async (userId: string) => {
       address: '100 Demo Clinic Road',
       phoneNumber: '+1 555 0100',
       gender: 'FEMALE',
-      notes: 'Local-only demo profile for workflow testing.'
+      notes: 'Local-only demo profile for workflow testing.',
+      ...tenant
     })
     .returning();
 
@@ -176,6 +228,7 @@ const getOrCreateDemoProfile = async (userId: string) => {
 
   await db.insert(member).values({
     profileId: newProfile.id,
+    ...tenant,
     userId,
     clinicRole: 'ADMIN',
     documentAccessLevel: 'WRITE',
@@ -671,7 +724,8 @@ const main = async () => {
   requireLocalOnly();
 
   const userId = await getOrCreateDemoUser();
-  const profileId = await getOrCreateDemoProfile(userId);
+  const tenant = await getOrCreateDemoTenant(userId);
+  const profileId = await getOrCreateDemoProfile(userId, tenant);
 
   await seedClinicalData(profileId);
   await seedDeviceData(profileId);

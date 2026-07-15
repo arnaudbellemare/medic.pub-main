@@ -1,6 +1,7 @@
 import { o } from '../lib/orpc';
 import { ORPCError } from '@orpc/server';
 import { db } from '@repo/database';
+import { resolveMatchingTenantScope, TenantScopeError } from '../lib/tenant-scope';
 
 export const profileMiddleware = o.middleware(async ({ context, next }) => {
   if (!context.session) {
@@ -44,15 +45,22 @@ export const profileMiddleware = o.middleware(async ({ context, next }) => {
     });
   }
 
+  let tenant;
+  try {
+    tenant = resolveMatchingTenantScope(profileData, memberData);
+  } catch (error) {
+    if (error instanceof TenantScopeError) {
+      throw new ORPCError('FORBIDDEN', { message: 'The selected profile is not assigned to the active clinic.' });
+    }
+    throw error;
+  }
+
   return next({
     context: {
       ...context,
       member: memberData,
       profile: profileData,
-      tenant: {
-        organizationId: memberData.organizationId ?? profileData.organizationId ?? null,
-        clinicId: memberData.clinicId ?? profileData.clinicId ?? null
-      }
+      tenant
     }
   });
 });

@@ -1,10 +1,15 @@
-import type { Appointment, Document, History, MedicalDeviceImport, Profile, ReviewItem, WearableMetricDaily } from '@repo/database/schema';
+import type { Appointment, Document, Encounter, FormDefinition, FormResponse, History, MedicalDeviceImport, PatientClinicEnrollment, Profile, ReviewItem, WearableMetricDaily, WorkflowTask, WorkflowTransition } from '@repo/database/schema';
 import type {
   FhirAppointment,
   FhirAuditEvent,
+  FhirConsent,
   FhirDocumentReference,
+  FhirEncounter,
   FhirObservation,
   FhirPatient,
+  FhirProvenance,
+  FhirQuestionnaire,
+  FhirQuestionnaireResponse,
   FhirTask
 } from './types';
 
@@ -210,6 +215,119 @@ export const reviewItemToFhirTask = (reviewItem: ReviewItem): FhirTask => ({
   }
 });
 
+export const encounterToFhirEncounter = (encounter: Encounter): FhirEncounter => ({
+  resourceType: 'Encounter', id: encounter.fhirResourceId || encounter.id,
+  status: encounter.status === 'IN_PROGRESS' ? 'in-progress' : encounter.status === 'FINISHED' ? 'finished'
+    : encounter.status === 'CANCELLED' ? 'cancelled' : encounter.status === 'ENTERED_IN_ERROR' ? 'entered-in-error' : 'planned',
+  class: { system: `${MEDIC_SYSTEM}/encounter-class`, code: encounter.type, display: encounter.type },
+  subject: patientReference(encounter.profileId),
+  serviceType: encounter.specialtyDefinitionId ? { coding: [{ system: `${MEDIC_SYSTEM}/specialty`,
+    code: encounter.specialtyDefinitionId }], text: encounter.type } : undefined,
+  participant: encounter.practitionerUserId ? [{ individual: { reference: `Practitioner/${encounter.practitionerUserId}` } }] : undefined,
+  period: { start: encounter.startedAt || undefined, end: encounter.endedAt || undefined },
+  appointment: encounter.appointmentId ? [{ reference: `Appointment/${encounter.appointmentId}` }] : undefined,
+  location: encounter.locationId ? [{ location: { reference: `Location/${encounter.locationId}` } }] : undefined
+});
+
+export const workflowTaskToFhirTask = (task: WorkflowTask, profileId: string): FhirTask => ({
+  resourceType: 'Task', id: task.id,
+  status: task.status === 'ASSIGNED' ? 'accepted' : task.status === 'IN_PROGRESS' ? 'in-progress'
+    : task.status === 'COMPLETED' ? 'completed' : task.status === 'CANCELLED' ? 'cancelled' : 'requested',
+  intent: 'plan',
+  priority: task.priority === 'URGENT' ? 'stat' : task.priority === 'HIGH' ? 'urgent' : 'routine',
+  code: { coding: [{ system: `${MEDIC_SYSTEM}/workflow-task-kind`, code: task.kind }], text: task.kind },
+  description: task.title, for: patientReference(profileId),
+  focus: { reference: `WorkflowRun/${task.workflowRunId}` },
+  owner: task.assignedUserId ? { reference: `Practitioner/${task.assignedUserId}` } : undefined,
+  executionPeriod: { start: task.createdAt || undefined, end: task.completedAt || undefined }
+});
+
+export const formDefinitionToFhirQuestionnaire = (form: FormDefinition): FhirQuestionnaire => ({
+  resourceType: 'Questionnaire',
+  id: form.id,
+  url: `${MEDIC_SYSTEM}/Questionnaire/${form.key}`,
+  version: form.version,
+  name: form.key,
+  title: form.title,
+  status: form.status === 'PUBLISHED' ? 'active' : form.status === 'RETIRED' ? 'retired' : 'draft',
+  date: form.publishedAt || form.updatedAt || undefined,
+  description: clean(form.description),
+  item: extractQuestionnaireItems(form.schema)
+});
+
+export const formResponseToFhirQuestionnaireResponse = (
+  response: FormResponse,
+  form?: Pick<FormDefinition, 'key'>
+): FhirQuestionnaireResponse => ({
+  resourceType: 'QuestionnaireResponse',
+  id: response.id,
+  questionnaire: form ? `${MEDIC_SYSTEM}/Questionnaire/${form.key}` : undefined,
+  status:
+    response.status === 'COMPLETED' || response.status === 'SIGNED'
+      ? 'completed'
+      : response.status === 'AMENDED'
+        ? 'amended'
+        : response.status === 'SUPERSEDED'
+          ? 'stopped'
+          : 'in-progress',
+  subject: patientReference(response.profileId),
+  encounter: response.encounterId ? { reference: `Encounter/${response.encounterId}` } : undefined,
+  authored: response.signedAt || response.updatedAt || undefined,
+  author: response.authoredBy ? { reference: `Practitioner/${response.authoredBy}` } : undefined,
+  item: extractQuestionnaireResponseItems(response.response)
+});
+
+export const workflowTransitionToFhirProvenance = (
+  transition: WorkflowTransition,
+  profileId: string
+): FhirProvenance => ({
+  resourceType: 'Provenance',
+  id: transition.id,
+  target: [
+    { reference: `WorkflowRun/${transition.workflowRunId}` },
+    ...(transition.workflowStepRunId ? [{ reference: `WorkflowStepRun/${transition.workflowStepRunId}` }] : []),
+    patientReference(profileId)
+  ],
+  occurredDateTime: transition.occurredAt,
+  recorded: transition.occurredAt,
+  activity: {
+    coding: [{ system: `${MEDIC_SYSTEM}/workflow-transition-action`, code: transition.action }],
+    text: transition.reason || transition.action
+  },
+  agent: [
+    transition.actorUserId
+      ? {
+          type: { coding: [{ system: `${MEDIC_SYSTEM}/provenance-agent-type`, code: 'practitioner' }] },
+          who: { reference: `Practitioner/${transition.actorUserId}` }
+        }
+      : {
+          type: { coding: [{ system: `${MEDIC_SYSTEM}/provenance-agent-type`, code: 'system' }] },
+          who: { reference: 'Application/medic-pub', display: 'Medic.pub workflow service' }
+        }
+  ],
+  entity: transition.fromStepKey
+    ? [{ role: 'source', what: { reference: `WorkflowStep/${transition.fromStepKey}` } }]
+    : undefined
+});
+
+export const enrollmentToFhirConsent = (enrollment: PatientClinicEnrollment): FhirConsent => ({
+  resourceType: 'Consent',
+  id: enrollment.id,
+  status: mapEnrollmentConsentStatus(enrollment.consentState),
+  scope: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/consentscope', code: 'patient-privacy' }] },
+  category: [{ coding: [{ system: `${MEDIC_SYSTEM}/consent-category`, code: 'clinic-enrollment' }] }],
+  patient: patientReference(enrollment.profileId),
+  dateTime: enrollment.enrolledAt || enrollment.updatedAt || undefined,
+  organization: [
+    { reference: `Organization/${enrollment.organizationId}` },
+    { reference: `Location/${enrollment.clinicId}` }
+  ],
+  provision: {
+    type: enrollment.consentState === 'GRANTED' ? 'permit' : enrollment.consentState === 'RESTRICTED' ? 'deny' : undefined,
+    period: { start: enrollment.enrolledAt || undefined, end: enrollment.dischargedAt || undefined }
+  }
+});
+
 export const historyToFhirAuditEvent = (history: History): FhirAuditEvent => ({
   resourceType: 'AuditEvent',
   id: history.id,
@@ -253,6 +371,66 @@ export const historyToFhirAuditEvent = (history: History): FhirAuditEvent => ({
       ]
     : undefined
 });
+
+const extractQuestionnaireItems = (schema: unknown): FhirQuestionnaire['item'] => {
+  if (!schema || typeof schema !== 'object') return undefined;
+  const properties = (schema as { properties?: Record<string, unknown> }).properties;
+  if (!properties || typeof properties !== 'object') return undefined;
+  const items = Object.entries(properties).map(([key, value]) => {
+    const property = (value ?? {}) as { type?: string; title?: string; description?: string };
+    return {
+      linkId: key,
+      text: property.title || property.description || key,
+      type: mapJsonSchemaTypeToQuestionnaireItemType(property.type)
+    };
+  });
+  return items.length > 0 ? items : undefined;
+};
+
+const mapJsonSchemaTypeToQuestionnaireItemType = (type?: string): string => {
+  switch (type) {
+    case 'boolean':
+      return 'boolean';
+    case 'number':
+      return 'decimal';
+    case 'integer':
+      return 'integer';
+    case 'object':
+    case 'array':
+      return 'group';
+    default:
+      return 'string';
+  }
+};
+
+const extractQuestionnaireResponseItems = (response: unknown): FhirQuestionnaireResponse['item'] => {
+  if (!response || typeof response !== 'object' || Array.isArray(response)) return undefined;
+  const items = Object.entries(response as Record<string, unknown>).map(([key, value]) => ({
+    linkId: key,
+    answer: [
+      typeof value === 'boolean'
+        ? { valueBoolean: value }
+        : typeof value === 'number'
+          ? { valueDecimal: value }
+          : { valueString: typeof value === 'string' ? value : JSON.stringify(value) }
+    ]
+  }));
+  return items.length > 0 ? items : undefined;
+};
+
+const mapEnrollmentConsentStatus = (state: PatientClinicEnrollment['consentState']): FhirConsent['status'] => {
+  switch (state) {
+    case 'GRANTED':
+    case 'RESTRICTED':
+      return 'active';
+    case 'PENDING':
+      return 'proposed';
+    case 'REVOKED':
+      return 'inactive';
+    default:
+      return 'draft';
+  }
+};
 
 const normalizeGender = (gender: string): FhirPatient['gender'] => {
   const normalized = gender.trim().toLowerCase();

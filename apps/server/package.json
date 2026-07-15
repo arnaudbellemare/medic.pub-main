@@ -13,6 +13,9 @@
     "test": "cross-env NODE_ENV=test vitest",
     "build": "tsc && tsc-alias",
     "seed:demo": "tsx src/scripts/seed-demo.ts",
+    "seed:synthetic-scale": "tsx src/scripts/seed-synthetic-scale.ts",
+    "ops:reconcile": "tsx src/scripts/reconcile-modular-platform.ts",
+    "ops:reconcile:strict": "tsx src/scripts/reconcile-modular-platform.ts --strict",
     "email:dev": "dotenv -e ../../.env -- email dev -p 3001 --dir ./src/lib/email/emails",
     "auth:generate": "npx better-auth generate --config ./src/lib/auth.ts"
   },
@@ -34,7 +37,7 @@
     "dotenv-expand": "^12.0.1",
     "drizzle-orm": "^0.45.2",
     "formdata-node": "^6.0.3",
-    "hono": "^4.12.23",
+    "hono": "^4.12.29",
     "hono-pino": "^0.10.3",
     "pino": "^9.6.0",
     "pino-pretty": "^13.0.0",

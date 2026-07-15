@@ -1,21 +1,22 @@
 import { getMimeType, validateAndPrepareUploadFile } from './file-security';
 import { assertPrivateObjectStoragePolicy, getObjectStorageConfig } from './object-storage-config';
 import env from '../env';
-import { GetObjectCommand, PutObjectCommand, S3 } from '@aws-sdk/client-s3';
+import { GetObjectCommand, HeadBucketCommand, PutObjectCommand, S3 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'crypto';
 import { File as FormDataFile } from 'formdata-node';
 
 const storageConfig = getObjectStorageConfig('documents');
 
+const explicitCredentials = storageConfig.accessKeyId && storageConfig.secretAccessKey
+  ? { accessKeyId: storageConfig.accessKeyId, secretAccessKey: storageConfig.secretAccessKey }
+  : undefined;
+
 const client = new S3({
   forcePathStyle: storageConfig.forcePathStyle,
   endpoint: storageConfig.endpoint,
   region: storageConfig.region,
-  credentials: {
-    accessKeyId: storageConfig.accessKeyId,
-    secretAccessKey: storageConfig.secretAccessKey
-  }
+  credentials: explicitCredentials
 });
 
 const getSignedUrlExpirySeconds = () => {
@@ -133,3 +134,8 @@ export const getFileBufferByKey = async (key: string) => {
 };
 
 export const uploadFileToS3 = uploadFileToObjectStorage;
+
+export const checkObjectStorageReadiness = async () => {
+  assertPrivateObjectStoragePolicy();
+  await client.send(new HeadBucketCommand({ Bucket: storageConfig.bucket }));
+};

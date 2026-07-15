@@ -51,5 +51,11 @@ docker-compose.log
 # Production Docker
 docker-compose.prod.local.yml
 
+# Terraform local state and provider cache
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
 # Storybook
 storybook-static/

@@ -71,6 +71,15 @@ This checks:
 - server tests
 - production dependency audit
 - obvious committed secret patterns
+- required modular/workflow/agent/operations migration artifacts
+
+With an approved staging database available, also run:
+
+```bash
+RUN_DATABASE_READINESS=1 pnpm verify:staging
+```
+
+This adds strict, read-only tenant/scope reconciliation. Archive the JSON output; do not use this flag against production until the migration window is approved.
 
 ## Deployment Units
 
@@ -180,4 +189,3 @@ Before showing Medic.pub externally, verify these pages:
 Best demo story:
 
 Clinic login -> patient profile -> upload/import -> Clinical Inbox -> AI suggestion -> human approval -> patient portal transparency.
-

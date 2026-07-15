@@ -1,5 +1,7 @@
 'use client';
 
+import { isDemoSessionActive } from '@/lib/demo-auth';
+import { orpc, queryClient } from '@/lib/orpc';
 import { Badge, BadgeProps } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
 import { cn } from '@repo/ui/lib/utils';
@@ -38,6 +40,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
 type Tone = 'red' | 'amber' | 'green' | 'blue' | 'teal' | 'gray';
@@ -84,6 +87,8 @@ type ModuleItem = {
   priority: Tone;
   nextAction: string;
   evidence: string;
+  completed?: boolean;
+  lockVersion?: number;
 };
 
 type ModuleConfig = {
@@ -1134,7 +1139,43 @@ const moduleConfigs: Record<DepartmentModuleKey, ModuleConfig> = {
 };
 
 export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentModuleKey }) => {
-  const config = moduleConfigs[moduleKey];
+  const baseConfig = moduleConfigs[moduleKey];
+  const isDemo = isDemoSessionActive();
+  const usesPersistentModule = !isDemo && moduleKey !== 'patient-bills' && moduleKey !== 'patient-messages';
+  const moduleQuery = useQuery(orpc.departmentModules.getModule.queryOptions({ input: { key: moduleKey }, enabled: usesPersistentModule }));
+  const transition = useMutation(orpc.departmentModules.transitionWorkItem.mutationOptions({ onSuccess: async () => {
+    await queryClient.invalidateQueries(orpc.departmentModules.getModule.queryOptions({ input: { key: moduleKey } }));
+  } }));
+  const createItem = useMutation(orpc.departmentModules.createWorkItem.mutationOptions({ onSuccess: async () => {
+    await queryClient.invalidateQueries(orpc.departmentModules.getModule.queryOptions({ input: { key: moduleKey } }));
+    setCreating(false); setNewTitle(''); setNewDetail(''); setNewNextAction(''); setNewEvidence('');
+  } }));
+  const [creating, setCreating] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newDetail, setNewDetail] = useState('');
+  const [newNextAction, setNewNextAction] = useState('');
+  const [newEvidence, setNewEvidence] = useState('');
+  const [newLane, setNewLane] = useState('work');
+  const [newPriority, setNewPriority] = useState<'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'>('MEDIUM');
+  const persisted = moduleQuery.data as any;
+  const config = useMemo<ModuleConfig>(() => {
+    if (!usesPersistentModule || !persisted) return baseConfig;
+    const configuration = persisted.module.configuration && typeof persisted.module.configuration === 'object' ? persisted.module.configuration : {};
+    const configuredLanes = Array.isArray(configuration.lanes) ? configuration.lanes : [];
+    const configuredRoutes = Array.isArray(configuration.connectedRoutes) ? configuration.connectedRoutes : [];
+    return {
+      title: persisted.module.title,
+      badge: persisted.department.kind,
+      description: persisted.module.description,
+      icon: baseConfig.icon,
+      metrics: persisted.metrics.map((metric: any) => ({ label: metric.label, value: metric.value, detail: metric.detail, tone: toTone(metric.tone) })),
+      lanes: configuredLanes.map((lane: any) => ({ id: String(lane.id), label: String(lane.label), icon: baseConfig.icon })),
+      items: persisted.workItems.map((item: any) => ({ id: item.id, lane: item.lane, title: item.title, detail: item.detail,
+        owner: item.owner, status: titleCase(item.status), priority: priorityTone(item.priority), nextAction: item.nextAction,
+        evidence: item.evidence, completed: item.status === 'COMPLETED', lockVersion: item.lockVersion })),
+      connectedRoutes: configuredRoutes.filter((route: any) => route && typeof route.label === 'string' && typeof route.href === 'string')
+    };
+  }, [baseConfig, persisted, usesPersistentModule]);
   const ModuleIcon = config.icon;
   const [selectedLane, setSelectedLane] = useState('all');
   const [query, setQuery] = useState('');
@@ -1167,13 +1208,16 @@ export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentMod
 
   const toggleDone = () => {
     if (!selectedItem) return;
-
-    setDoneIds((current) =>
-      current.includes(selectedItem.id)
-        ? current.filter((id) => id !== selectedItem.id)
-        : [...current, selectedItem.id]
-    );
+    if (usesPersistentModule && selectedItem.lockVersion) {
+      transition.mutate({ moduleKey, workItemId: selectedItem.id, expectedLockVersion: selectedItem.lockVersion,
+        status: selectedItem.completed ? 'OPEN' : 'COMPLETED' });
+      return;
+    }
+    setDoneIds((current) => current.includes(selectedItem.id) ? current.filter((id) => id !== selectedItem.id) : [...current, selectedItem.id]);
   };
+
+  if (usesPersistentModule && moduleQuery.isLoading) return <div className='p-8 text-sm text-muted-foreground'>Loading department module…</div>;
+  if (usesPersistentModule && moduleQuery.isError) return <div className='mx-auto max-w-xl rounded-xl border border-amber-200 bg-amber-50 p-6'><h1 className='font-semibold'>Department module not installed</h1><p className='mt-2 text-sm text-amber-900/75'>Ask a hospital administrator to create the facility hierarchy, assign this department, and install the {moduleKey} module.</p></div>;
 
   return (
     <main className='mx-auto flex w-full max-w-[1180px] flex-col gap-5 px-3 pb-10 md:px-6'>
@@ -1187,6 +1231,7 @@ export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentMod
             <p className='mt-2 max-w-3xl text-sm leading-6 text-muted-foreground'>{config.description}</p>
           </div>
           <div className='flex flex-wrap gap-2'>
+            {usesPersistentModule ? <Button type='button' variant='outline' onClick={() => setCreating(current => !current)}>{creating ? 'Cancel new item' : 'New work item'}</Button> : null}
             {config.connectedRoutes.map((route, index) => (
               <Button key={route.href} asChild variant={index === 0 ? 'default' : 'outline'} className='rounded-lg'>
                 <Link href={route.href}>
@@ -1198,6 +1243,8 @@ export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentMod
           </div>
         </div>
       </section>
+
+      {usesPersistentModule && creating ? <form className='grid gap-3 rounded-lg border border-primary/30 bg-card p-4 md:grid-cols-2' onSubmit={event => { event.preventDefault(); createItem.mutate({ moduleKey, title: newTitle, detail: newDetail, lane: newLane, owner: 'Department team', priority: newPriority, nextAction: newNextAction, evidence: newEvidence }); }}><label className='text-sm font-medium'>Title<input className='mt-1.5 w-full rounded-md border border-border bg-background px-3 py-2 font-normal' value={newTitle} required onChange={event => setNewTitle(event.target.value)} /></label><label className='text-sm font-medium'>Lane<select className='mt-1.5 w-full rounded-md border border-border bg-background px-3 py-2 font-normal' value={newLane} onChange={event => setNewLane(event.target.value)}>{config.lanes.length ? config.lanes.map(lane => <option key={lane.id} value={lane.id}>{lane.label}</option>) : <option value='work'>Work</option>}</select></label><label className='text-sm font-medium'>Detail<textarea className='mt-1.5 min-h-24 w-full rounded-md border border-border bg-background p-2 font-normal' value={newDetail} onChange={event => setNewDetail(event.target.value)} /></label><label className='text-sm font-medium'>Next action<textarea className='mt-1.5 min-h-24 w-full rounded-md border border-border bg-background p-2 font-normal' value={newNextAction} onChange={event => setNewNextAction(event.target.value)} /></label><label className='text-sm font-medium'>Evidence required<input className='mt-1.5 w-full rounded-md border border-border bg-background px-3 py-2 font-normal' value={newEvidence} onChange={event => setNewEvidence(event.target.value)} /></label><label className='text-sm font-medium'>Priority<select className='mt-1.5 w-full rounded-md border border-border bg-background px-3 py-2 font-normal' value={newPriority} onChange={event => setNewPriority(event.target.value as typeof newPriority)}>{['LOW','MEDIUM','HIGH','URGENT'].map(priority => <option key={priority}>{priority}</option>)}</select></label><Button type='submit' disabled={!newTitle || createItem.isPending}>{createItem.isPending ? 'Creating…' : 'Create persistent work item'}</Button></form> : null}
 
       <section className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4' aria-label={`${config.title} summary`}>
         {config.metrics.map((metric) => (
@@ -1294,7 +1341,7 @@ export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentMod
                     <p className='mt-1 line-clamp-2 text-sm text-muted-foreground'>{item.detail}</p>
                     <div className='mt-2 flex flex-wrap gap-2'>
                       <Badge variant='outline'>{item.owner}</Badge>
-                      {doneIds.includes(item.id) ? <Badge variant='green'>Done</Badge> : null}
+                      {item.completed || doneIds.includes(item.id) ? <Badge variant='green'>Done</Badge> : null}
                     </div>
                   </div>
                   <Badge variant={toneVariant(item.priority)} className='h-fit justify-self-start md:justify-self-end'>
@@ -1318,8 +1365,8 @@ export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentMod
               </div>
               <div className='mt-4 flex flex-wrap gap-2'>
                 <Badge variant='outline'>{selectedItem.owner}</Badge>
-                <Badge variant={doneIds.includes(selectedItem.id) ? 'green' : 'secondary'}>
-                  {doneIds.includes(selectedItem.id) ? 'Done' : 'Open'}
+                <Badge variant={selectedItem.completed || doneIds.includes(selectedItem.id) ? 'green' : 'secondary'}>
+                  {selectedItem.completed || doneIds.includes(selectedItem.id) ? 'Done' : 'Open'}
                 </Badge>
               </div>
               <div className='mt-5 space-y-3'>
@@ -1327,10 +1374,11 @@ export const DepartmentWorkflowPage = ({ moduleKey }: { moduleKey: DepartmentMod
                 <DetailBlock label='Next action' value={selectedItem.nextAction} />
                 <DetailBlock label='Evidence' value={selectedItem.evidence} />
               </div>
-              <Button className='mt-5 w-full rounded-lg' onClick={toggleDone}>
+              <Button className='mt-5 w-full rounded-lg' onClick={toggleDone} disabled={transition.isPending}>
                 <CheckCircle2 aria-hidden='true' className='size-4' />
-                {doneIds.includes(selectedItem.id) ? 'Reopen item' : 'Mark done'}
+                {selectedItem.completed || doneIds.includes(selectedItem.id) ? 'Reopen item' : 'Mark done'}
               </Button>
+              {transition.isError ? <p role='alert' className='mt-3 text-sm text-red-700'>The item changed before the update was saved. Reload and try again.</p> : null}
             </>
           ) : (
             <div className='rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground'>
@@ -1378,3 +1426,7 @@ export const DepartmentProgress = ({ label, pct, tone }: { label: string; pct: n
 );
 
 export type { DepartmentModuleKey };
+
+const toTone = (value: string): Tone => ['red', 'amber', 'green', 'blue', 'teal', 'gray'].includes(value) ? value as Tone : 'gray';
+const priorityTone = (value: string): Tone => value === 'URGENT' ? 'red' : value === 'HIGH' ? 'amber' : value === 'MEDIUM' ? 'blue' : 'gray';
+const titleCase = (value: string) => value.toLowerCase().replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase());

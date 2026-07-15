@@ -25,6 +25,8 @@ const invitationFormSchema = insertInvitationSchema.omit({
   invitedAt: true,
   token: true,
   profileId: true,
+  organizationId: true,
+  clinicId: true,
   accessGrantedAt: true,
   expiresAt: true,
   createdAt: true,

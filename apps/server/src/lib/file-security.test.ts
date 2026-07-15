@@ -43,4 +43,25 @@ describe('upload security validation', () => {
     });
     expect(fetch).toHaveBeenCalledOnce();
   });
+
+  it('fails closed when the malware scanner rejects a file', async () => {
+    vi.stubEnv('MALWARE_SCAN_URL', 'https://scanner.local/scan');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ clean: false, provider: 'test-scanner' }), { status: 200 }))
+    );
+
+    const file = new File([Buffer.from('%PDF-1.7\n')], 'eicar-test.pdf', { type: 'application/pdf' });
+
+    await expect(validateAndPrepareUploadFile(file)).rejects.toThrow('Malware scan rejected the file');
+  });
+
+  it('fails closed when the malware scanner is unavailable', async () => {
+    vi.stubEnv('MALWARE_SCAN_URL', 'https://scanner.local/scan');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 503 })));
+
+    const file = new File([Buffer.from('%PDF-1.7\n')], 'report.pdf', { type: 'application/pdf' });
+
+    await expect(validateAndPrepareUploadFile(file)).rejects.toThrow('Malware scan failed');
+  });
 });

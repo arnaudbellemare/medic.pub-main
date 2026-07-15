@@ -3,13 +3,13 @@ import env from '../env';
 type ObjectStoragePurpose = 'documents' | 'deviceImports' | 'backups' | 'auditArchives';
 
 type ObjectStorageConfig = {
-  accessKeyId: string;
+  accessKeyId?: string;
   bucket: string;
-  endpoint: string;
+  endpoint?: string;
   forcePathStyle: boolean;
   provider: string;
   region: string;
-  secretAccessKey: string;
+  secretAccessKey?: string;
 };
 
 const readBoolean = (value: string | undefined, fallback: boolean) => {
@@ -51,17 +51,21 @@ export const getObjectStorageConfig = (purpose: ObjectStoragePurpose = 'document
   const secretAccessKey = env.OBJECT_STORAGE_SECRET_ACCESS_KEY ?? env.FIL_ONE_SECRET_ACCESS_KEY ?? env.DO_SPACES_SECRET;
   const region = env.OBJECT_STORAGE_REGION ?? env.FIL_ONE_REGION ?? 'us-east-1';
 
+  const isNativeAws = provider === 'aws-s3';
+
   return {
-    accessKeyId: required(accessKeyId, 'OBJECT_STORAGE_ACCESS_KEY_ID or FIL_ONE_ACCESS_KEY_ID'),
+    accessKeyId: isNativeAws ? accessKeyId : required(accessKeyId, 'OBJECT_STORAGE_ACCESS_KEY_ID or FIL_ONE_ACCESS_KEY_ID'),
     bucket: required(getBucketForPurpose(purpose), `object storage bucket for ${purpose}`),
-    endpoint: required(endpoint, 'OBJECT_STORAGE_ENDPOINT or FIL_ONE_ENDPOINT'),
+    endpoint: isNativeAws ? endpoint : required(endpoint, 'OBJECT_STORAGE_ENDPOINT or FIL_ONE_ENDPOINT'),
     forcePathStyle: readBoolean(
       env.OBJECT_STORAGE_FORCE_PATH_STYLE ?? env.FIL_ONE_FORCE_PATH_STYLE,
-      Boolean(env.FIL_ONE_ENDPOINT)
+      isNativeAws ? false : Boolean(env.FIL_ONE_ENDPOINT)
     ),
     provider,
     region,
-    secretAccessKey: required(secretAccessKey, 'OBJECT_STORAGE_SECRET_ACCESS_KEY or FIL_ONE_SECRET_ACCESS_KEY')
+    secretAccessKey: isNativeAws
+      ? secretAccessKey
+      : required(secretAccessKey, 'OBJECT_STORAGE_SECRET_ACCESS_KEY or FIL_ONE_SECRET_ACCESS_KEY')
   };
 };
 

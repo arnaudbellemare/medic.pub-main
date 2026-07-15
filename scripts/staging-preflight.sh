@@ -6,14 +6,28 @@ echo "== Medic.pub staging preflight =="
 echo "== Checking package manager =="
 pnpm --version >/dev/null
 
+echo "== Database package build =="
+pnpm --filter @repo/database build
+
 echo "== Server typecheck =="
 pnpm --filter server typecheck
 
 echo "== Web typecheck =="
 pnpm --filter web check-types
 
-echo "== Database package build =="
-pnpm --filter @repo/database build
+echo "== Modular platform migration sources =="
+for migration in \
+  packages/database/drizzle/0018_modular_platform_foundation.sql \
+  packages/database/drizzle/0019_versioned_workflow_runtime.sql \
+  packages/database/drizzle/0020_agent_context_webhooks.sql \
+  packages/database/drizzle/0021_operational_readiness.sql \
+  packages/database/drizzle/0022_mandatory_tenant_assignments.sql \
+  packages/database/drizzle/0023_user_clinic_context.sql \
+  packages/database/drizzle/0024_immutable_signed_forms.sql \
+  packages/database/drizzle/0025_hospital_hierarchy_modules.sql \
+  packages/database/drizzle/0026_scoped_workflow_events.sql; do
+  test -s "$migration" || { echo "Missing migration source: $migration" >&2; exit 1; }
+done
 
 echo "== Shared UI typecheck =="
 pnpm --filter @repo/ui check-types
@@ -24,8 +38,15 @@ pnpm --filter @repo/email typecheck
 echo "== Server tests =="
 pnpm --filter server test
 
+if [ "${RUN_DATABASE_READINESS:-0}" = "1" ]; then
+  echo "== Database reconciliation (strict, read-only) =="
+  pnpm --filter server ops:reconcile:strict
+else
+  echo "== Database reconciliation skipped (set RUN_DATABASE_READINESS=1 with DATABASE_URL to enable) =="
+fi
+
 echo "== Dependency audit =="
-pnpm audit --prod
+node scripts/dependency-audit.mjs
 
 echo "== Secret pattern scan =="
 if command -v rg >/dev/null 2>&1; then
@@ -49,4 +70,3 @@ else
 fi
 
 echo "== Staging preflight passed =="
-

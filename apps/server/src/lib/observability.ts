@@ -8,6 +8,9 @@ type ObservabilityEvent =
   | 'ai.failure'
   | 'device.import.failure'
   | 'queue.backlog'
+  | 'queue.dead_letter'
+  | 'queue.retry_scheduled'
+  | 'operational.readiness'
   | 'upload.failure'
   | 'wearable.sync.failure'
   | 'worker.job.started'
@@ -41,4 +44,3 @@ export const observeDuration = (event: ObservabilityEvent, startedAt: number, fi
     durationMs: Date.now() - startedAt
   });
 };
-

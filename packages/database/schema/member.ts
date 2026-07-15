@@ -134,8 +134,8 @@ export const invitation = pgTable(
       .uuid()
       .notNull()
       .references(() => profile.id, { onDelete: 'cascade' }),
-    organizationId: t.uuid().references(() => organization.id, { onDelete: 'set null' }),
-    clinicId: t.uuid().references(() => clinic.id, { onDelete: 'set null' }),
+    organizationId: t.uuid().notNull().references(() => organization.id, { onDelete: 'restrict' }),
+    clinicId: t.uuid().notNull().references(() => clinic.id, { onDelete: 'restrict' }),
     email: t.text().notNull(),
     clinicRole: clinicRoleEnum().notNull().default('PATIENT'),
     documentAccessLevel: accessLevelEnum().notNull().default('READ'),
@@ -177,8 +177,8 @@ export const member = pgTable(
       .uuid()
       .notNull()
       .references(() => profile.id, { onDelete: 'cascade' }),
-    organizationId: t.uuid().references(() => organization.id, { onDelete: 'set null' }),
-    clinicId: t.uuid().references(() => clinic.id, { onDelete: 'set null' }),
+    organizationId: t.uuid().notNull().references(() => organization.id, { onDelete: 'restrict' }),
+    clinicId: t.uuid().notNull().references(() => clinic.id, { onDelete: 'restrict' }),
     userId: t
       .text()
       .notNull()

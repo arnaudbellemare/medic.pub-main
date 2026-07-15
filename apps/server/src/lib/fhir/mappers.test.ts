@@ -133,6 +133,8 @@ describe('FHIR mapping helpers', () => {
       reviewItemToFhirTask({
         id: 'review-1',
         profileId: 'profile-1',
+        organizationId: 'org-1',
+        clinicId: 'clinic-1',
         kind: 'DEVICE_IMPORT',
         status: 'IN_PROGRESS',
         priority: 'URGENT',

@@ -2,9 +2,14 @@ import { ProfileAvatar } from '../features/profile/profile-avatar';
 import { ProfileNavigation } from '../features/profile/profile-navigation';
 import { useCurrentProfile } from '../features/profile/use-current-profile';
 import { GlobalSearch } from './global-search';
+import { ClinicContextSelector } from '@/features/clinic-context/clinic-context-selector';
 import { useCurrentUser } from '@/features/auth/use-current-user';
 import { useCurrentMember } from '@/features/member/use-current-member';
 import { canAccessDemoModule } from '@/features/workflows/demo-role-matrix';
+import {
+  capabilityManifestAllowsRoute,
+  useCapabilityManifest
+} from '@/features/workflows/use-capability-manifest';
 import { getActiveDemoMember, isDemoSessionActive } from '@/lib/demo-auth';
 import { useI18n } from '@/locales/client';
 import { Logo } from '@repo/ui/components/logo';
@@ -54,6 +59,7 @@ import {
   UserRound,
   UsersRound,
   Watch,
+  Workflow,
   Wrench,
   X
 } from 'lucide-react';
@@ -88,6 +94,8 @@ export const Sidebar = () => {
   const currentProfileQuery = useCurrentProfile();
   const userQuery = useCurrentUser();
   const currentMemberQuery = useCurrentMember();
+  const capabilityManifestQuery = useCapabilityManifest();
+  const capabilityManifest = isMounted ? capabilityManifestQuery.data : undefined;
   const currentMember = isMounted ? demoMember ?? currentMemberQuery.data : undefined;
   const isPatientRole = currentMember?.clinicRole === 'PATIENT';
   const isMemberReady = Boolean(currentMember);
@@ -141,6 +149,24 @@ export const Sidebar = () => {
               currentMember?.appointmentAccessLevel === 'NONE' &&
               currentMember?.profileAccessLevel === 'NONE',
             icon: () => <Inbox className='h-5 w-5' />
+          },
+          {
+            name: 'Workflow workspace',
+            href: '/workflows',
+            hidden:
+              !isMemberReady ||
+              isPatientRole ||
+              !capabilityManifestAllowsRoute(capabilityManifest, '/workflows'),
+            icon: () => <Workflow className='h-5 w-5' />
+          },
+          {
+            name: 'FlexCare modules',
+            href: '/flexcare',
+            hidden:
+              !isMemberReady ||
+              isPatientRole ||
+              !capabilityManifestAllowsRoute(capabilityManifest, '/flexcare'),
+            icon: () => <PackageCheck className='h-5 w-5' />
           },
           {
             name: 'Surveillance',
@@ -453,6 +479,12 @@ export const Sidebar = () => {
             icon: () => <Building className='text-primary h-5 w-5' />
           },
           {
+            name: 'Clinic administration',
+            href: '/settings/clinic',
+            hidden: !isMemberReady || currentMember?.clinicRole !== 'ADMIN',
+            icon: () => <Settings className='text-primary h-5 w-5' />
+          },
+          {
             name: 'Roles / permissions',
             href: '/roles-permissions',
             hidden: !isMemberReady || isPatientRole || !canAccessDemoModule(currentMember?.clinicRole, 'roles'),
@@ -503,7 +535,7 @@ export const Sidebar = () => {
       });
     }
     return sections;
-  }, [homeHref, isPatientRole, isMemberReady, canUsePublicAccessScreens, userQuery.data?.role, currentMember, t]);
+  }, [homeHref, isPatientRole, isMemberReady, canUsePublicAccessScreens, userQuery.data?.role, currentMember, capabilityManifest, t]);
 
   const compactMenuSections: MenuSection[] = useMemo(() => {
     const allItems = menuSections.flatMap((section) => section.items);
@@ -550,7 +582,7 @@ export const Sidebar = () => {
 
     const sections = [
       compactSection(t('sidebar.sections.general'), [
-        ...pickItems([homeHref, '/clinical-inbox']),
+        ...pickItems([homeHref, '/clinical-inbox', '/workflows', '/flexcare']),
         groupItem(
           'Command center',
           '/operations',
@@ -620,6 +652,7 @@ export const Sidebar = () => {
             '/multi-facility',
             '/integrations',
             '/facility-setup',
+            '/settings/clinic',
             '/roles-permissions'
           ],
           <ShoppingBag className='h-5 w-5' />
@@ -834,6 +867,8 @@ export const Sidebar = () => {
         </Link>
       )}
 
+      <ClinicContextSelector />
+
       <GlobalSearch />
 
       <div className='flex flex-col gap-5'>
@@ -995,6 +1030,8 @@ export const Sidebar = () => {
             {isDesktopCollapsed ? <PanelLeftOpen className='size-4' /> : <PanelLeftClose className='size-4' />}
           </button>
         </div>
+
+        <ClinicContextSelector compact={isDesktopCollapsed} />
 
         {!isDesktopCollapsed ? <GlobalSearch /> : null}
 

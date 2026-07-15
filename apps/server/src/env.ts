@@ -51,7 +51,7 @@ const EnvSchema = z
     RESEND_FROM_EMAIL: z.string().email().optional(),
     STRIPE_WEBHOOK_SECRET: z.string().optional(),
     MALWARE_SCAN_URL: z.string().url().optional(),
-    OBJECT_STORAGE_PROVIDER: z.string().optional(),
+    OBJECT_STORAGE_PROVIDER: z.enum(['aws-s3', 'fil-one', 's3-compatible']).optional(),
     OBJECT_STORAGE_ENDPOINT: z.string().url().optional(),
     OBJECT_STORAGE_REGION: z.string().optional(),
     OBJECT_STORAGE_ACCESS_KEY_ID: z.string().optional(),
@@ -78,6 +78,11 @@ const EnvSchema = z
     DO_BUCKET_PUBLIC_ACCESS: z.enum(['true', 'false']).optional()
   })
   .superRefine((value, ctx) => {
+    const hasNativeAwsStorage =
+      value.OBJECT_STORAGE_PROVIDER === 'aws-s3' &&
+      Boolean(value.OBJECT_STORAGE_REGION) &&
+      Boolean(value.OBJECT_STORAGE_BUCKET || value.OBJECT_STORAGE_DOCUMENT_BUCKET);
+
     const hasGenericStorage =
       Boolean(value.OBJECT_STORAGE_ENDPOINT) &&
       Boolean(value.OBJECT_STORAGE_ACCESS_KEY_ID) &&
@@ -96,11 +101,11 @@ const EnvSchema = z
       Boolean(value.DO_SPACES_SECRET) &&
       Boolean(value.DO_BUCKET);
 
-    if (!hasGenericStorage && !hasFilOneStorage && !hasLegacyDoStorage) {
+    if (!hasNativeAwsStorage && !hasGenericStorage && !hasFilOneStorage && !hasLegacyDoStorage) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message:
-          'Configure object storage using OBJECT_STORAGE_*, FIL_ONE_* plus an object storage bucket, or legacy DO_* variables.',
+          'Configure native AWS S3 with OBJECT_STORAGE_PROVIDER=aws-s3, region and bucket; generic OBJECT_STORAGE_* credentials; FIL_ONE_*; or legacy DO_* variables.',
         path: ['OBJECT_STORAGE_ENDPOINT']
       });
     }

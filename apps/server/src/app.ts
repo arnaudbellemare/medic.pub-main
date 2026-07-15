@@ -4,6 +4,7 @@ import createApp from './lib/create-app';
 import { trackFailedRequest } from './lib/history-tracker';
 import { getTrustedOrigins } from './lib/http-origins';
 import { observeDuration, observeEvent } from './lib/observability';
+import { getServiceReadiness } from './lib/readiness';
 import env from './env';
 import { rateLimitMiddleware } from './middlewares/rate-limit-middleware';
 import { appRouter } from './router';
@@ -61,17 +62,17 @@ app.get('/health', (c) =>
   })
 );
 
-app.get('/ready', (c) =>
-  c.json({
-    ok: true,
-    service: 'medicpub-api',
-    checks: {
-      env: true,
-      objectStorageConfigured: true
+app.get('/ready', async (c) => {
+  const readiness = await getServiceReadiness();
+  return c.json(
+    {
+      ...readiness,
+      service: 'medicpub-api',
+      timestamp: new Date().toISOString()
     },
-    timestamp: new Date().toISOString()
-  })
-);
+    readiness.ok ? 200 : 503
+  );
+});
 
 app.use(
   '/api/v1/*',

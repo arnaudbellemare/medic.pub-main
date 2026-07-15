@@ -103,4 +103,139 @@ describe('patient data authorization regressions', () => {
     expect(memberSchema).toContain('STOCK_MANAGER');
     expect(memberSchema).toContain('integrations');
   });
+
+  it('adds the modular clinic foundation without recreating existing clinical tables', () => {
+    const migration = repoSource('packages/database/drizzle/0018_modular_platform_foundation.sql');
+
+    for (const table of [
+      'specialty_definition',
+      'clinic_location',
+      'practitioner_assignment',
+      'patient_clinic_enrollment',
+      'module_definition',
+      'clinic_module_installation',
+      'clinic_blueprint'
+    ]) {
+      expect(migration).toContain(`CREATE TABLE "${table}"`);
+    }
+
+    expect(migration).toContain('patient_clinic_enrollment_scope_unique_idx');
+    expect(migration).toContain('clinic_module_installation_key_unique_idx');
+    expect(migration).not.toContain('CREATE TABLE "profile"');
+    expect(migration).not.toContain('CREATE TABLE "clinical_session"');
+    expect(migration).not.toContain('CREATE TABLE "evidence_node"');
+  });
+
+  it('keeps published workflow definitions immutable and runtime commands idempotent', () => {
+    const migration = repoSource('packages/database/drizzle/0019_versioned_workflow_runtime.sql');
+
+    expect(migration).toContain('prevent_published_definition_mutation');
+    expect(migration).toContain('prevent_published_workflow_component_mutation');
+    expect(migration).toContain('workflow_definition_version_immutable');
+    expect(migration).toContain('workflow_step_definition_immutable');
+    expect(migration).toContain('workflow_transition_definition_immutable');
+    expect(migration).toContain('workflow_run_start_idempotency_unique_idx');
+    expect(migration).toContain('workflow_transition_idempotency_unique_idx');
+    expect(migration).toContain('workflow_run_scope_status_idx');
+  });
+
+  it('persists scoped agent grants, request manifests, snapshots, and webhook delivery state', () => {
+    const migration = repoSource('packages/database/drizzle/0020_agent_context_webhooks.sql');
+
+    expect(migration).toContain('CREATE TABLE "agent_service_identity"');
+    expect(migration).toContain('CREATE TABLE "agent_grant"');
+    expect(migration).toContain('CREATE TABLE "agent_request"');
+    expect(migration).toContain('CREATE TABLE "patient_context_snapshot"');
+    expect(migration).toContain('CREATE TABLE "webhook_subscription"');
+    expect(migration).toContain('secretReference');
+    expect(migration).not.toContain('"secret" text');
+    expect(migration).toContain('webhook_delivery_subscription_event_unique_idx');
+  });
+
+  it('keeps clinic blueprints configuration-only', () => {
+    const provisioning = source('./lib/modules/clinic-provisioning.ts');
+
+    expect(provisioning).toContain('packKeys: packs.map');
+    expect(provisioning).toContain('operatingHours: input.operatingHours');
+    expect(provisioning).not.toContain('profileId');
+    expect(provisioning).not.toContain('documentId');
+    expect(provisioning).not.toContain('encounterId');
+    expect(provisioning).not.toContain('secret:');
+  });
+
+  it('persists bounded operational retries and dead-letter evidence', () => {
+    const migration = repoSource('packages/database/drizzle/0021_operational_readiness.sql');
+    expect(migration).toContain('CREATE TABLE "operational_job"');
+    expect(migration).toContain('operational_job_attempts_positive');
+    expect(migration).toContain('operational_job_dispatch_idx');
+    expect(migration).toContain('DEAD_LETTER');
+  });
+
+  it('blocks deployment until tenant assignments are complete and consistent', () => {
+    const migration = repoSource('packages/database/drizzle/0022_mandatory_tenant_assignments.sql');
+    const profileMiddleware = source('./middlewares/profile-middleware.ts');
+
+    expect(migration).toContain('Tenant enforcement blocked');
+    expect(migration).toContain('ALTER COLUMN "organizationId" SET NOT NULL');
+    expect(migration).toContain('ALTER COLUMN "clinicId" SET NOT NULL');
+    expect(migration).toContain('mismatched_members');
+    expect(profileMiddleware).toContain('resolveMatchingTenantScope(profileData, memberData)');
+  });
+
+  it('derives FlexCare from active clinic configuration and practitioner assignments', () => {
+    const capabilityRouter = source('./router/capability.ts');
+
+    expect(capabilityRouter).toContain("eq(clinicModuleInstallation.status, 'ACTIVE')");
+    expect(capabilityRouter).toContain('eq(clinicWorkflowConfiguration.enabled, true)');
+    expect(capabilityRouter).toContain("eq(workflowDefinitionVersion.status, 'PUBLISHED')");
+    expect(capabilityRouter).toContain('eq(practitionerAssignment.userId, context.session!.user.id)');
+    expect(capabilityRouter).toContain("eq(practitionerAssignment.status, 'ACTIVE')");
+    expect(capabilityRouter).toContain('filterFlexCareCatalog');
+  });
+
+  it('requires clinic context, enrollment, assignment, specialty, location and capability for workflows', () => {
+    const router = source('./router/workflow.ts');
+    const authorization = source('./lib/workflow/authorization.ts');
+    const runtime = source('./lib/workflow/runtime.ts');
+    expect(router).toContain('.use(clinicContextMiddleware)');
+    expect(router).not.toContain('.use(profileMiddleware)');
+    expect(router).toContain('enrollmentId: z.string().uuid()');
+    expect(authorization).toContain("eq(patientClinicEnrollment.consentState, 'GRANTED')");
+    expect(authorization).toContain('eq(practitionerAssignment.specialtyDefinitionId');
+    expect(authorization).toContain('eq(practitionerAssignment.locationId');
+    expect(authorization).toContain('requiredRole ? eq(practitionerAssignment.clinicRole');
+    expect(runtime).toContain('transition.requiredCapability');
+    expect(runtime).toContain('input.allowedCapabilities');
+  });
+
+  it('keeps workflow queues and hospital modules inside the active clinic', () => {
+    const workflow = source('./router/workflow.ts');
+    const departments = source('./router/department-modules.ts');
+    for (const router of [workflow, departments]) {
+      expect(router).toContain('scope.organizationId');
+      expect(router).toContain('scope.clinicId');
+    }
+    expect(workflow).toContain('eq(workflowRun.organizationId, scope.organizationId)');
+    expect(workflow).toContain('eq(workflowRun.clinicId, scope.clinicId)');
+    expect(departments).toContain('eq(departmentModule.organizationId, scope.organizationId)');
+    expect(departments).toContain('eq(departmentModule.clinicId, scope.clinicId)');
+    expect(departments).toContain('eq(departmentAssignment.userId, context.session.user.id)');
+  });
+
+  it('makes signed forms immutable and blocks incomplete FORM transitions', () => {
+    const migration = repoSource('packages/database/drizzle/0024_immutable_signed_forms.sql');
+    const workflow = source('./router/workflow.ts');
+    expect(migration).toContain('prevent_final_form_response_mutation');
+    expect(migration).toContain("('SIGNED', 'AMENDED', 'SUPERSEDED')");
+    expect(workflow).toContain('assertCurrentFormReadyForTransition');
+  });
+
+  it('persists the complete hospital hierarchy and department work state', () => {
+    const migration = repoSource('packages/database/drizzle/0025_hospital_hierarchy_modules.sql');
+    for (const table of ['hospital_facility', 'hospital_department', 'hospital_unit', 'hospital_resource', 'department_assignment', 'department_module', 'department_metric', 'department_work_item']) {
+      expect(migration).toContain(`CREATE TABLE "${table}"`);
+    }
+    expect(migration).toContain('department_work_scope_status_idx');
+    expect(migration).toContain('"lockVersion" integer DEFAULT 1 NOT NULL');
+  });
 });

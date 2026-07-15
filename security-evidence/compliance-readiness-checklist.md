@@ -17,6 +17,10 @@ This checklist supports partner due diligence. It does not replace legal, HIPAA,
 - Short-lived signed file URLs.
 - API/auth rate limiting middleware.
 - Security regression tests.
+- Versioned workflow immutability and idempotency controls.
+- Scoped agent grants, request manifests and webhook delivery state.
+- Operational queue retry/dead-letter schema and administrator readiness signals.
+- Read-only modular platform reconciliation command.
 
 ## Next Evidence To Collect
 
@@ -30,6 +34,10 @@ This checklist supports partner due diligence. It does not replace legal, HIPAA,
 - Penetration test or independent security review.
 - Malware scanner provider configuration evidence.
 - Device sample import validation evidence.
+- Completed privacy impact assessment and vendor/model approvals.
+- Clinical safety case with accountable clinical owner approval.
+- Workflow/agent incident tabletop report.
+- Strict production migration reconciliation output.
 
 ## Suggested Owner Questions
 

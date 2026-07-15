@@ -1,5 +1,5 @@
-import { DepartmentWorkflowPage } from '@/features/workflows/department-workflow-page';
+import { FacilitySetupWizard } from '@/features/workflows/facility-setup-wizard';
 
-const FacilitySetupPage = () => <DepartmentWorkflowPage moduleKey='facility-setup' />;
+const FacilitySetupPage = () => <FacilitySetupWizard />;
 
 export default FacilitySetupPage;

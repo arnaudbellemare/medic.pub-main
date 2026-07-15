@@ -27,6 +27,8 @@ export const patientDemoCredentials = {
 };
 
 const clinicDemoAliasEmail = 'client@medic.pub';
+const demoOrganizationId = 'demo-organization-local';
+const demoClinicId = 'demo-clinic-local';
 
 const demoSessionKey = 'medicpub-local-demo-session';
 const demoSelectedProfileKey = 'medicpub-local-demo-selected-profile';
@@ -163,8 +165,8 @@ export const demoProfile = {
   notes: 'Local demo profile for product workflow testing.',
   gender: 'FEMALE',
   imagePath: null,
-  organizationId: null,
-  clinicId: null,
+  organizationId: demoOrganizationId,
+  clinicId: demoClinicId,
   createdAt: '2026-01-01T09:00:00.000Z',
   updatedAt: '2026-01-01T09:00:00.000Z',
   deletedAt: null
@@ -181,8 +183,8 @@ export const demoDialysisProfile = {
   notes: 'Demo dialysis patient used to show the clinic roster flow.',
   gender: 'MALE',
   imagePath: null,
-  organizationId: null,
-  clinicId: null,
+  organizationId: demoOrganizationId,
+  clinicId: demoClinicId,
   createdAt: '2026-02-10T09:00:00.000Z',
   updatedAt: '2026-06-10T09:00:00.000Z',
   deletedAt: null
@@ -199,8 +201,8 @@ export const demoOphthalmologyProfile = {
   notes: 'Demo ophthalmology patient used to show multi-specialty access.',
   gender: 'FEMALE',
   imagePath: null,
-  organizationId: null,
-  clinicId: null,
+  organizationId: demoOrganizationId,
+  clinicId: demoClinicId,
   createdAt: '2026-03-14T09:00:00.000Z',
   updatedAt: '2026-06-11T09:00:00.000Z',
   deletedAt: null
@@ -237,8 +239,8 @@ export const getActiveDemoProfiles = () => {
 export const demoMember = {
   id: 'demo-member-local',
   profileId: demoProfile.id,
-  organizationId: null,
-  clinicId: null,
+  organizationId: demoOrganizationId,
+  clinicId: demoClinicId,
   userId: demoUser.id,
   clinicRole: 'ADMIN',
   documentAccessLevel: 'WRITE',
@@ -258,8 +260,8 @@ export const demoMember = {
 export const patientDemoMember = {
   id: 'demo-patient-member-local',
   profileId: demoProfile.id,
-  organizationId: null,
-  clinicId: null,
+  organizationId: demoOrganizationId,
+  clinicId: demoClinicId,
   userId: patientDemoUser.id,
   clinicRole: 'PATIENT',
   documentAccessLevel: 'READ',
@@ -690,8 +692,8 @@ export const demoHistories = [
     resourceType: 'DOCUMENT',
     resourceId: demoDocuments[0]!.id,
     accessSource: 'WEB_APP',
-    organizationId: null,
-    clinicId: null,
+    organizationId: demoOrganizationId,
+    clinicId: demoClinicId,
     profileId: demoProfile.id,
     ip: '127.0.0.1',
     userAgent: 'Local demo',
@@ -716,8 +718,8 @@ export const demoHistories = [
     resourceType: 'WEARABLE_CONNECTION',
     resourceId: demoWearableConnections[0]!.id,
     accessSource: 'WEB_APP',
-    organizationId: null,
-    clinicId: null,
+    organizationId: demoOrganizationId,
+    clinicId: demoClinicId,
     profileId: demoProfile.id,
     ip: '127.0.0.1',
     userAgent: 'Local demo',
@@ -742,8 +744,8 @@ export const demoHistories = [
     resourceType: 'DOCUMENT',
     resourceId: demoDocuments[0]!.id,
     accessSource: 'WEB_APP',
-    organizationId: null,
-    clinicId: null,
+    organizationId: demoOrganizationId,
+    clinicId: demoClinicId,
     profileId: demoProfile.id,
     ip: '127.0.0.1',
     userAgent: 'Local demo',

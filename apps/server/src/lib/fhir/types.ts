@@ -119,6 +119,82 @@ export type FhirTask = FhirResourceBase & {
   };
 };
 
+export type FhirEncounter = FhirResourceBase & {
+  resourceType: 'Encounter';
+  status: 'planned' | 'in-progress' | 'finished' | 'cancelled' | 'entered-in-error';
+  class: FhirCoding;
+  subject: FhirReference;
+  serviceType?: { coding: FhirCoding[]; text?: string };
+  participant?: Array<{ individual: FhirReference }>;
+  period?: { start?: string; end?: string };
+  appointment?: FhirReference[];
+  location?: Array<{ location: FhirReference }>;
+};
+
+export type FhirQuestionnaire = FhirResourceBase & {
+  resourceType: 'Questionnaire';
+  url?: string;
+  version?: string;
+  name?: string;
+  title: string;
+  status: 'draft' | 'active' | 'retired' | 'unknown';
+  date?: string;
+  description?: string;
+  item?: Array<{
+    linkId: string;
+    text?: string;
+    type: string;
+  }>;
+};
+
+export type FhirQuestionnaireResponse = FhirResourceBase & {
+  resourceType: 'QuestionnaireResponse';
+  questionnaire?: string;
+  status: 'in-progress' | 'completed' | 'amended' | 'entered-in-error' | 'stopped';
+  subject: FhirReference;
+  encounter?: FhirReference;
+  authored?: string;
+  author?: FhirReference;
+  item?: Array<{
+    linkId: string;
+    text?: string;
+    answer?: Array<{ valueString?: string; valueBoolean?: boolean; valueDecimal?: number }>;
+  }>;
+};
+
+export type FhirProvenance = FhirResourceBase & {
+  resourceType: 'Provenance';
+  target: FhirReference[];
+  occurredDateTime?: string;
+  recorded: string;
+  activity?: {
+    coding: FhirCoding[];
+    text?: string;
+  };
+  agent: Array<{
+    type?: { coding: FhirCoding[] };
+    who: FhirReference;
+  }>;
+  entity?: Array<{
+    role: 'derivation' | 'revision' | 'quotation' | 'source' | 'removal';
+    what: FhirReference;
+  }>;
+};
+
+export type FhirConsent = FhirResourceBase & {
+  resourceType: 'Consent';
+  status: 'draft' | 'proposed' | 'active' | 'rejected' | 'inactive' | 'entered-in-error';
+  scope: { coding: FhirCoding[] };
+  category: Array<{ coding: FhirCoding[] }>;
+  patient: FhirReference;
+  dateTime?: string;
+  organization?: FhirReference[];
+  provision?: {
+    type?: 'deny' | 'permit';
+    period?: { start?: string; end?: string };
+  };
+};
+
 export type FhirAuditEvent = FhirResourceBase & {
   resourceType: 'AuditEvent';
   type: {
@@ -146,4 +222,3 @@ export type FhirAuditEvent = FhirResourceBase & {
     description?: string;
   }>;
 };
-

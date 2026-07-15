@@ -8,8 +8,8 @@ export const profile = pgTable(
   'profile',
   (t) => ({
     id: t.uuid().primaryKey().defaultRandom(),
-    organizationId: t.uuid().references(() => organization.id, { onDelete: 'set null' }),
-    clinicId: t.uuid().references(() => clinic.id, { onDelete: 'set null' }),
+    organizationId: t.uuid().notNull().references(() => organization.id, { onDelete: 'restrict' }),
+    clinicId: t.uuid().notNull().references(() => clinic.id, { onDelete: 'restrict' }),
     firstName: t.text().notNull(),
     lastName: t.text().notNull(),
     email: t.text().notNull(),

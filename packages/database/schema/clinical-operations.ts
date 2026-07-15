@@ -143,6 +143,8 @@ export const reviewItem = pgTable(
       .uuid()
       .notNull()
       .references(() => profile.id, { onDelete: 'cascade' }),
+    organizationId: t.uuid().references(() => organization.id, { onDelete: 'cascade' }),
+    clinicId: t.uuid().references(() => clinic.id, { onDelete: 'cascade' }),
     kind: reviewItemKindEnum().notNull().default('OTHER'),
     status: reviewItemStatusEnum().notNull().default('OPEN'),
     priority: reviewItemPriorityEnum().notNull().default('MEDIUM'),
@@ -164,6 +166,7 @@ export const reviewItem = pgTable(
     index('review_item_profile_status_priority_idx').on(table.profileId, table.status, table.priority),
     index('review_item_profile_kind_status_idx').on(table.profileId, table.kind, table.status),
     index('review_item_profile_due_idx').on(table.profileId, table.dueAt),
+    index('review_item_scope_status_idx').on(table.organizationId, table.clinicId, table.status),
     uniqueIndex('review_item_open_source_unique_idx')
       .on(table.profileId, table.sourceType, table.sourceId, table.kind)
       .where(sql`status IN ('OPEN', 'ASSIGNED', 'IN_PROGRESS')`)
@@ -252,6 +255,8 @@ export const domainEvent = pgTable(
   (t) => ({
     id: t.uuid().primaryKey().defaultRandom(),
     profileId: t.uuid().references(() => profile.id, { onDelete: 'cascade' }),
+    organizationId: t.uuid().references(() => organization.id, { onDelete: 'cascade' }),
+    clinicId: t.uuid().references(() => clinic.id, { onDelete: 'cascade' }),
     type: domainEventTypeEnum().notNull().default('OTHER'),
     status: domainEventStatusEnum().notNull().default('PENDING'),
     aggregateType: t.varchar().notNull(),
@@ -266,7 +271,8 @@ export const domainEvent = pgTable(
   (table) => [
     uniqueIndex('domain_event_idempotency_key_idx').on(table.idempotencyKey),
     index('domain_event_profile_status_idx').on(table.profileId, table.status),
-    index('domain_event_type_status_idx').on(table.type, table.status)
+    index('domain_event_type_status_idx').on(table.type, table.status),
+    index('domain_event_scope_status_idx').on(table.organizationId, table.clinicId, table.status)
   ]
 );
 

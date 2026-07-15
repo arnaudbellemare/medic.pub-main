@@ -127,6 +127,69 @@
       "when": 1783439027356,
       "tag": "0017_hospital_operations_spine",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1783734830656,
+      "tag": "0018_modular_platform_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1783738000000,
+      "tag": "0019_versioned_workflow_runtime",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1783740000000,
+      "tag": "0020_agent_context_webhooks",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1783742000000,
+      "tag": "0021_operational_readiness",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1783744000000,
+      "tag": "0022_mandatory_tenant_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1783746000000,
+      "tag": "0023_user_clinic_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1783748000000,
+      "tag": "0024_immutable_signed_forms",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1783750000000,
+      "tag": "0025_hospital_hierarchy_modules",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1783752000000,
+      "tag": "0026_scoped_workflow_events",
+      "breakpoints": true
     }
   ]
 }
