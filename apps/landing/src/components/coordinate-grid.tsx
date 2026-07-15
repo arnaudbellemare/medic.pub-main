@@ -3,7 +3,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
-export function CoordinateGrid({ children }: { children: React.ReactNode }) {
+export function CoordinateGrid({ children, showMore, showLess }: { children: React.ReactNode; showMore: string; showLess: string }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -15,7 +15,7 @@ export function CoordinateGrid({ children }: { children: React.ReactNode }) {
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
       >
-        <span>{expanded ? 'Show less' : 'Show more'}</span>
+        <span>{expanded ? showLess : showMore}</span>
         <ChevronDown aria-hidden='true' />
       </button>
     </div>

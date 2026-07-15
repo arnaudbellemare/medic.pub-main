@@ -1,32 +1,33 @@
 import { I18nProviderClient } from '../../locales/client';
-import { getScopedI18n } from '@/locales/server';
+import { getHomeCopy } from '@/content/home-copy';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getScopedI18n('meta');
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.medic.pub';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const { metadata } = getHomeCopy(locale);
+
   return {
-    title: t('title'),
-    description: t('description'),
-    keywords: [
-      t('keywords1'),
-      t('keywords2'),
-      t('keywords3'),
-      t('keywords4'),
-      t('keywords5'),
-      t('keywords6'),
-      t('keywords7'),
-      t('keywords8'),
-      t('keywords9'),
-      t('keywords10'),
-      t('keywords11'),
-      t('keywords12'),
-      t('keywords13'),
-      t('keywords14')
-    ],
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://medic.pub'),
+    title: metadata.title,
+    description: metadata.description,
+    metadataBase: new URL(appUrl),
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { en: '/en', fr: '/fr' }
+    },
     openGraph: {
-      images: 'opengraph-image.png'
+      title: metadata.title,
+      description: metadata.description,
+      locale: locale === 'fr' ? 'fr_CA' : 'en_CA',
+      images: new URL('/opengraph-image.png', appUrl)
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: metadata.title,
+      description: metadata.description,
+      images: [new URL('/opengraph-image.png', appUrl)]
     }
   };
 }

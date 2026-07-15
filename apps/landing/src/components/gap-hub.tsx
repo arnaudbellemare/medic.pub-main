@@ -15,15 +15,15 @@ const VIEW_H = 800;
 const HUB_X = 500;
 const HUB_Y = 400;
 
-const hubNodes = [
-  { label: 'Admissions', Icon: ClipboardCheck, x: 14, y: 15 },
-  { label: 'Clinical inbox', Icon: Stethoscope, x: 14, y: 38 },
-  { label: 'Billing', Icon: ReceiptText, x: 14, y: 62 },
-  { label: 'Patient portal', Icon: UsersRound, x: 14, y: 85 },
-  { label: 'TPA + insurance', Icon: ShieldCheck, x: 86, y: 15 },
-  { label: 'ERP sync', Icon: BadgeDollarSign, x: 86, y: 38 },
-  { label: 'Operations', Icon: Warehouse, x: 86, y: 62 },
-  { label: 'Governance', Icon: FileSearch, x: 86, y: 85 }
+const hubNodeLayout = [
+  { Icon: ClipboardCheck, x: 14, y: 15 },
+  { Icon: Stethoscope, x: 14, y: 38 },
+  { Icon: ReceiptText, x: 14, y: 62 },
+  { Icon: UsersRound, x: 14, y: 85 },
+  { Icon: ShieldCheck, x: 86, y: 15 },
+  { Icon: BadgeDollarSign, x: 86, y: 38 },
+  { Icon: Warehouse, x: 86, y: 62 },
+  { Icon: FileSearch, x: 86, y: 85 }
 ] as const;
 
 function connectorPath(xPct: number, yPct: number) {
@@ -34,7 +34,8 @@ function connectorPath(xPct: number, yPct: number) {
   return `M ${nx.toFixed(1)} ${ny.toFixed(1)} C ${c1x.toFixed(1)} ${ny.toFixed(1)} ${c2x.toFixed(1)} ${HUB_Y} ${HUB_X} ${HUB_Y}`;
 }
 
-export function GapHub() {
+export function GapHub({ labels }: { labels: string[] }) {
+  const hubNodes = hubNodeLayout.map((node, index) => ({ ...node, label: labels[index] ?? '' }));
   return (
     <div className='kaigo-front-gap-hub' aria-hidden='true'>
       <svg
