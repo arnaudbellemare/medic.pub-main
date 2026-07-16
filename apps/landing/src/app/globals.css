@@ -275,6 +275,8 @@
 }
 
 .kaigo-front-locale-switcher a {
+  position: relative;
+  isolation: isolate;
   display: inline-grid;
   min-width: 42px;
   min-height: 40px;
@@ -291,8 +293,18 @@
 }
 
 .kaigo-front-locale-switcher a[aria-current='page'] {
-  background: #ffffff;
+  background: transparent;
   color: var(--front-ink);
+}
+
+.kaigo-front-locale-switcher a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
 }
 
 .kaigo-front-locale-switcher a:focus-visible {
