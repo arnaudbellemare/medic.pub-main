@@ -205,7 +205,7 @@ const fr: HomeCopy = {
   commitment: {
     title: 'Conçue pour des moments cliniques plus sûrs et des opérations hospitalières plus fluides',
     patientsLabel: 'Pour les patients', patientsDetail: "Un accès transparent sans exposer ce qu’ils ne doivent pas voir.",
-    providersLabel: 'Pour les professionnels de santé', providersDetail: "Moins de systèmes à consulter avant d’agir, de réviser, de facturer ou de prouver ce qui s’est passé."
+    providersLabel: 'Pour les équipes de soins', providersDetail: 'Moins de systèmes à consulter pour agir, réviser, facturer et documenter les soins.'
   },
   advisors: {
     kicker: 'Conseillers', title: 'Guidée par des spécialistes des opérations de santé',

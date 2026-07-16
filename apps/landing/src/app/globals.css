@@ -1544,6 +1544,26 @@
     display: flex;
   }
 
+  .kaigo-front-commitment-card {
+    min-height: 260px;
+    padding: 20px;
+  }
+
+  .kaigo-front-commitment article p {
+    max-width: 100%;
+    padding: 7px 10px;
+    font-size: 13px;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .kaigo-front-commitment article h3 {
+    max-width: none;
+    font-size: clamp(18px, 5.2vw, 21px);
+    line-height: 1.24;
+    text-wrap: pretty;
+  }
+
   .kaigo-front-proof-grid,
   .kaigo-front-advisor-grid {
     grid-template-columns: 1fr;
