@@ -4,6 +4,7 @@ import { ProductLinesTabs } from '@/components/product-lines-tabs';
 import { getHomeCopy } from '@/content/home-copy';
 import { Button } from '@repo/ui/components/button';
 import { Logo } from '@repo/ui/components/logo';
+import { SmoothScroll } from '@repo/ui/components/smooth-scroll';
 import {
   Activity,
   ArrowRight,
@@ -81,6 +82,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <main className='kaigo-front'>
+      <SmoothScroll />
       <section className='kaigo-front-hero' aria-label={copy.accessibility.homepage}>
         <div className='kaigo-front-hero-card'>
           <Image
