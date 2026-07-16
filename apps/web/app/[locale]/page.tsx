@@ -60,6 +60,20 @@ const advisors = [
   }
 ] as const;
 
+function LocaleSwitcher({ locale, label, className }: { locale: string; label: string; className: string }) {
+  return (
+    <nav className={className} aria-label={label}>
+      <Link href='/fr' hrefLang='fr' lang='fr' aria-label='Français' aria-current={locale === 'fr' ? 'page' : undefined}>
+        FR
+      </Link>
+      <span aria-hidden='true'>/</span>
+      <Link href='/en' hrefLang='en' lang='en' aria-label='English' aria-current={locale === 'en' ? 'page' : undefined}>
+        ENG
+      </Link>
+    </nav>
+  );
+}
+
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const copy = getHomeCopy(locale);
@@ -122,6 +136,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </Button>
             </div>
           </div>
+
+          <LocaleSwitcher
+            locale={locale}
+            label={copy.accessibility.languageSwitcher}
+            className='kaigo-front-locale-switcher kaigo-front-locale-switcher--hero'
+          />
         </div>
       </section>
 
@@ -345,7 +365,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <Link href={localizedPath('/login')}>{copy.navigation.openDemo}</Link>
         </nav>
 
-        <small>Copyright © {new Date().getFullYear()} Medic.pub. {copy.footer.rights}</small>
+        <div className='kaigo-front-footer-bottom'>
+          <small>Copyright © {new Date().getFullYear()} Medic.pub. {copy.footer.rights}</small>
+          <LocaleSwitcher
+            locale={locale}
+            label={copy.accessibility.languageSwitcher}
+            className='kaigo-front-locale-switcher kaigo-front-locale-switcher--footer'
+          />
+        </div>
       </footer>
     </main>
   );

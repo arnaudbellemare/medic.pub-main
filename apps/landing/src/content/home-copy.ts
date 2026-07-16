@@ -16,6 +16,7 @@ export type HomeCopy = {
     demoPath: string;
     footer: string;
     advisorPortrait: string;
+    languageSwitcher: string;
   };
   navigation: { login: string; createAccount: string; openDemo: string; continueToLogin: string };
   hero: { lead: string; lineOne: string; lineTwo: string; announcement: string; description: string };
@@ -80,7 +81,7 @@ const en: HomeCopy = {
     staffPhoto: 'A hospital operations manager and clinician reviewing handoff information together',
     gap: 'Hospital operations gap', gapSignals: 'Fragmented handoff examples', gapOutcomes: 'Medic.pub handoff outcomes',
     commitment: 'Medic.pub commitment', proof: 'Implementation proof', demoPath: 'Demo workspace path',
-    footer: 'Footer', advisorPortrait: 'portrait'
+    footer: 'Footer', advisorPortrait: 'portrait', languageSwitcher: 'Language'
   },
   navigation: { login: 'Login', createAccount: 'Create account', openDemo: 'Open demo', continueToLogin: 'Continue to login' },
   hero: {
@@ -159,7 +160,7 @@ const fr: HomeCopy = {
     staffPhoto: "Un responsable des opérations hospitalières et une clinicienne examinent ensemble les informations de transmission",
     gap: 'Ruptures dans les opérations hospitalières', gapSignals: 'Exemples de transmissions fragmentées', gapOutcomes: 'Résultats des transmissions avec Medic.pub',
     commitment: 'Engagement de Medic.pub', proof: 'Preuves de mise en œuvre', demoPath: 'Parcours de démonstration',
-    footer: 'Pied de page', advisorPortrait: 'portrait'
+    footer: 'Pied de page', advisorPortrait: 'portrait', languageSwitcher: 'Langue'
   },
   navigation: { login: 'Se connecter', createAccount: 'Créer un compte', openDemo: 'Ouvrir la démo', continueToLogin: 'Continuer vers la connexion' },
   hero: {
